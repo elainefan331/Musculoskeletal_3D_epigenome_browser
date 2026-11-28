@@ -137,17 +137,19 @@ const Locus = () => {
             {locus.credible_sets.map((s, i) => {
                 const vs = variantsBySet[s.cs_uid] || [];
                 const open = openSets[s.cs_uid];
+                const hasFinemap = vs.some((v) => v.pip_finemap !== null && v.pip_finemap !== undefined);
                 return (
                     <div key={s.cs_uid} className="credible-set">
                         <button className="credible-set-toggle"
                             onClick={() => setOpenSets({ ...openSets, [s.cs_uid]: !open })}>
                             {open ? "▾" : "▸"} #{i + 1}: lead {s.lead_rsid} · {s.n_variants} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
                             {" "}· span {s.span_kb.toFixed(1)} kb{s.nearest_gene ? ` · nearest gene ${s.nearest_gene}` : ""}
+                            {s.ld_source?.startsWith("UKB 40k") ? " · LD from a 40k UK Biobank subsample" : ""}
                         </button>
                         {open && (
                             <table className="table phenotype-table">
                                 <thead>
-                                    <tr><th>RSID</th><th>VARIANT (GRCh38)</th><th>PIP (SuSiE)</th><th>PIP (FINEMAP)</th><th>MAF</th></tr>
+                                    <tr><th>RSID</th><th>VARIANT (GRCh38)</th><th>PIP (SuSiE)</th>{hasFinemap && <th>PIP (FINEMAP)</th>}<th>MAF</th></tr>
                                 </thead>
                                 <tbody>
                                     {vs.slice(0, VARIANTS_SHOWN).map((v) => (
@@ -155,7 +157,7 @@ const Locus = () => {
                                             <td><Link className="phenotype-link" to={`/variants/${v.rsid}?celltype=${cell.igv}`}>{v.rsid}</Link></td>
                                             <td>{v.variant_hg38}</td>
                                             <td>{v.pip.toFixed(3)}</td>
-                                            <td>{v.pip_finemap?.toFixed(3)}</td>
+                                            {hasFinemap && <td>{v.pip_finemap?.toFixed(3)}</td>}
                                             <td>{v.maf?.toFixed(4)}</td>
                                         </tr>
                                     ))}

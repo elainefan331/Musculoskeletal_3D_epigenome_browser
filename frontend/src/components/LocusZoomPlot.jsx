@@ -124,7 +124,8 @@ const LocusZoomPlot = ({ assoc, onVariantClick }) => {
         if (onVariantClick) {
             plot.on("element_clicked", (e) => {
                 const d = e.data && e.data.data;
-                if (d && d["assoc:rsid"]) onVariantClick(d["assoc:rsid"]);
+                // variants without an rsID cannot be looked up from the plot (their ref/alt order is not known here)
+                if (d && String(d["assoc:rsid"]).startsWith("rs")) onVariantClick(d["assoc:rsid"]);
             });
         }
         return () => {
