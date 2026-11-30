@@ -3,7 +3,7 @@ import { Phenotype, Locus, CredibleSetVariant, LocusGene, LocusAssoc } from "../
 
 // Phenotype search (see MSK_atlas_manuscript PHENOTYPE_SEARCH.md):
 //   GET /phenotypes                -> all phenotypes
-//   GET /phenotypes/:id            -> one phenotype with its loci and each locus's top gene per cell type
+//   GET /phenotypes/:id            -> one phenotype with its loci and each locus's top-ranked gene per cell type
 //   GET /phenotypes/loci/:locusId  -> one locus: credible sets, credible-set variants, candidate genes x cell types
 //   GET /phenotypes/loci/:locusId/assoc -> association data for the locus plot (p-values, r2, PIP)
 
@@ -29,7 +29,7 @@ router.get("/loci/:locusId", async (req, res) => {
         const [phenotype, variants, genes] = await Promise.all([
             Phenotype.findOne({ phenotype_id: locus.phenotype_id }, { _id: 0 }).lean(),
             CredibleSetVariant.find({ locus_id: locusId }, { _id: 0 }).sort({ pip: -1 }).lean(),
-            LocusGene.find({ locus_id: locusId }, { _id: 0 }).sort({ score: -1 }).lean(),
+            LocusGene.find({ locus_id: locusId }, { _id: 0 }).sort({ rank: 1, score: -1 }).lean(),
         ]);
         return res.status(200).json({ phenotype, locus, variants, genes });
     } catch (error) {
@@ -60,10 +60,11 @@ router.get("/:id", async (req, res) => {
         }
         const loci = await Locus.find({ phenotype_id: id }, { _id: 0, credible_sets: 0 })
             .sort({ top_log_pvalue: -1 }).lean();
-        // best-scoring gene of each locus in each cell type
+        // top-ranked gene of each locus in each cell type: the first-ranked gene of its credible sets (default
+        // ranking of the phenotype); with several credible sets, the one with the strongest evidence
         const top = await LocusGene.aggregate([
-            { $match: { phenotype_id: id } },
-            { $sort: { score: -1 } },
+            { $match: { phenotype_id: id, rank: 1 } },
+            { $sort: { combined: -1, cislink_pip: -1, score: -1 } },
             { $group: { _id: { locus_id: "$locus_id", cell: "$cell" }, gene: { $first: "$gene" }, score: { $first: "$score" } } },
         ]);
         const candidates = await LocusGene.aggregate([

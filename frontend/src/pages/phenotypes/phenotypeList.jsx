@@ -25,8 +25,9 @@ const PhenotypeList = () => {
         <div className="phenotype-page">
             <h1 className="phenotype-h1">Phenotypes</h1>
             <p className="phenotype-note">
-                Musculoskeletal phenotypes curated by the Musculoskeletal Knowledge Portal. Tier 1 phenotypes have
-                fine-mapped loci and predicted target genes in five cell types.
+                Musculoskeletal phenotypes curated by the Musculoskeletal Knowledge Portal, with fine-mapped loci and
+                predicted target genes in five cell types. Tier 1 phenotypes have a UK Biobank GWAS whose heritability
+                is enriched in the regulatory elements of at least one of the five cell types.
             </p>
             {Object.entries(byCategory).map(([category, list]) => (
                 <section key={category}>
@@ -35,8 +36,8 @@ const PhenotypeList = () => {
                         {list.map((p) => (
                             <li key={p.phenotype_id}>
                                 <Link to={`/phenotypes/${p.phenotype_id}`}>{p.name}</Link>
-                                <span className="phenotype-meta">
-                                    {p.n_loci} loci, {p.n_credible_sets} credible sets
+                                <span className="phenotype-meta" title={p.tier_note || ""}>
+                                    Tier {p.tier} · {p.n_loci} loci, {p.n_credible_sets} credible sets
                                 </span>
                             </li>
                         ))}

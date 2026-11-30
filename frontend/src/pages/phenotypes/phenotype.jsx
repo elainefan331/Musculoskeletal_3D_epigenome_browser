@@ -5,7 +5,7 @@ import "./phenotypes.css";
 
 const PAGE_SIZE = 25;
 
-// /phenotypes/:Id: the phenotype's fine-mapped loci, each with its best-scoring gene in every cell type
+// /phenotypes/:Id: the phenotype's fine-mapped loci, each with its top-ranked gene in every cell type
 const Phenotype = () => {
     const { Id } = useParams();
     const [data, setData] = useState(null);
@@ -46,8 +46,11 @@ const Phenotype = () => {
                     View in the Musculoskeletal Knowledge Portal</a>
             </p>
             <p className="phenotype-note">
-                Each cell shows the best CisLink-Base target gene of the locus in that cell type (darker = higher score;
-                bold = above the 70%-recall threshold). Scores rank candidate genes; they are not probabilities in these cells.
+                Each cell shows the top-ranked target gene of the locus in that cell type
+                ({phenotype.ranking === "combined" ? "PoPS × CisLink-Base" : "CisLink-Base, weighted by PIP"}; colour =
+                CisLink score of the driving variant, bold = above the 70%-recall threshold). Scores rank candidate
+                genes; they are not probabilities in these cells.
+                {phenotype.tier === 2 && phenotype.tier_note ? ` Tier 2: ${phenotype.tier_note}.` : ""}
             </p>
             <div className="phenotype-toolbar">
                 <input className="phenotype-filter" placeholder="Filter by candidate gene or lead rsID" value={filter}

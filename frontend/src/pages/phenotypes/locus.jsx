@@ -7,7 +7,7 @@ import "./phenotypes.css";
 
 const VARIANTS_SHOWN = 10;
 
-// /loci/:Id: locus plot, candidate genes x 5 cell types, credible sets, and the 3D view in one cell type
+// /loci/:Id: locus plot, candidate genes ranked in one cell type (scores in all 5), credible sets, and the 3D view
 const Locus = () => {
     const { Id } = useParams();
     const [params] = useSearchParams();
@@ -16,8 +16,9 @@ const Locus = () => {
     const [assoc, setAssoc] = useState(null);
     const [error, setError] = useState("");
     const [csFilter, setCsFilter] = useState("all");
-    const [cellKey, setCellKey] = useState(
-        CELLS.find((c) => c.igv.toLowerCase() === (params.get("celltype") || "").toLowerCase())?.key || "osteoblast");
+    const cellParam = CELLS.find((c) => c.igv.toLowerCase() === (params.get("celltype") || "").toLowerCase())?.key;
+    const [cellKey, setCellKey] = useState(cellParam || "osteoblast");
+    const [sortKey, setSortKey] = useState("rank");
     const [openSets, setOpenSets] = useState({});
 
     useEffect(() => {
@@ -26,7 +27,11 @@ const Locus = () => {
         const api = import.meta.env.VITE_EXPRESS_URL;
         fetch(`${api}/phenotypes/loci/${encodeURIComponent(Id)}`)
             .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-            .then(setData)
+            .then((d) => {
+                setData(d);
+                // without a cell type in the URL, start in the phenotype's own cell type (e.g. myotube for lean mass)
+                if (!cellParam && CELLS.some((c) => c.key === d.phenotype.default_cell)) setCellKey(d.phenotype.default_cell);
+            })
             .catch((status) => setError(status === 404 ? `Locus not found: ${Id}` : "Could not load the locus"));
         fetch(`${api}/phenotypes/loci/${encodeURIComponent(Id)}/assoc`)
             .then((res) => (res.ok ? res.json() : null))
@@ -35,19 +40,28 @@ const Locus = () => {
 
     const cell = CELLS.find((c) => c.key === cellKey);
 
-    // one row per gene: best score in each cell (within the chosen credible set), driving variant of the best score
+    // One row per gene. Ranks and scores are those of the chosen cell type; with "All credible sets", a gene takes the
+    // credible set in which it ranks best. The five cell columns show the CisLink score of the driving variant.
     const geneRows = useMemo(() => {
         if (!data) return [];
+        // evidence behind a rank, to order genes that hold the same rank in different credible sets
+        const ev = (g) => g.combined ?? g.cislink_pip ?? g.score;
+        const better = (a, b) => !b || a.rank < b.rank || (a.rank === b.rank && ev(a) > ev(b));
         const rows = {};
         for (const g of data.genes) {
             if (csFilter !== "all" && g.cs_uid !== csFilter) continue;
-            const r = (rows[g.gene] ??= { gene: g.gene, cells: {}, best: g });
-            if (!r.cells[g.cell] || g.score > r.cells[g.cell].score) r.cells[g.cell] = g;
-            if (g.score > r.best.score) r.best = g;
+            const r = (rows[g.gene] ??= { gene: g.gene, cells: {} });
+            if (better(g, r.cells[g.cell])) r.cells[g.cell] = g;
             r.is_nearest = r.is_nearest || g.is_nearest;
         }
-        return Object.values(rows).sort((a, b) => b.best.score - a.best.score);
-    }, [data, csFilter]);
+        const list = Object.values(rows).map((r) => ({ ...r, sel: r.cells[cellKey] })).filter((r) => r.sel);
+        const by = {
+            rank: (a, b) => a.sel.rank - b.sel.rank || ev(b.sel) - ev(a.sel),
+            cislink: (a, b) => (b.sel.cislink_pip ?? b.sel.score) - (a.sel.cislink_pip ?? a.sel.score),
+            pops: (a, b) => (b.sel.pops ?? -Infinity) - (a.sel.pops ?? -Infinity),
+        };
+        return list.sort(by[sortKey]);
+    }, [data, csFilter, cellKey, sortKey]);
 
     const variantsBySet = useMemo(() => {
         const m = {};
@@ -58,6 +72,7 @@ const Locus = () => {
     if (error) return <h1 className="phenotype-h1">{error}</h1>;
     if (!data) return <h1 className="phenotype-h1">Loading...</h1>;
     const { phenotype, locus, variants, genes } = data;
+    const combined = phenotype.ranking === "combined";   // the phenotype has PoPS scores
     const pad = 50000;
     const view = { start: Math.max(1, locus.start - pad), end: locus.end + pad };
     const toVariant = (rsid) => navigate(`/variants/${rsid}?celltype=${cell.igv}`);
@@ -80,7 +95,7 @@ const Locus = () => {
             </p>
             {assoc ? <LocusZoomPlot assoc={assoc} onVariantClick={toVariant} /> : <p>Loading the locus plot...</p>}
 
-            <h2 className="phenotype-h2">Candidate target genes (CisLink-Base)</h2>
+            <h2 className="phenotype-h2">Candidate target genes</h2>
             <div className="phenotype-toolbar">
                 <label>Credible set{" "}
                     <select value={csFilter} onChange={(e) => setCsFilter(e.target.value)}>
@@ -92,12 +107,27 @@ const Locus = () => {
                         ))}
                     </select>
                 </label>
+                <label>Rank in{" "}
+                    <select value={cellKey} onChange={(e) => setCellKey(e.target.value)}>
+                        {CELLS.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+                    </select>
+                </label>
+                <label>Sort by{" "}
+                    <select value={sortKey} onChange={(e) => setSortKey(e.target.value)}>
+                        <option value="rank">{combined ? "Combined rank (PoPS × CisLink)" : "Rank (CisLink)"}</option>
+                        <option value="cislink">CisLink, weighted by PIP</option>
+                        {combined && <option value="pops">PoPS</option>}
+                    </select>
+                </label>
             </div>
             <div className="table-wrapper phenotype-table-wrapper">
                 <table className="table phenotype-table">
                     <thead>
                         <tr>
+                            <th title={combined ? "Rank of the gene among the credible set's candidates by PoPS × CisLink" : "Rank by CisLink weighted by PIP"}>RANK</th>
                             <th>GENE</th>
+                            <th title="Sum over the credible set's variants of PIP × CisLink-Base score, in the chosen cell type">CISLINK × PIP</th>
+                            {combined && <th title="Polygenic Priority Score of the gene for this phenotype (the same in every cell type)">PoPS</th>}
                             {CELLS.map((c) => <th key={c.key}>{c.label.toUpperCase()}</th>)}
                             <th>DRIVING VARIANT</th>
                             <th>PIP</th>
@@ -108,19 +138,27 @@ const Locus = () => {
                     <tbody>
                         {geneRows.map((r) => (
                             <tr key={r.gene}>
-                                <td><Link className="phenotype-link" to={`/genes/${r.gene}?celltype=${cell.igv}`}>{r.gene}</Link></td>
+                                <td title={combined && r.sel.combined !== undefined ? `Combined score ${r.sel.combined?.toPrecision(3)}; rank by CisLink alone ${r.sel.rank_cislink}` : ""}>
+                                    {r.sel.rank}{r.sel.used_all_variants ? " †" : ""}
+                                </td>
+                                <td>
+                                    <Link className="phenotype-link" to={`/genes/${r.gene}?celltype=${cell.igv}`}>{r.gene}</Link>
+                                    {r.sel.agree_top2 ? <span title="In the top two by CisLink and by PoPS"> ✓</span> : ""}
+                                </td>
+                                <td>{(r.sel.cislink_pip ?? r.sel.score)?.toFixed(3)}</td>
+                                {combined && <td>{r.sel.pops?.toFixed(2)}</td>}
                                 {CELLS.map((c) => {
                                     const s = r.cells[c.key]?.score;
                                     return (
-                                        <td key={c.key} className="heat-cell"
+                                        <td key={c.key} className={`heat-cell${c.key === cellKey ? " heat-cell-selected" : ""}`}
                                             style={{ background: scoreColor(s), color: textColor(s), fontWeight: s >= T70 ? "bold" : "normal" }}>
                                             {fmtScore(s)}{s >= T50 ? " ★" : ""}
                                         </td>
                                     );
                                 })}
-                                <td>{r.best.driver_variant}</td>
-                                <td>{r.best.driver_pip?.toFixed(3)}</td>
-                                <td>{r.best.distance?.toLocaleString()}</td>
+                                <td>{r.sel.driver_variant}</td>
+                                <td>{r.sel.driver_pip?.toFixed(3)}</td>
+                                <td>{r.sel.distance?.toLocaleString()}</td>
                                 <td>{r.is_nearest ? "yes" : ""}</td>
                             </tr>
                         ))}
@@ -128,26 +166,34 @@ const Locus = () => {
                 </table>
             </div>
             <p className="phenotype-note">
-                Bold: above the 70%-recall threshold ({T70}); ★ above the 50%-recall threshold ({T50}). A gene's score in a
-                credible set is its best score over the set's variants. Scores rank candidates (K562 CRISPR scale) and are
-                not probabilities in these cells. Osteocyte-lineage: H9-derived, in vitro differentiated cells.
+                Genes are ranked within a credible set, in the chosen cell type, from the set's variants with PIP above
+                0.1.{" "}
+                {combined
+                    ? "Combined rank: PoPS × CisLink-Base, exp(PoPS z-score) × Σ PIP × s / (1 − s), where s is the CisLink score of a variant for the gene. PoPS is a gene-level score and is the same in every cell type. ✓ in the top two by both CisLink and PoPS."
+                    : "Rank: Σ PIP × CisLink-Base score (PoPS scores are not available for this phenotype yet)."}
+                {" "}† the credible set has no variant with PIP above 0.1, so all its variants are used.
+                Cell columns: CisLink-Base score of the driving variant; bold, above the 70%-recall threshold ({T70});
+                ★ above the 50%-recall threshold ({T50}). Scores rank candidates (K562 CRISPR scale) and are not
+                probabilities in these cells. Osteocyte-lineage: H9-derived, in vitro differentiated cells.
             </p>
 
             <h2 className="phenotype-h2">Credible sets</h2>
             {locus.credible_sets.map((s, i) => {
                 const vs = variantsBySet[s.cs_uid] || [];
                 const open = openSets[s.cs_uid];
+                const hasFinemap = vs.some((v) => v.pip_finemap !== null && v.pip_finemap !== undefined);
                 return (
                     <div key={s.cs_uid} className="credible-set">
                         <button className="credible-set-toggle"
                             onClick={() => setOpenSets({ ...openSets, [s.cs_uid]: !open })}>
                             {open ? "▾" : "▸"} #{i + 1}: lead {s.lead_rsid} · {s.n_variants} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
                             {" "}· span {s.span_kb.toFixed(1)} kb{s.nearest_gene ? ` · nearest gene ${s.nearest_gene}` : ""}
+                            {s.ld_source?.startsWith("UKB 40k") ? " · LD from a 40k UK Biobank subsample" : ""}
                         </button>
                         {open && (
                             <table className="table phenotype-table">
                                 <thead>
-                                    <tr><th>RSID</th><th>VARIANT (GRCh38)</th><th>PIP (SuSiE)</th><th>PIP (FINEMAP)</th><th>MAF</th></tr>
+                                    <tr><th>RSID</th><th>VARIANT (GRCh38)</th><th>PIP (SuSiE)</th>{hasFinemap && <th>PIP (FINEMAP)</th>}<th>MAF</th></tr>
                                 </thead>
                                 <tbody>
                                     {vs.slice(0, VARIANTS_SHOWN).map((v) => (
@@ -155,7 +201,7 @@ const Locus = () => {
                                             <td><Link className="phenotype-link" to={`/variants/${v.rsid}?celltype=${cell.igv}`}>{v.rsid}</Link></td>
                                             <td>{v.variant_hg38}</td>
                                             <td>{v.pip.toFixed(3)}</td>
-                                            <td>{v.pip_finemap?.toFixed(3)}</td>
+                                            {hasFinemap && <td>{v.pip_finemap?.toFixed(3)}</td>}
                                             <td>{v.maf?.toFixed(4)}</td>
                                         </tr>
                                     ))}
