@@ -80,6 +80,12 @@
     min-width: 80px;
 }
 
+/* the cell type the genes are ranked in */
+.heat-cell-selected {
+    outline: 2px solid #9632b8;
+    outline-offset: -2px;
+}
+
 .phenotype-pager {
     display: flex;
     gap: 12px;
