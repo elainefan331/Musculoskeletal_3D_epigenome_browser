@@ -58,6 +58,7 @@ const Locus = () => {
         const by = {
             rank: (a, b) => a.sel.rank - b.sel.rank || ev(b.sel) - ev(a.sel),
             cislink: (a, b) => (b.sel.cislink_pip ?? b.sel.score) - (a.sel.cislink_pip ?? a.sel.score),
+            score: (a, b) => b.sel.score - a.sel.score || ev(b.sel) - ev(a.sel),
             pops: (a, b) => (b.sel.pops ?? -Infinity) - (a.sel.pops ?? -Infinity),
         };
         return list.sort(by[sortKey]);
@@ -115,7 +116,8 @@ const Locus = () => {
                 <label>Sort by{" "}
                     <select value={sortKey} onChange={(e) => setSortKey(e.target.value)}>
                         <option value="rank">{combined ? "Combined rank (PoPS × CisLink)" : "Rank (CisLink)"}</option>
-                        <option value="cislink">CisLink, weighted by PIP</option>
+                        <option value="cislink">CisLink × PIP</option>
+                        <option value="score">CisLink score (driving variant)</option>
                         {combined && <option value="pops">PoPS</option>}
                     </select>
                 </label>
@@ -172,6 +174,8 @@ const Locus = () => {
                     ? "Combined rank: PoPS × CisLink-Base, exp(PoPS z-score) × Σ PIP × s / (1 − s), where s is the CisLink score of a variant for the gene. PoPS is a gene-level score and is the same in every cell type. ✓ in the top two by both CisLink and PoPS."
                     : "Rank: Σ PIP × CisLink-Base score (PoPS scores are not available for this phenotype yet)."}
                 {" "}† the credible set has no variant with PIP above 0.1, so all its variants are used.
+                The table can also be sorted by CisLink × PIP, by the CisLink score of the driving variant (the value
+                in the cell-type columns, which ignores PIP){combined ? " or by PoPS" : ""}.
                 Cell columns: CisLink-Base score of the driving variant; bold, above the 70%-recall threshold ({T70});
                 ★ above the 50%-recall threshold ({T50}). Scores rank candidates (K562 CRISPR scale) and are not
                 probabilities in these cells. Osteocyte-lineage: H9-derived, in vitro differentiated cells.
