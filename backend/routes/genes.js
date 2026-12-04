@@ -183,6 +183,30 @@ const generateBedpeFile = async (genes, filePath) => {
 //     return result;
 // }
 
+// TPM of each protein-coding gene in the five cell types (the RNA-seq used as CisLink input); built by
+// phenotype_search/scripts/site_gene_expression.py and kept next to the IGV annotation files
+let expressionTable = null;
+const loadExpression = async () => {
+  if (!expressionTable) {
+    const file = path.resolve(__dirname, "../../frontend/public/igv/annotation/gene_expression_tpm.json");
+    expressionTable = fs.existsSync(file) ? JSON.parse(await fs.promises.readFile(file, "utf8")) : {};
+  }
+  return expressionTable;
+};
+
+router.get("/:id/expression", async (req, res) => {
+  try {
+    const table = await loadExpression();
+    const tpm = table.genes?.[req.params.id];
+    if (!tpm) {
+      return res.status(404).json({ message: "No expression data found" });
+    }
+    return res.status(200).json({ cells: table.cells, tpm });
+  } catch (error) {
+    return res.status(500).send("Sever error");
+  }
+});
+
 router.get("/:id/proximal_regulatory", async (req, res) => {
   console.log("proximal regulatory =============");
   const id = req.params.id;
