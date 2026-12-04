@@ -93,3 +93,38 @@
     margin-top: 50px;
 }
 
+
+.gene_expression {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+}
+
+.gene_expression_cell.current {
+    text-decoration: underline;
+}
+
+.gene-loci {
+    margin: 20px 0 10px 0;
+}
+
+.gene-section-title {
+    color: rgb(34, 78, 115);
+}
+
+.gene-loci-score {
+    font-size: 0.85em;
+    opacity: 0.8;
+}
+
+.gene-current-cell {
+    border-bottom: 3px solid rgb(34, 78, 115);
+}
+
+.gene-table-note {
+    padding: 0 8px;
+}
+
+.gene-igv {
+    margin-bottom: 30px;
+}
