@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import IgvGene from "../../components/IgvGene";
+import GeneLoci from "./geneLoci";
+import { CELLS } from "../phenotypes/phenotypeShared";
 import "./genes.css";
+import "../phenotypes/phenotypes.css";
 // pagination
 import Pagination from "../../components/Pagination/Pagination";
 
@@ -13,7 +16,11 @@ const Genes = () => {
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
   const celltype = queryParams.get("celltype");
+  const navigate = useNavigate();
+  const cellLabel = CELLS.find((c) => c.igv === celltype)?.label || celltype;
   const [genedata, setGenedata] = useState(null);
+  const [notFound, setNotFound] = useState(false);
+  const [expression, setExpression] = useState(null);
   const [Igvrange, setIgvrange] = useState(null);
   const [diseases, setDiseases] = useState(null);
   const [codingRegion, setCodingRegion] = useState(null);
@@ -55,6 +62,8 @@ const Genes = () => {
     }
 
     async function fetchData() {
+      setNotFound(false);
+      setBedpeReady(false);
       const url = new URL(`${import.meta.env.VITE_EXPRESS_URL}/genes/${Id}`);
       url.search = new URLSearchParams({ celltype: celltype }).toString();
 
@@ -79,12 +88,25 @@ const Genes = () => {
         setBedpeReady(true);
       } else {
         console.log(res.status);
+        setGenedata(null);
+        setNotFound(true);
       }
     }
     fetchData();
-    fetchProximalRegion();
-    fetchDistalRegion();
+    // the regulatory-region tables depend on the cell type
+    setProximalRegion(null);
+    setDistalRegion(null);
+    fetchProximalRegion(true);
+    fetchDistalRegion(true);
+    fetch(`${import.meta.env.VITE_EXPRESS_URL}/genes/${Id}/expression`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setExpression)
+      .catch(() => setExpression(null));
   }, [Id, celltype]);
+
+  useEffect(() => {
+    document.title = `${Id} | MSK 3D Epigenome Atlas`;
+  }, [Id]);
 
   // useEffect for coding region pagination
   useEffect(() => {
@@ -232,8 +254,8 @@ const Genes = () => {
   };
 
   // proximal region request function
-  const fetchProximalRegion = async () => {
-    if (proximalRegion) return;
+  const fetchProximalRegion = async (force = false) => {
+    if (proximalRegion && !force) return;
     setLoadingProximal(true);
     const url = new URL(
       `${import.meta.env.VITE_EXPRESS_URL}/genes/${Id}/proximal_regulatory`
@@ -255,8 +277,8 @@ const Genes = () => {
   };
 
   // distal region request function
-  const fetchDistalRegion = async () => {
-    if (distalRegion) return;
+  const fetchDistalRegion = async (force = false) => {
+    if (distalRegion && !force) return;
     setLoadingDistal(true);
     const url = new URL(
       `${import.meta.env.VITE_EXPRESS_URL}/genes/${Id}/distal_regulatory`
@@ -277,6 +299,17 @@ const Genes = () => {
     setLoadingDistal(false);
   };
 
+  if (notFound) {
+    return (
+      <div>
+        <h1 className="gene-h1">{Id}</h1>
+        <p>
+          No gene named <strong>{Id}</strong> was found. The atlas covers protein-coding genes (GENCODE v29); non-coding
+          genes are not included. Check the symbol, or go back to the <Link to="/">search page</Link>.
+        </p>
+      </div>
+    );
+  }
   if (!genedata) {
     return <div>Loading gene data...</div>;
   }
@@ -284,7 +317,17 @@ const Genes = () => {
   return (
     <div>
       <div>
-        <h1 className="gene-h1">Gene Search</h1>
+        <h1 className="gene-h1">{genedata["Gene_Name"]}</h1>
+        <div className="phenotype-toolbar">
+          <label>
+            Cell type{" "}
+            <select value={celltype} onChange={(e) => navigate(`/genes/${Id}?celltype=${e.target.value}`)}>
+              {CELLS.map((c) => (
+                <option key={c.igv} value={c.igv}>{c.label}</option>
+              ))}
+            </select>
+          </label>
+        </div>
         <div className="gene_card">
           <h2>{genedata["Gene_Name"]}</h2>
           <div className="gene_info">
@@ -316,7 +359,7 @@ const Genes = () => {
             </div>
             <div className="gene_info_row">
               <strong className="gene_info_title">Size:</strong>
-              <span>{genedata.Len}</span>
+              <span>{Number(genedata.Len).toLocaleString("en-US")} bp</span>
             </div>
             <div className="gene_info_row">
               <strong className="gene_info_title">GeneCards:</strong>
@@ -328,14 +371,32 @@ const Genes = () => {
                 {genedata["Gene_Name"]}
               </a>
             </div>
+            {expression && (
+              <div className="gene_info_row">
+                <strong className="gene_info_title" title="Percentile among the protein-coding genes of each cell type; TPM in brackets. TPM values are not comparable between cell types, because the RNA-seq data come from different sources.">
+                  Expression (percentile in the cell type):
+                </strong>
+                <span className="gene_expression">
+                  {expression.cells.map((c, i) => (
+                    <span key={c} className={c === celltype ? "gene_expression_cell current" : "gene_expression_cell"}>
+                      {CELLS.find((x) => x.igv === c)?.label || c}{" "}
+                      <strong>{expression.percentile?.[i] === null || expression.percentile?.[i] === undefined ? "NA" : expression.percentile[i]}</strong>
+                      {expression.tpm[i] === null ? "" : <span className="gene_expression_tpm"> ({expression.tpm[i].toFixed(1)} TPM)</span>}
+                    </span>
+                  ))}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
+      <GeneLoci gene={genedata["Gene_Name"]} celltype={celltype} />
+
       {genedata && celltype && Igvrange && bedpeReady ? (
-        <div className="gap">
+        <div className="gene-igv">
           <div>
-            <IgvGene gene={genedata} celltype={celltype} Igvrange={Igvrange} />
+            <IgvGene gene={genedata} celltype={celltype} cellLabel={cellLabel} Igvrange={Igvrange} />
           </div>
         </div>
       ) : null}
@@ -354,7 +415,7 @@ const Genes = () => {
             fetchProximalRegion();
           }}
         >
-          Promotor Regulatory Region
+          Promoter Regulatory Region
         </button>
         <button
           className={activeTab === 3 ? "active-tab" : "tab"}
@@ -377,16 +438,23 @@ const Genes = () => {
             Download Coding Region CSV
           </button>
           <div className="table-wrapper">
-            <h3>{`Coding Region of ${Id} in ${celltype} cell-type`}</h3>
+            <h3>{`Coding variants of ${Id}`}</h3>
             <table className="table">
               <thead>
                 <tr>
                   <th>RSID</th>
                   <th>VariantID</th>
-                  <th>ExonicFunc_Ensembl</th>
-                  <th>AAChange_Ensembl</th>
+                  <th>Consequence</th>
+                  <th>Amino acid change</th>
                 </tr>
               </thead>
+              {codingRegion && codingRegion.length === 0 && (
+                <tbody>
+                  <tr>
+                    <td colSpan="4">No coding variants of {Id} are in the variant database.</td>
+                  </tr>
+                </tbody>
+              )}
               {currentItems?.map((region, index) => {
                 return (
                   <tbody key={index} className="disease-row-tbody">
@@ -759,10 +827,13 @@ const Genes = () => {
             className="csv-download-button"
           >
             <i className="fa-solid fa-download"></i>
-            Download GWAS CSV
+            Download GWAS Catalog CSV
           </button>
           <div className="table-wrapper">
-            <h3>GWAS Results</h3>
+            <h3>{`GWAS Catalog associations reporting ${Id}`}</h3>
+            <p className="phenotype-note gene-table-note">
+              Genes reported by the authors of each study in the GWAS Catalog; not a result of the atlas.
+            </p>
             <table className="table">
               <thead>
                 <tr>

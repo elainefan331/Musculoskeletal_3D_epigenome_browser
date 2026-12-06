@@ -38,6 +38,7 @@ const loadGenes = async () => {
 //   GET /phenotypes/loci/:locusId  -> one locus: credible sets, credible-set variants, candidate genes x cell types
 //   GET /phenotypes/loci/:locusId/assoc -> association data for the locus plot (p-values, r2, PIP)
 //   GET /phenotypes/loci/:locusId/genes -> protein-coding genes in the plotted window, with exons
+//   GET /phenotypes/genes/:gene     -> credible sets in which the gene is a listed candidate, all phenotypes
 
 const router = express.Router();
 
@@ -91,6 +92,22 @@ router.get("/loci/:locusId/assoc", async (req, res) => {
             return res.status(404).send("Locus not found");
         }
         return res.status(200).json(assoc);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).send("Server error");
+    }
+});
+
+router.get("/genes/:gene", async (req, res) => {
+    try {
+        const rows = await LocusGene.find({ gene: req.params.gene }, { _id: 0 }).lean();
+        const [phenotypes, loci] = await Promise.all([
+            Phenotype.find({ phenotype_id: { $in: [...new Set(rows.map((r) => r.phenotype_id))] } },
+                { _id: 0, phenotype_id: 1, name: 1, tier: 1, ranking: 1, default_cell: 1 }).lean(),
+            Locus.find({ locus_id: { $in: [...new Set(rows.map((r) => r.locus_id))] } },
+                { _id: 0, locus_id: 1, chrom: 1, start: 1, end: 1, lead_rsid: 1, top_log_pvalue: 1 }).lean(),
+        ]);
+        return res.status(200).json({ rows, phenotypes, loci });
     } catch (error) {
         console.error(error);
         return res.status(500).send("Server error");
