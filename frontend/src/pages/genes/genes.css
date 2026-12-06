@@ -128,3 +128,8 @@
 .gene-igv {
     margin-bottom: 30px;
 }
+
+.gene_expression_tpm {
+    color: #777;
+    font-size: 0.9em;
+}

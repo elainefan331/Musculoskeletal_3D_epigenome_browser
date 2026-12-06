@@ -184,14 +184,32 @@ const generateBedpeFile = async (genes, filePath) => {
 // }
 
 // TPM of each protein-coding gene in the five cell types (the RNA-seq used as CisLink input); built by
-// phenotype_search/scripts/site_gene_expression.py and kept next to the IGV annotation files
+// phenotype_search/scripts/site_gene_expression.py and kept next to the IGV annotation files.
+// The RNA-seq of the cell types comes from different pipelines and their TPM values are not on one scale (muscle
+// cells are about 2.8 times lower overall), so each value is also given as a percentile within its cell type.
 let expressionTable = null;
 const loadExpression = async () => {
   if (!expressionTable) {
     const file = path.resolve(__dirname, "../../frontend/public/igv/annotation/gene_expression_tpm.json");
-    expressionTable = fs.existsSync(file) ? JSON.parse(await fs.promises.readFile(file, "utf8")) : {};
+    const table = fs.existsSync(file) ? JSON.parse(await fs.promises.readFile(file, "utf8")) : {};
+    if (table.genes) {
+      table.sorted = table.cells.map((_, i) =>
+        Object.values(table.genes).map((v) => v[i]).filter((x) => x !== null).sort((a, b) => a - b));
+    }
+    expressionTable = table;
   }
   return expressionTable;
+};
+
+// share of protein-coding genes of the cell type with a TPM at or below `x` (0-100)
+const percentile = (sorted, x) => {
+  if (x === null || sorted.length === 0) return null;
+  let lo = 0, hi = sorted.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (sorted[mid] <= x) lo = mid + 1; else hi = mid;
+  }
+  return Math.round((100 * lo) / sorted.length);
 };
 
 router.get("/:id/expression", async (req, res) => {
@@ -201,7 +219,7 @@ router.get("/:id/expression", async (req, res) => {
     if (!tpm) {
       return res.status(404).json({ message: "No expression data found" });
     }
-    return res.status(200).json({ cells: table.cells, tpm });
+    return res.status(200).json({ cells: table.cells, tpm, percentile: tpm.map((x, i) => percentile(table.sorted[i], x)) });
   } catch (error) {
     return res.status(500).send("Sever error");
   }

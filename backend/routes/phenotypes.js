@@ -1,11 +1,43 @@
 import express from "express";
 import { Phenotype, Locus, CredibleSetVariant, LocusGene, LocusAssoc } from "../models/phenotypeSearch.js";
+import fs from "fs";
+import path from "path";
+import zlib from "zlib";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Protein-coding genes with exons (GENCODE v29, the annotation used by CisLink), read once from the BED12 file that
+// the genome views also use; keyed by chromosome without the "chr" prefix.
+let genesByChrom = null;
+const loadGenes = async () => {
+    if (genesByChrom) return genesByChrom;
+    const file = path.resolve(__dirname, "../../frontend/public/igv/annotation/gencode_v29_protein_coding_genes.bed.gz");
+    const out = {};
+    if (fs.existsSync(file)) {
+        const text = zlib.gunzipSync(await fs.promises.readFile(file)).toString("utf8");
+        for (const line of text.split("\n")) {
+            const f = line.split("\t");
+            if (f.length < 12) continue;
+            const start = Number(f[1]);
+            const sizes = f[10].split(",").filter(Boolean).map(Number);
+            const starts = f[11].split(",").filter(Boolean).map(Number);
+            (out[f[0].replace(/^chr/, "")] ??= []).push({
+                name: f[3], start, end: Number(f[2]), strand: f[5],
+                exons: starts.map((s, i) => [start + s, start + s + sizes[i]]),
+            });
+        }
+    }
+    genesByChrom = out;
+    return out;
+};
 
 // Phenotype search (see MSK_atlas_manuscript PHENOTYPE_SEARCH.md):
 //   GET /phenotypes                -> all phenotypes
 //   GET /phenotypes/:id            -> one phenotype with its loci and each locus's top-ranked gene per cell type
 //   GET /phenotypes/loci/:locusId  -> one locus: credible sets, credible-set variants, candidate genes x cell types
 //   GET /phenotypes/loci/:locusId/assoc -> association data for the locus plot (p-values, r2, PIP)
+//   GET /phenotypes/loci/:locusId/genes -> protein-coding genes in the plotted window, with exons
 //   GET /phenotypes/genes/:gene     -> credible sets in which the gene is a listed candidate, all phenotypes
 
 const router = express.Router();
@@ -33,6 +65,20 @@ router.get("/loci/:locusId", async (req, res) => {
             LocusGene.find({ locus_id: locusId }, { _id: 0 }).sort({ rank: 1, score: -1 }).lean(),
         ]);
         return res.status(200).json({ phenotype, locus, variants, genes });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).send("Server error");
+    }
+});
+
+router.get("/loci/:locusId/genes", async (req, res) => {
+    try {
+        const assoc = await LocusAssoc.findOne({ locus_id: req.params.locusId }, { _id: 0, chrom: 1, start: 1, end: 1 }).lean();
+        if (!assoc) {
+            return res.status(404).send("Locus not found");
+        }
+        const genes = (await loadGenes())[String(assoc.chrom)] || [];
+        return res.status(200).json(genes.filter((g) => g.end >= assoc.start && g.start <= assoc.end));
     } catch (error) {
         console.error(error);
         return res.status(500).send("Server error");

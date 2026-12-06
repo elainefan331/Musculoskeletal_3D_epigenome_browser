@@ -373,12 +373,15 @@ const Genes = () => {
             </div>
             {expression && (
               <div className="gene_info_row">
-                <strong className="gene_info_title">Expression (TPM):</strong>
+                <strong className="gene_info_title" title="Percentile among the protein-coding genes of each cell type; TPM in brackets. TPM values are not comparable between cell types, because the RNA-seq data come from different sources.">
+                  Expression (percentile in the cell type):
+                </strong>
                 <span className="gene_expression">
                   {expression.cells.map((c, i) => (
                     <span key={c} className={c === celltype ? "gene_expression_cell current" : "gene_expression_cell"}>
                       {CELLS.find((x) => x.igv === c)?.label || c}{" "}
-                      <strong>{expression.tpm[i] === null ? "NA" : expression.tpm[i].toFixed(1)}</strong>
+                      <strong>{expression.percentile?.[i] === null || expression.percentile?.[i] === undefined ? "NA" : expression.percentile[i]}</strong>
+                      {expression.tpm[i] === null ? "" : <span className="gene_expression_tpm"> ({expression.tpm[i].toFixed(1)} TPM)</span>}
                     </span>
                   ))}
                 </span>
