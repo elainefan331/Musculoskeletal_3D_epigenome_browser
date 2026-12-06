@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import LocusZoomPlot from "../../components/LocusZoomPlot.jsx";
+import LocusPlotPanel from "../../components/LocusPlotPanel.jsx";
 import IgvLocus from "../../components/IgvLocus.jsx";
 import { CELLS, T70, T50, scoreColor, textColor, fmtScore } from "./phenotypeShared.js";
 import "./phenotypes.css";
@@ -14,6 +14,7 @@ const Locus = () => {
     const navigate = useNavigate();
     const [data, setData] = useState(null);
     const [assoc, setAssoc] = useState(null);
+    const [plotGenes, setPlotGenes] = useState([]);
     const [error, setError] = useState("");
     const [csFilter, setCsFilter] = useState("all");
     const cellParam = CELLS.find((c) => c.igv.toLowerCase() === (params.get("celltype") || "").toLowerCase())?.key;
@@ -36,6 +37,11 @@ const Locus = () => {
         fetch(`${api}/phenotypes/loci/${encodeURIComponent(Id)}/assoc`)
             .then((res) => (res.ok ? res.json() : null))
             .then(setAssoc);
+        setPlotGenes([]);
+        fetch(`${api}/phenotypes/loci/${encodeURIComponent(Id)}/genes`)
+            .then((res) => (res.ok ? res.json() : []))
+            .then(setPlotGenes)
+            .catch(() => setPlotGenes([]));
     }, [Id]);
 
     const cell = CELLS.find((c) => c.key === cellKey);
@@ -92,9 +98,10 @@ const Locus = () => {
             <h2 className="phenotype-h2">Regional association</h2>
             <p className="phenotype-note">
                 Colour: r² to the lead variant (1000 Genomes EUR, for display). Lower panel: posterior inclusion
-                probability (PIP) of credible-set variants. Click a point, then open it on the variant page.
+                probability (PIP) of credible-set variants. Drag to pan; use the buttons, a double-click, or Ctrl/Cmd with
+                the mouse wheel to zoom. Click a variant with an rsID to open its variant page.
             </p>
-            {assoc ? <LocusZoomPlot assoc={assoc} onVariantClick={toVariant} /> : <p>Loading the locus plot...</p>}
+            {assoc ? <LocusPlotPanel assoc={assoc} genes={plotGenes} onVariantClick={toVariant} /> : <p>Loading the locus plot...</p>}
 
             <h2 className="phenotype-h2">Candidate target genes</h2>
             <div className="phenotype-toolbar">
