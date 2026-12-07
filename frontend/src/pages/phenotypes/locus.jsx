@@ -85,9 +85,9 @@ const Locus = () => {
         return `Distal${h.confidence === "high" ? ", high confidence" : ""}${ratio}`;
     };
     const hicTitle = (h) => !h ? "" : h.level === "bin"
-        ? `A credible-set variant lies in a 5-kb bin with a significant Hi-C contact with the promoter (q ${h.q}); the variant is not in a candidate element`
+        ? `A credible-set variant lies in a 5-kb bin with a significant Hi-C contact with a promoter of the gene (q ${h.q}); the variant is not in a candidate element`
         : h.class === "distal"
-        ? `A credible-set variant lies in a candidate element with a significant Hi-C interaction with the promoter (q ${h.q})`
+        ? `A credible-set variant lies in a candidate element with a significant Hi-C interaction with a promoter of the gene (q ${h.q})`
         : `A credible-set variant lies in a ${h.class} candidate element of the gene`;
 
     const variantsBySet = useMemo(() => {
@@ -209,7 +209,7 @@ const Locus = () => {
                 ★ above the 50%-recall threshold ({T50}). Hi-C: the strongest measured evidence in the chosen cell type
                 between any credible-set variant of the locus and the gene: the variant lies in a candidate element
                 of the gene (promoter; distal with a significant interaction, × observed / expected; proximal), or
-                only its 5-kb bin is in contact with the promoter. Scores rank candidates (K562 CRISPR scale) and are not
+                only its 5-kb bin is in contact with a promoter of the gene (a promoter at the TSS of every transcript). Scores rank candidates (K562 CRISPR scale) and are not
                 probabilities in these cells. Osteocyte-lineage: H9-derived, in vitro differentiated cells.
             </p>
 

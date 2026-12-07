@@ -1,7 +1,9 @@
 // Load the bin-level promoter contacts and the loops of the five cell types
-// (MSK_browser/data/hic_interactions/export/) into `promoter_contacts` and `loops`.
+// (MSK_browser/data/hic_interactions/export_v2/ for the contacts, export/ for the loops) into `promoter_contacts`
+// and `loops`.
 // Usage: node scripts/import_hic_tables.js <export_dir>
-// Replaces each collection's documents cell type by cell type, so it can be rerun.
+// Replaces each collection's documents cell type by cell type, so it can be rerun. A table whose files are not in the
+// directory is left as it is.
 import fs from "fs";
 import path from "path";
 import readline from "readline";
@@ -19,7 +21,7 @@ if (!dir) {
 // file prefix in the export -> cell type name used by the site
 const CELLS = { hMSC: "hMSC", OB13: "Osteoblast", cultOC: "Osteocyte", MB: "Myoblast", MT: "Myotube" };
 const TABLES = [
-    { model: PromoterContact, suffix: "promoter_contacts", strings: ["chr", "gene"], flags: ["loop", "has_element", "other_promoter"] },
+    { model: PromoterContact, suffix: "promoter_contacts", strings: ["chr", "gene"], flags: ["loop", "has_element", "other_promoter", "same_gene_promoter"] },
     { model: Loop, suffix: "loops", strings: ["chr"], flags: [] },
 ];
 
@@ -27,7 +29,12 @@ await mongoose.connect(db_URI);
 for (const { model, suffix, strings, flags } of TABLES) {
     await model.init();
     for (const [prefix, cell] of Object.entries(CELLS)) {
-        const input = fs.createReadStream(path.join(dir, `${prefix}.${suffix}.tsv.gz`)).pipe(zlib.createGunzip());
+        const file = path.join(dir, `${prefix}.${suffix}.tsv.gz`);
+        if (!fs.existsSync(file)) {
+            console.log(`${suffix} ${cell}: no file, left unchanged`);
+            continue;
+        }
+        const input = fs.createReadStream(file).pipe(zlib.createGunzip());
         let header;
         let batch = [];
         let n = 0;

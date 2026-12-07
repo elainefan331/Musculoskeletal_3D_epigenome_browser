@@ -1,4 +1,4 @@
-// Load the element-gene tables of the five cell types (MSK_browser/data/hic_interactions/export/) into `element_gene`.
+// Load the element-gene tables of the five cell types (MSK_browser/data/hic_interactions/export_v2/) into `element_gene`.
 // Usage: node scripts/import_element_gene.js <export_dir>
 // Replaces the collection's documents cell type by cell type, so it can be rerun.
 import fs from "fs";
@@ -17,7 +17,8 @@ if (!dir) {
 
 // file prefix in the export -> cell type name used by the site
 const CELLS = { hMSC: "hMSC", OB13: "Osteoblast", cultOC: "Osteocyte", MB: "Myoblast", MT: "Myotube" };
-const NUMBERS = ["tss", "el_start", "el_end", "el_signal", "distance", "hic_count", "hic_ratio", "q"];
+const NUMBERS = ["tss", "el_start", "el_end", "el_signal", "distance", "hic_count", "hic_ratio", "q",
+    "tss_contact", "distance_contact", "n_tss", "n_promoter_bins"];
 
 await mongoose.connect(db_URI);
 await ElementGene.init();

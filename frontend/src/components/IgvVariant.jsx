@@ -15,13 +15,14 @@ const IgvVariant = ({ variant, celltype, cellLabel, data }) => {
         const label = cellLabel || celltype;
         const { chr, genes, element, igv: range, igvLoops } = data;
         const name = variant.RSID || variant.variantID;
-        // one arc per gene with a Hi-C interaction, from the element (or the 5-kb bin) to the TSS
+        // one arc per gene with a Hi-C interaction, from the element (or the 5-kb bin) to the TSS in contact
         const kind = (g) => (g.tier === "bin" ? "bin" : g.class === "distal" ? g.confidence : null);
         const arcs = (k) => genes.filter((g) => kind(g) === k).map((g) => {
             const [s, e] = g.tier === "bin" ? [g.bin_start, g.bin_end] : [g.el_start, g.el_end];
+            const tss = g.tss_contact ?? g.tss;
             return {
-                chr, start: Math.min(g.tss - 1, s), end: Math.max(g.tss, e),
-                chr1: chr, start1: s, end1: e, chr2: chr, start2: g.tss - 1, end2: g.tss,
+                chr, start: Math.min(tss - 1, s), end: Math.max(tss, e),
+                chr1: chr, start1: s, end1: e, chr2: chr, start2: tss - 1, end2: tss,
                 value: g.hic_ratio, name: `${g.gene}: observed/expected ${g.hic_ratio}; q ${g.q}`,
             };
         }).sort((a, b) => a.start - b.start);
