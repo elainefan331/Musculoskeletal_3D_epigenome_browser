@@ -1,5 +1,10 @@
+import path from "path";
+import { fileURLToPath } from "url";
+import fs from "fs";
 import ElementGene from "../models/elementGene.js";
 import { PromoterContact, Loop } from "../models/hicTables.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Hi-C evidence looked up by position. Positions (`pos`) are 1-based; elements, bins and loop anchors are 0-based,
 // half-open intervals.
@@ -36,4 +41,22 @@ export const loopsIn = async (cell, chr, start, end, spanning = false) => {
         seen.add(key);
         return true;
     });
+};
+
+// Transcription start sites of every transcript of each protein-coding gene (GENCODE v29, the set used by CisLink
+// and by the Hi-C tables), kept next to the IGV annotation files as {gene: {chr: [tss, ...]}}.
+let tssTable = null;
+const loadTss = () => {
+    if (!tssTable) {
+        const file = path.resolve(__dirname, "../../frontend/public/igv/annotation/gene_tss_v29.json");
+        tssTable = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+    }
+    return tssTable;
+};
+
+// the TSS of the gene nearest to the position; undefined when the gene is not in the table
+export const nearestTss = (gene, chr, pos) => {
+    const all = loadTss()[gene]?.[chr];
+    if (!all || all.length === 0) return undefined;
+    return all.reduce((best, t) => (Math.abs(t - pos) < Math.abs(best - pos) ? t : best));
 };

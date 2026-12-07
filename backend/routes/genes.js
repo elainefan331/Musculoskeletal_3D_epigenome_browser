@@ -26,19 +26,20 @@ const geneListRegex = (gene) =>
     "i"
   );
 
-// span of the gene and its cis-regulatory elements in one cell type, with 10 kb on each side; the gene with
-// 100 kb on each side when it has no elements
+// span of the gene, its cis-regulatory elements in one cell type and the transcription start sites they are in
+// contact with, with 10 kb on each side; the gene with 100 kb on each side when it has no elements
 const igvRange = async (celltype, gene) => {
   const [span] = await ElementGene.aggregate([
     { $match: { gene: gene.Gene_Name, cell: celltype } },
-    { $group: { _id: null, start: { $min: "$el_start" }, end: { $max: "$el_end" } } },
+    { $group: { _id: null, start: { $min: "$el_start" }, end: { $max: "$el_end" },
+      tssMin: { $min: { $min: ["$tss", "$tss_contact"] } }, tssMax: { $max: { $max: ["$tss", "$tss_contact"] } } } },
   ]);
   if (!span) {
     return { locusStart: Math.max(1, gene.Start - 100000), locusEnd: gene.End + 100000 };
   }
   return {
-    locusStart: Math.max(1, Math.min(gene.Start, span.start) - 10000),
-    locusEnd: Math.max(gene.End, span.end) + 10000,
+    locusStart: Math.max(1, Math.min(gene.Start, span.start, span.tssMin ?? gene.Start) - 10000),
+    locusEnd: Math.max(gene.End, span.end, span.tssMax ?? gene.End) + 10000,
   };
 };
 
@@ -84,9 +85,12 @@ router.get("/:id/expression", async (req, res) => {
   }
 });
 
-// Cis-regulatory elements of the gene in one cell type: candidate elements at the promoter (within 1 kb of the
-// TSS), proximal ones (1-10 kb, listed by distance; Hi-C cannot test contacts this close) and distal ones with a
-// significant Hi-C interaction with the promoter. Each element carries the fine-mapped variants lying inside it.
+// Cis-regulatory elements of the gene in one cell type. A gene has a promoter at the transcription start site (TSS)
+// of every transcript, as in CisLink: candidate elements at a promoter (within 1 kb of a TSS), proximal ones (1-10 kb
+// from the nearest TSS, listed by distance; Hi-C cannot test contacts this close) and distal ones with a significant
+// Hi-C interaction with a promoter of the gene. `distance` is to the nearest TSS; distal elements also carry the TSS
+// in contact (`tss_contact`, `distance_contact`). Each element carries the fine-mapped variants lying inside it.
+// `n_tss`, `n_promoter_bins`: number of TSSs of the gene and of 5-kb bins that hold one.
 // `loops`: the chromatin loops of the cell type inside the window of the genome view.
 const CLASS_ORDER = { promoter: 0, proximal: 1, distal: 2 };
 router.get("/:id/elements", async (req, res) => {
@@ -96,6 +100,11 @@ router.get("/:id/elements", async (req, res) => {
   }
   try {
     const elements = await ElementGene.find({ gene: req.params.id, cell: celltype }, { _id: 0, __v: 0, cell: 0, gene: 0 }).lean();
+    const { n_tss, n_promoter_bins } = elements[0] || {};
+    for (const e of elements) {
+      delete e.n_tss;
+      delete e.n_promoter_bins;
+    }
     elements.sort((a, b) =>
       CLASS_ORDER[a.class] - CLASS_ORDER[b.class] ||
       (a.class === "distal" ? a.q - b.q || b.hic_ratio - a.hic_ratio : a.distance - b.distance));
@@ -123,7 +132,7 @@ router.get("/:id/elements", async (req, res) => {
       const range = await igvRange(celltype, gene);
       loops = await loopsIn(celltype, `chr${gene.Chr}`, range.locusStart, range.locusEnd, true);
     }
-    return res.status(200).json({ counts, elements, loops });
+    return res.status(200).json({ counts, n_tss, n_promoter_bins, elements, loops });
   } catch (error) {
     return res.status(500).send("Sever error");
   }

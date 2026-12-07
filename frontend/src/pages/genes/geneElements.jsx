@@ -13,8 +13,9 @@ const fmtInt = (x) => Number(x).toLocaleString("en-US");
 const fmtDistance = (d) => (d >= 1000 ? `${(d / 1000).toFixed(d >= 100000 ? 0 : 1)} kb` : `${d} bp`);
 const fmtQ = (q) => (q < 0.001 ? q.toExponential(1) : q.toFixed(3));
 
-// Cis-regulatory elements of the gene in one cell type: candidate elements at the promoter, proximal elements
-// (1-10 kb from the TSS) and distal elements with a significant Hi-C interaction with the promoter.
+// Cis-regulatory elements of the gene in one cell type: candidate elements at a promoter, proximal elements
+// (1-10 kb from the nearest TSS) and distal elements with a significant Hi-C interaction with a promoter of the gene.
+// A gene has a promoter at the TSS of every transcript, so distal rows also name the TSS that is in contact.
 const GeneElements = ({ gene, celltype, cellLabel, data }) => {
     const [shown, setShown] = useState("all");
     const [offset, setOffset] = useState(0);
@@ -25,13 +26,15 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
     }, [gene, celltype]);
 
     if (!data) return <div>Loading cis-regulatory elements...</div>;
-    const { counts, elements } = data;
+    const { counts, elements, n_tss, n_promoter_bins } = data;
     const rows = shown === "all" ? elements : shown === "high" ? elements.filter((e) => e.confidence === "high") : elements.filter((e) => e.class === shown);
 
     const downloadCSV = () => {
-        const headers = ["class", "chr", "element_start", "element_end", "distance_to_tss", "element_signal", "hic_contacts", "observed_over_expected", "q_value", "on_loop", "confidence", "credible_set_variants"];
+        const headers = ["class", "chr", "element_start", "element_end", "nearest_tss", "distance_to_nearest_tss", "contact_tss", "distance_to_contact_tss",
+            "element_signal", "hic_contacts", "observed_over_expected", "q_value", "on_loop", "confidence", "credible_set_variants"];
         const lines = elements.map((e) => [
-            e.class, e.chr, e.el_start, e.el_end, e.distance, e.el_signal ?? "", e.hic_count ?? "", e.hic_ratio ?? "", e.q ?? "",
+            e.class, e.chr, e.el_start, e.el_end, e.tss, e.distance, e.tss_contact ?? "", e.distance_contact ?? "",
+            e.el_signal ?? "", e.hic_count ?? "", e.hic_ratio ?? "", e.q ?? "",
             e.class === "distal" ? (e.loop ? "yes" : "no") : "", e.confidence ?? "",
             (e.variants || []).map((v) => `${v.rsid || v.variant_hg38}(${v.phenotype_id})`).join(";"),
         ].join(","));
@@ -55,11 +58,14 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
             ) : (
                 <>
                     <p className="phenotype-note">
-                        Candidate elements are open-chromatin regions of {cellLabel}. <strong>Promoter</strong>: within 1 kb of the
-                        transcription start site (TSS). <strong>Proximal</strong>: 1-10 kb from the TSS; Hi-C cannot separate
-                        contacts this close from the background, so these are listed by distance with the contact count
-                        (2-kb bins) and no test. <strong>Distal</strong>: 10 kb - 1 Mb, with a Hi-C interaction with the promoter
-                        that is significant for the distance (5-kb bins, q &lt; 0.05); <em>high confidence</em> when q &lt; 0.01
+                        Candidate elements are open-chromatin regions of {cellLabel}. A gene has a promoter at the transcription
+                        start site (TSS) of every transcript, as in CisLink{n_tss > 1 ? <>; {gene} has {n_tss} TSSs in {n_promoter_bins} 5-kb
+                        bin{n_promoter_bins > 1 ? "s" : ""}</> : n_tss === 1 ? <>; {gene} has one TSS</> : null}.{" "}
+                        <strong>Promoter</strong>: within 1 kb of a TSS of the gene (any transcript). <strong>Proximal</strong>: 1-10 kb
+                        from the nearest TSS; Hi-C cannot separate contacts this close from the background, so these are listed
+                        by distance with the contact count (2-kb bins) and no test. <strong>Distal</strong>: 10 kb - 1 Mb, with a
+                        Hi-C interaction with a promoter of the gene that is significant for the distance (5-kb bins, q &lt; 0.05);
+                        the TSS in contact is given when it is not the nearest one; <em>high confidence</em> when q &lt; 0.01
                         and the pair lies on a chromatin loop. Elements in the same 5-kb bin share one test, so they show the same Hi-C values.
                     </p>
                     <div className="gene-elements-filter">
@@ -77,9 +83,10 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
                                 <tr>
                                     <th>Class</th>
                                     <th>Element (GRCh38)</th>
-                                    <th>Distance to TSS</th>
+                                    <th title="Distance from the element to the nearest TSS of the gene (any transcript)">Distance to nearest TSS</th>
+                                    <th title="Distal elements: the TSS of the gene whose promoter is in contact with the element, and its distance from the element">Contact TSS</th>
                                     <th title="Signal of the open-chromatin peak">Element signal</th>
-                                    <th title="Hi-C contacts between the promoter bin and the element bin">Hi-C contacts</th>
+                                    <th title="Hi-C contacts between the bin of the promoter (nearest TSS for proximal elements, contact TSS for distal ones) and the element bin">Hi-C contacts</th>
                                     <th title="Contacts relative to the expectation for the distance">Observed / expected</th>
                                     <th>q value</th>
                                     <th title="The pair lies on a chromatin loop (HiCCUPS)">Loop</th>
@@ -93,6 +100,13 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
                                         <td>{CLASSES.find((c) => c.key === e.class)?.label}</td>
                                         <td>{e.chr}:{fmtInt(e.el_start + 1)}-{fmtInt(e.el_end)}</td>
                                         <td>{fmtDistance(e.distance)}</td>
+                                        <td>
+                                            {e.tss_contact === undefined ? "" : e.tss_contact === e.tss ? <span className="gene-elements-muted">nearest TSS</span> : (
+                                                <span title={`TSS at ${e.chr}:${fmtInt(e.tss_contact)}`}>
+                                                    {fmtInt(e.tss_contact)} <span className="gene-elements-muted">({fmtDistance(e.distance_contact)})</span>
+                                                </span>
+                                            )}
+                                        </td>
                                         <td>{e.el_signal === undefined ? "" : e.el_signal.toFixed(1)}</td>
                                         <td>{e.hic_count === undefined ? "" : fmtInt(e.hic_count)}</td>
                                         <td>{e.hic_ratio === undefined ? "" : e.hic_ratio.toFixed(2)}</td>
