@@ -17,10 +17,15 @@ const fmtDistance = (d) => (d >= 1000 ? `${(d / 1000).toFixed(d >= 100000 ? 0 : 
 const fmtQ = (q) => (q < 0.001 ? q.toExponential(1) : q.toFixed(3));
 
 // how a gene row is supported; `unlinked`: the variant lies in a candidate element that has no pair with a gene
-const evidence = (g, unlinked) =>
-  g.tier === "element" ? "Candidate element"
-    : g.tier === "bin" ? (unlinked ? "Hi-C contact of the variant's 5-kb bin" : "Hi-C contact, not in a candidate element")
-    : "CisLink only";
+const evidence = (g, unlinked) => {
+  if (g.tier === "element") return "Candidate element";
+  if (g.tier !== "bin") return "CisLink only";
+  if (g.same_gene_promoter) {
+    return unlinked ? "Hi-C contact between two promoters of the gene (the variant's 5-kb bin)"
+      : "Hi-C contact between two promoters of the gene, not in a candidate element";
+  }
+  return unlinked ? "Hi-C contact of the variant's 5-kb bin" : "Hi-C contact, not in a candidate element";
+};
 
 // genes of the variant from the gene annotation, and its distance to them
 const annotatedGenes = (v) =>
@@ -78,10 +83,13 @@ const Variants = () => {
   const unlinked = data?.element?.linked === false;
 
   const downloadCSV = () => {
-    const headers = ["gene", "evidence", "class", "distance_variant_to_tss", "hic_contacts", "observed_over_expected", "q_value",
+    const headers = ["gene", "evidence", "class", "distance_variant_to_nearest_tss", "contact_tss", "distance_variant_to_contact_tss",
+      "hic_contacts", "observed_over_expected", "q_value",
       "on_loop", "confidence", "cislink_base_score", "cislink_locus"];
     const lines = genes.map((g) => [
-      g.gene, `"${evidence(g, unlinked)}"`, g.class ?? (g.tier === "bin" ? "distal" : ""), g.variant_distance, g.hic_count ?? "", g.hic_ratio ?? "",
+      g.gene, `"${evidence(g, unlinked)}"`, g.class ?? (g.tier === "bin" ? "distal" : ""), g.variant_distance,
+      g.class === "distal" || g.tier === "bin" ? g.tss_contact ?? "" : "", g.class === "distal" || g.tier === "bin" ? g.variant_distance_contact ?? "" : "",
+      g.hic_count ?? "", g.hic_ratio ?? "",
       g.q ?? "", g.loop === undefined ? "" : g.loop ? "yes" : "no", g.confidence ?? "", g.cislink?.score ?? "", g.cislink?.locus_id ?? "",
     ].join(","));
     const url = URL.createObjectURL(new Blob([[headers.join(","), ...lines].join("\n")], { type: "text/csv" }));
@@ -219,12 +227,14 @@ const Variants = () => {
             <>
               <p className="phenotype-note">
                 One row per gene. <strong>Candidate element</strong>: the variant lies in an open-chromatin region of {cellLabel};
-                the values are those of the element and the gene (promoter: within 1 kb of the transcription start site (TSS);
-                proximal: 1-10 kb, listed without a test; distal: a Hi-C interaction with the promoter that is significant for
-                the distance, q &lt; 0.05; <em>high confidence</em> when q &lt; 0.01 and on a chromatin loop).{" "}
-<strong>{unlinked ? "Hi-C contact of the variant's 5-kb bin" : "Hi-C contact, not in a candidate element"}</strong>:{" "}
+                the values are those of the element and the gene. A gene has a promoter at the transcription start site (TSS)
+                of every transcript, as in CisLink (promoter: within 1 kb of a TSS of the gene (any transcript);
+                proximal: 1-10 kb from the nearest TSS, listed without a test; distal: a Hi-C interaction with a promoter of the
+                gene that is significant for the distance, q &lt; 0.05; <em>high confidence</em> when q &lt; 0.01 and on a chromatin loop).{" "}
+                <strong>{unlinked ? "Hi-C contact of the variant's 5-kb bin" : "Hi-C contact, not in a candidate element"}</strong>:{" "}
                 {unlinked ? "the variant's candidate element has no pair with a gene" : "the variant is outside the candidate elements"}, and its
-                5-kb bin has a significant contact with the promoter. All variants of an element or of a bin share these values.
+                5-kb bin has a significant contact with a promoter of the gene. All variants of an element or of a bin share these
+                values. <strong>Contact TSS</strong>: the TSS whose promoter is in contact, when it is not the nearest one.
                 {hasCislink && <> <strong>CisLink-Base</strong>: score of the gene where this variant is the driving variant of its credible set.</>}
               </p>
               <button onClick={downloadCSV} className="csv-download-button">
@@ -238,7 +248,8 @@ const Variants = () => {
                       <th>Gene</th>
                       <th>Evidence</th>
                       <th>Class</th>
-                      <th>Variant to TSS</th>
+                      <th title="Distance from the variant to the nearest TSS of the gene (any transcript)">Variant to nearest TSS</th>
+                      <th title="Rows with a Hi-C interaction: distance from the variant to the TSS whose promoter is in contact">Variant to contact TSS</th>
                       <th title="Hi-C contacts between the promoter bin and the bin of the element or of the variant">Hi-C contacts</th>
                       <th title="Contacts relative to the expectation for the distance">Observed / expected</th>
                       <th>q value</th>
@@ -257,6 +268,11 @@ const Variants = () => {
                           <td>{evidence(g, unlinked)}</td>
                           <td>{cls ? CLASS_LABEL[cls] : ""}</td>
                           <td>{fmtDistance(g.variant_distance)}</td>
+                          <td>
+                            {!(cls === "distal" && g.variant_distance_contact !== undefined) ? "" : g.tss_contact === g.tss
+                              ? <span className="variant-muted">nearest TSS</span>
+                              : <span title={`TSS at ${data.chr}:${fmtInt(g.tss_contact)}`}>{fmtDistance(g.variant_distance_contact)}</span>}
+                          </td>
                           <td>{g.hic_count === undefined ? "" : fmtInt(g.hic_count)}</td>
                           <td>{g.hic_ratio === undefined ? "" : g.hic_ratio.toFixed(2)}</td>
                           <td>{tested ? fmtQ(g.q) : cls === "proximal" ? <span className="variant-muted">not tested</span> : ""}</td>

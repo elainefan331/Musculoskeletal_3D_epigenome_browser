@@ -2,7 +2,7 @@ import express from "express";
 import VariantModel, { variantShape, toApiVariant, VARIANT_FIELDS, VARIANT_CELL } from "../models/variant.js";
 import Api_category from "../models/api_category.js";
 import { CredibleSetVariant, LocusGene, Phenotype } from "../models/phenotypeSearch.js";
-import { CELLTYPES, elementPairsAt, binContactsAt, loopsIn } from "./hic.js";
+import { CELLTYPES, elementPairsAt, binContactsAt, loopsIn, nearestTss } from "./hic.js";
 
 const router = express.Router();
 
@@ -14,6 +14,8 @@ const CLASS_ORDER = { promoter: 0, proximal: 1, distal: 2 };
 //   tier "element": the position lies in a candidate element, and the row is that element's pair with the gene
 //                   (promoter, proximal, or distal with a significant Hi-C interaction);
 //   tier "bin":     otherwise, the significant promoter contacts of the position's 5-kb bin.
+// A gene has a promoter at the TSS of every transcript. `variant_distance` is from the position to the nearest TSS of
+// the gene; rows with a Hi-C interaction also carry the TSS in contact (`tss_contact`, `variant_distance_contact`).
 // Rows of fine-mapped variants also carry the CisLink-Base score of the genes for which the variant is the driving
 // variant of its credible set (tier "cislink" when the gene has no Hi-C row).
 const linkedGenes = async (celltype, chr, pos, variantIDs) => {
@@ -34,7 +36,8 @@ const linkedGenes = async (celltype, chr, pos, variantIDs) => {
   }
   if (rows.size === 0) {
     for (const c of await binContactsAt(celltype, chr, pos)) {
-      rows.set(c.gene, { ...c, tier: "bin" });
+      // the TSS of a bin-level row is the one in the promoter bin in contact
+      rows.set(c.gene, { ...c, tss_contact: c.tss, tier: "bin" });
     }
   }
   for (const g of cislink.sort((a, b) => b.score - a.score)) {
@@ -44,7 +47,13 @@ const linkedGenes = async (celltype, chr, pos, variantIDs) => {
   }
   const TIER_ORDER = { element: 0, bin: 1, cislink: 2 };
   return [...rows.values()]
-    .map((r) => ({ ...r, variant_distance: Math.abs(pos - r.tss) }))
+    .map((r) => {
+      const tss = nearestTss(r.gene, chr, pos) ?? r.tss;
+      return {
+        ...r, tss, variant_distance: Math.abs(pos - tss),
+        ...(r.tss_contact === undefined ? {} : { variant_distance_contact: Math.abs(pos - r.tss_contact) }),
+      };
+    })
     .sort((a, b) =>
       TIER_ORDER[a.tier] - TIER_ORDER[b.tier] ||
       (CLASS_ORDER[a.class] ?? 2) - (CLASS_ORDER[b.class] ?? 2) ||
@@ -303,8 +312,10 @@ router.get("/:id", async (req, res) => {
     const element = el
       ? { chr, el_start: el.el_start, el_end: el.el_end, el_signal: el.el_signal, linked: true }
       : own ? { chr, el_start: own[0], el_end: own[1], linked: false } : null;
-    // window of the genome view: the variant, the TSS of its genes and its loops, with 10 kb on each side
-    const points = [pos, ...genes.map((g) => g.tss), ...loops.flatMap((l) => [l.x1, l.y2])];
+    // window of the genome view: the variant, the nearest and the contacted TSS of its genes and its loops, with
+    // 10 kb on each side
+    const points = [pos, ...genes.flatMap((g) => (g.tss_contact === undefined ? [g.tss] : [g.tss, g.tss_contact])),
+      ...loops.flatMap((l) => [l.x1, l.y2])];
     const padding = points.length > 1 ? 10000 : 50000;
     const igv = { start: Math.max(1, Math.min(...points) - padding), end: Math.max(...points) + padding };
     const igvLoops = await loopsIn(celltype, chr, igv.start, igv.end, true);
