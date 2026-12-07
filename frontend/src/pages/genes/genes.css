@@ -133,3 +133,19 @@
     color: #777;
     font-size: 0.9em;
 }
+
+.gene-elements-filter {
+    margin: 8px 0;
+}
+.gene-elements-filter button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.gene-elements-muted {
+    color: #777;
+    font-size: 0.9em;
+}
+.gene-elements-high {
+    color: rgb(178, 34, 34);
+    font-weight: 600;
+}

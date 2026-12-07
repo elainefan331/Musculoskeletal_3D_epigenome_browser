@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import IgvGene from "../../components/IgvGene";
 import GeneLoci from "./geneLoci";
+import GeneElements from "./geneElements";
 import { CELLS } from "../phenotypes/phenotypeShared";
 import "./genes.css";
 import "../phenotypes/phenotypes.css";
@@ -24,12 +25,8 @@ const Genes = () => {
   const [Igvrange, setIgvrange] = useState(null);
   const [diseases, setDiseases] = useState(null);
   const [codingRegion, setCodingRegion] = useState(null);
-  const [proximalRegion, setProximalRegion] = useState(null);
-  const [distalRegion, setDistalRegion] = useState(null);
+  const [elements, setElements] = useState(null);
   const [activeTab, setActiveTab] = useState(1);
-  const [loadingProximal, setLoadingProximal] = useState(false); // State to track loading for proximal regulatory region
-  const [loadingDistal, setLoadingDistal] = useState(false); // State to track loading for distal regulatory region
-  const [bedpeReady, setBedpeReady] = useState(false);
 
   // pagination for coding region
   const [currentItems, setCurrentItems] = useState([]);
@@ -39,31 +36,9 @@ const Genes = () => {
   const [currentDiseaseItems, setCurrentDiseaseItems] = useState([]);
   const [diseaseItemsPerPage, setDiseaseItemsPerPage] = useState(10);
 
-  // pagination for proximal region
-  const [currentProximalItems, setCurrentProximalItems] = useState([]);
-  const [proximalItemsPerPage, setProximalItemsPerPage] = useState(10);
-
-  // pagination for distal region
-  const [currentDistalItems, setCurrentDistalItems] = useState([]);
-  const [distalItemsPerPage, setDistalItemsPerPage] = useState(10);
-
   useEffect(() => {
-    async function waitForBedpe(fileName) {
-      const url = `${import.meta.env.VITE_EXPRESS_URL}/public/igv/temp/${fileName}`;
-      const maxAttempts = 10;
-      const delay = 500;
-      for (let i = 0; i < maxAttempts; i++) {
-        try {
-          const res = await fetch(url, { method: "HEAD" });
-          if (res.ok) return;
-        } catch (e) {}
-        await new Promise((resolve) => setTimeout(resolve, delay));
-      }
-    }
-
     async function fetchData() {
       setNotFound(false);
-      setBedpeReady(false);
       const url = new URL(`${import.meta.env.VITE_EXPRESS_URL}/genes/${Id}`);
       url.search = new URLSearchParams({ celltype: celltype }).toString();
 
@@ -80,12 +55,6 @@ const Genes = () => {
         setIgvrange(result.Igvrange);
         setDiseases(result.diseases);
         setCodingRegion(result.codingRegion);
-        if (result.gene[0]?.Gene_Name) {
-          await waitForBedpe(
-            `${result.gene[0].Gene_Name}_${celltype}.bedpe.txt`
-          );
-        }
-        setBedpeReady(true);
       } else {
         console.log(res.status);
         setGenedata(null);
@@ -93,11 +62,12 @@ const Genes = () => {
       }
     }
     fetchData();
-    // the regulatory-region tables depend on the cell type
-    setProximalRegion(null);
-    setDistalRegion(null);
-    fetchProximalRegion(true);
-    fetchDistalRegion(true);
+    // the element table depends on the cell type
+    setElements(null);
+    fetch(`${import.meta.env.VITE_EXPRESS_URL}/genes/${Id}/elements?celltype=${celltype}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setElements(d || { counts: { promoter: 0, proximal: 0, distal: 0, high: 0 }, elements: [] }))
+      .catch(() => setElements({ counts: { promoter: 0, proximal: 0, distal: 0, high: 0 }, elements: [] }));
     fetch(`${import.meta.env.VITE_EXPRESS_URL}/genes/${Id}/expression`)
       .then((r) => (r.ok ? r.json() : null))
       .then(setExpression)
@@ -121,20 +91,6 @@ const Genes = () => {
       setCurrentDiseaseItems(diseases.slice(0, diseaseItemsPerPage));
     }
   }, [diseases, diseaseItemsPerPage]);
-
-  // useEffect for proximal Results pagination
-  useEffect(() => {
-    if (proximalRegion) {
-      setCurrentProximalItems(proximalRegion.slice(0, proximalItemsPerPage));
-    }
-  }, [proximalRegion, proximalItemsPerPage]);
-
-  // useEffect for distal Results pagination
-  useEffect(() => {
-    if (distalRegion) {
-      setCurrentDistalItems(distalRegion.slice(0, distalItemsPerPage));
-    }
-  }, [distalRegion, distalItemsPerPage]);
 
   const downloadCSV = (type) => {
     // if (!diseases) return;
@@ -215,20 +171,6 @@ const Genes = () => {
     );
   };
 
-  // proximal Results pagination
-  const handleProximalPageChange = (offset) => {
-    setCurrentProximalItems(
-      proximalRegion.slice(offset, offset + proximalItemsPerPage)
-    );
-  };
-
-  // distal Results pagination
-  const handleDistalPageChange = (offset) => {
-    setCurrentDistalItems(
-      distalRegion.slice(offset, offset + distalItemsPerPage)
-    );
-  };
-
   // coding region pagination
   const handleItemsPerPageChange = (e) => {
     setItemsPerPage(parseInt(e.target.value));
@@ -239,64 +181,6 @@ const Genes = () => {
   const handleDiseaseItemsPerPageChange = (e) => {
     setDiseaseItemsPerPage(parseInt(e.target.value));
     handleDiseasePageChange(0); // Reset to first page
-  };
-
-  // proximal Results pagination
-  const handleProximalItemsPerPageChange = (e) => {
-    setProximalItemsPerPage(parseInt(e.target.value));
-    handleProximalPageChange(0); // Reset to first page
-  };
-
-  // distal Results pagination
-  const handleDistalItemsPerPageChange = (e) => {
-    setDistalItemsPerPage(parseInt(e.target.value));
-    handleDistalPageChange(0); // Reset to first page
-  };
-
-  // proximal region request function
-  const fetchProximalRegion = async (force = false) => {
-    if (proximalRegion && !force) return;
-    setLoadingProximal(true);
-    const url = new URL(
-      `${import.meta.env.VITE_EXPRESS_URL}/genes/${Id}/proximal_regulatory`
-    );
-    url.search = new URLSearchParams({ celltype: celltype }).toString();
-
-    const res = await fetch(url, {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    });
-
-    if (res.ok) {
-      const result = await res.json();
-      setProximalRegion(result.proximalRegion);
-    } else {
-      console.log(res.status);
-    }
-    setLoadingProximal(false);
-  };
-
-  // distal region request function
-  const fetchDistalRegion = async (force = false) => {
-    if (distalRegion && !force) return;
-    setLoadingDistal(true);
-    const url = new URL(
-      `${import.meta.env.VITE_EXPRESS_URL}/genes/${Id}/distal_regulatory`
-    );
-    url.search = new URLSearchParams({ celltype: celltype }).toString();
-
-    const res = await fetch(url, {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    });
-
-    if (res.ok) {
-      const result = await res.json();
-      setDistalRegion(result.distalRegion);
-    } else {
-      console.log(res.status);
-    }
-    setLoadingDistal(false);
   };
 
   if (notFound) {
@@ -393,10 +277,10 @@ const Genes = () => {
 
       <GeneLoci gene={genedata["Gene_Name"]} celltype={celltype} />
 
-      {genedata && celltype && Igvrange && bedpeReady ? (
+      {genedata && celltype && Igvrange && elements ? (
         <div className="gene-igv">
           <div>
-            <IgvGene gene={genedata} celltype={celltype} cellLabel={cellLabel} Igvrange={Igvrange} />
+            <IgvGene gene={genedata} celltype={celltype} cellLabel={cellLabel} Igvrange={Igvrange} elements={elements.elements} />
           </div>
         </div>
       ) : null}
@@ -410,21 +294,9 @@ const Genes = () => {
         </button>
         <button
           className={activeTab === 2 ? "active-tab" : "tab"}
-          onClick={() => {
-            setActiveTab(2);
-            fetchProximalRegion();
-          }}
+          onClick={() => setActiveTab(2)}
         >
-          Promoter Regulatory Region
-        </button>
-        <button
-          className={activeTab === 3 ? "active-tab" : "tab"}
-          onClick={() => {
-            setActiveTab(3);
-            fetchDistalRegion();
-          }}
-        >
-          Enhancer Regulatory Region
+          Cis-regulatory elements
         </button>
       </div>
 
@@ -513,311 +385,7 @@ const Genes = () => {
       )}
 
       {activeTab === 2 && (
-        <>
-          <div className="table-wrapper">
-            <h3>Promoter Regulatory Region</h3>
-            {loadingProximal ? (
-              <div>Loading proximal regulatory region data...</div>
-            ) : (
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>RSID</th>
-                    <th>VariantID</th>
-                    <th>Region</th>
-                    <th>Distance with gene</th>
-                    <th>Chromhmm</th>
-                    <th>Open Chromatin</th>
-                    <th>Hi-C Chromatin Interaction</th>
-                  </tr>
-                </thead>
-                {proximalRegion && proximalRegion.length > 0 ? (
-                  currentProximalItems.map((region) => {
-                    return (
-                      <tbody key={region._id}>
-                        <tr>
-                          <td>
-                            <a
-                              href={`http://www.ncbi.nlm.nih.gov/snp/${region.RSID}/`}
-                              target="_blank"
-                              className="gene_external_link"
-                            >
-                              {region.RSID}
-                            </a>
-                          </td>
-                          <td>{na(region.variantID)}</td>
-                          <td>{na(region["Region_Ensembl"])}</td>
-                          <td>{na(region.GeneInfo_DistNG_Ensembl)}</td>
-                          <td>
-                            {na(celltype === "hMSC"
-                              ? region.chromHMM_hMSC
-                              : celltype === "Osteoblast"
-                              ? region.chromHMM_OB
-                              : celltype === "Myoblast"
-                              ? region.chromHMM_MB
-                              : celltype === "Myotube"
-                              ? region.chromHMM_MT
-                              : "NA")}
-                          </td>
-                          <td>
-                            {na(celltype === "hMSC"
-                              ? region.OpenChromatin_hMSC
-                              : celltype === "Osteoblast"
-                              ? region.OpenChromatin_OB
-                              : celltype === "Osteocyte"
-                              ? region.OpenChromatin_OC
-                              : celltype === "Myoblast"
-                              ? region.OpenChromatin_MB
-                              : celltype === "Myotube"
-                              ? region.OpenChromatin_MT
-                              : "NA")}
-                          </td>
-                          <td id="gene-nest-table-container">
-                            <table className="nest-table">
-                              <thead>
-                                <tr>
-                                  <th>Regulatory Bin</th>
-                                  <th>Promoter Bin</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                <tr>
-                                  <td>
-                                    {(() => {
-                                      const sig = celltype === "hMSC"
-                                        ? region.SigHiC_hMSC
-                                        : celltype === "Osteoblast"
-                                        ? region.SigHiC_OB
-                                        : celltype === "Osteocyte"
-                                        ? region.SigHiC_OC
-                                        : celltype === "Myoblast"
-                                        ? region.SigHiC_MB
-                                        : region.SigHiC_MT;
-                                      const part = sig?.split(";")[0];
-                                      return part && part !== "NA" ? part.split(":").slice(1).join(":") : "NA";
-                                    })()}
-                                  </td>
-                                  <td>
-                                    {(() => {
-                                      const sig = celltype === "hMSC"
-                                        ? region.SigHiC_hMSC
-                                        : celltype === "Osteoblast"
-                                        ? region.SigHiC_OB
-                                        : celltype === "Osteocyte"
-                                        ? region.SigHiC_OC
-                                        : celltype === "Myoblast"
-                                        ? region.SigHiC_MB
-                                        : region.SigHiC_MT;
-                                      const part = sig?.split(";")[1];
-                                      return part ? part.split(":").slice(1).join(":") : "NA";
-                                    })()}
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </td>
-                        </tr>
-                      </tbody>
-                    );
-                  })
-                ) : (
-                  <tbody>
-                    <tr>
-                      <td>no results found</td>
-                    </tr>
-                  </tbody>
-                )}
-              </table>
-            )}
-          </div>
-
-          <div className="pagination-container">
-            {proximalRegion && (
-              <Pagination
-                key={proximalItemsPerPage}
-                itemsPerPage={proximalItemsPerPage}
-                items={proximalRegion}
-                onPageChange={handleProximalPageChange}
-              />
-            )}
-            {proximalRegion && (
-              <div className="items-per-page-options-container">
-                <select onChange={handleProximalItemsPerPageChange}>
-                  <option value="10">10</option>
-                  <option value="20">20</option>
-                  <option value="30">30</option>
-                </select>
-                <span>
-                  {" "}
-                  Showing{" "}
-                  {currentProximalItems.length > 0
-                    ? `${
-                        proximalRegion.indexOf(currentProximalItems[0]) + 1
-                      } to ${
-                        proximalRegion.indexOf(
-                          currentProximalItems[currentProximalItems.length - 1]
-                        ) + 1
-                      }`
-                    : "0"}{" "}
-                  of {proximalRegion.length} Results
-                </span>
-              </div>
-            )}
-          </div>
-        </>
-      )}
-
-      {activeTab === 3 && (
-        <>
-          <div className="table-wrapper">
-            <h3>Enhancer Regulatory Region</h3>
-            {loadingDistal ? (
-              <div>Loading distal regulatory region data...</div>
-            ) : (
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>RSID</th>
-                    <th>VariantID</th>
-                    <th>Region</th>
-                    <th>Distance with gene</th>
-                    <th>Chromhmm</th>
-                    <th>Open Chromatin</th>
-                    <th>Hi-C Chromatin Interaction</th>
-                  </tr>
-                </thead>
-                {distalRegion && distalRegion.length > 0 ? (
-                  currentDistalItems.map((region) => {
-                    return (
-                      <tbody key={region._id}>
-                        <tr>
-                          <td>
-                            <a
-                              href={`http://www.ncbi.nlm.nih.gov/snp/${region.RSID}/`}
-                              target="_blank"
-                              className="gene_external_link"
-                            >
-                              {region.RSID}
-                            </a>
-                          </td>
-                          <td>{na(region.variantID)}</td>
-                          <td>{na(region["Region_Ensembl"])}</td>
-                          <td>{na(region.GeneInfo_DistNG_Ensembl)}</td>
-                          <td>
-                            {na(celltype === "hMSC"
-                              ? region.chromHMM_hMSC
-                              : celltype === "Osteoblast"
-                              ? region.chromHMM_OB
-                              : celltype === "Myoblast"
-                              ? region.chromHMM_MB
-                              : celltype === "Myotube"
-                              ? region.chromHMM_MT
-                              : "NA")}
-                          </td>
-                          <td>
-                            {na(celltype === "hMSC"
-                              ? region.OpenChromatin_hMSC
-                              : celltype === "Osteoblast"
-                              ? region.OpenChromatin_OB
-                              : celltype === "Osteocyte"
-                              ? region.OpenChromatin_OC
-                              : celltype === "Myoblast"
-                              ? region.OpenChromatin_MB
-                              : celltype === "Myotube"
-                              ? region.OpenChromatin_MT
-                              : "NA")}
-                          </td>
-                          <td id="gene-nest-table-container">
-                            <table className="nest-table">
-                              <thead>
-                                <tr>
-                                  <th>Regulatory Bin</th>
-                                  <th>Promoter Bin</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                <tr>
-                                  <td>
-                                    {(() => {
-                                      const sig = celltype === "hMSC"
-                                        ? region.SigHiC_hMSC
-                                        : celltype === "Osteoblast"
-                                        ? region.SigHiC_OB
-                                        : celltype === "Osteocyte"
-                                        ? region.SigHiC_OC
-                                        : celltype === "Myoblast"
-                                        ? region.SigHiC_MB
-                                        : region.SigHiC_MT;
-                                      const part = sig?.split(";")[0];
-                                      return part && part !== "NA" ? part.split(":").slice(1).join(":") : "NA";
-                                    })()}
-                                  </td>
-                                  <td>
-                                    {(() => {
-                                      const sig = celltype === "hMSC"
-                                        ? region.SigHiC_hMSC
-                                        : celltype === "Osteoblast"
-                                        ? region.SigHiC_OB
-                                        : celltype === "Osteocyte"
-                                        ? region.SigHiC_OC
-                                        : celltype === "Myoblast"
-                                        ? region.SigHiC_MB
-                                        : region.SigHiC_MT;
-                                      const part = sig?.split(";")[1];
-                                      return part ? part.split(":").slice(1).join(":") : "NA";
-                                    })()}
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </td>
-                        </tr>
-                      </tbody>
-                    );
-                  })
-                ) : (
-                  <tbody>
-                    <tr>
-                      <td>no results found</td>
-                    </tr>
-                  </tbody>
-                )}
-              </table>
-            )}
-          </div>
-
-          <div className="pagination-container">
-            {distalRegion && (
-              <Pagination
-                key={distalItemsPerPage}
-                itemsPerPage={distalItemsPerPage}
-                items={distalRegion}
-                onPageChange={handleDistalPageChange}
-              />
-            )}
-            {distalRegion && (
-              <div className="items-per-page-options-container">
-                <select onChange={handleDistalItemsPerPageChange}>
-                  <option value="10">10</option>
-                  <option value="20">20</option>
-                  <option value="30">30</option>
-                </select>
-                <span>
-                  {" "}
-                  Showing{" "}
-                  {currentDistalItems.length > 0
-                    ? `${distalRegion.indexOf(currentDistalItems[0]) + 1} to ${
-                        distalRegion.indexOf(
-                          currentDistalItems[currentDistalItems.length - 1]
-                        ) + 1
-                      }`
-                    : "0"}{" "}
-                  of {distalRegion.length} Results
-                </span>
-              </div>
-            )}
-          </div>
-        </>
+        <GeneElements gene={genedata["Gene_Name"]} celltype={celltype} cellLabel={cellLabel} data={elements} />
       )}
 
       <>
