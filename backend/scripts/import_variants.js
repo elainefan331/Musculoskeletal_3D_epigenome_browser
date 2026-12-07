@@ -1,9 +1,15 @@
-// Load one chromosome of the final variant annotation (A22; MSK_browser/data/variant_annotation/final/chr<N>.tsv.gz)
+// Load one chromosome of the final variant annotation (A22; MSK_browser/data/variant_annotation/clean/out/chr<N>.tsv.gz)
 // into the variant collection.
-// Usage: node scripts/import_variants.js <chrN.tsv.gz> [--collection variant_v2] [--compressor zlib] [--indexes]
+// Usage: node scripts/import_variants.js <chrN.tsv.gz | -> [--collection variant_v2] [--compressor zlib] [--indexes]
 //   <chrN.tsv.gz>   one chromosome; its documents are replaced, so the command can be rerun
-//   --collection    target collection (default variant_v2; rename it to `variant` when all chromosomes are loaded)
+//   -               read the chromosome from standard input (gzip, bgzip or plain text), so that a file can be
+//                   streamed from another machine:  ssh host 'cat chr21.tsv.gz' | node scripts/import_variants.js -
+//   --collection    target collection (default variant_v2; the site is pointed at it with VARIANT_COLLECTION)
 //   --indexes       build the query indexes and stop (run once, after the last chromosome)
+// The files are final: one row per allele (an allele that dbSNP lists under several rsIDs is one row whose RSID
+// column holds the rsIDs, comma-separated), rows of one chromosome in position order. The script does not repair
+// anything: a second row for an allele, a repeated value such as "intergenic;intergenic", an unexpected header or a
+// second chromosome stops the import with an error.
 // The collection is created with block compression and a (chr, pos) index, which the reload of a chromosome needs
 // and which costs little while loading because rows arrive in position order. The other indexes are built at the
 // end: maintaining them during the load is slower.
@@ -30,7 +36,7 @@ const distances = (v) => v.split(";").map((d) => d.replace(/^dist=/, "")).map((d
 // One row of the annotation file (object keyed by the header) -> document. Missing values are left out.
 //   _id                       variantID, "chr-pos-ref-alt" (unique; the _id index serves look-ups by variantID)
 //   chr, pos, end (only when it differs from pos), ref, alt
-//   rsid                      rsID; an array when dbSNP has several rsIDs for the same allele (see mergeRows)
+//   rsid                      rsID; an array when dbSNP has several rsIDs for the same allele
 //   region                    position class from the gene annotation (GENCODE v29, protein-coding genes)
 //   genes: [..]               genes the variant lies in, or within 1 kb up- or downstream of; indexed.
 //                             Absent for intergenic variants, which carry instead
@@ -44,7 +50,7 @@ const distances = (v) => v.split(";").map((d) => d.replace(/^dist=/, "")).map((d
 export const toDocument = (row) => {
     const doc = { _id: row.variantID, chr: row.Chr, pos: Number(row.Start), ref: row.Ref, alt: row.Alt };
     if (Number(row.End) !== doc.pos) doc.end = Number(row.End);
-    if (present(row.RSID)) doc.rsid = row.RSID;
+    if (present(row.RSID)) doc.rsid = row.RSID.includes(",") ? row.RSID.split(",") : row.RSID;
     if (present(row.Region_Ensembl)) {
         doc.region = row.Region_Ensembl;
         const names = present(row.GeneName_Ensembl) ? row.GeneName_Ensembl.split(/[,;]/) : [];
@@ -82,31 +88,21 @@ export const toDocument = (row) => {
     return doc;
 };
 
-// "a;b;a;b" -> "a;b": the annotation step repeats the value of a row once for every row with the same position and
-// alleles, so rows that dbSNP lists under several rsIDs carry e.g. "intergenic;intergenic".
-export const collapseRepeats = (value) => {
+// The columns of the final annotation, in order.
+export const COLUMNS = ["Chr", "Start", "End", "Ref", "Alt", "RSID", "variantID", "Region_Ensembl", "GeneName_Ensembl",
+    "GeneInfo_DistNG_Ensembl", "ExonicFunc_Ensembl", "AAChange_Ensembl", "1000g_ALL", "1000g_EAS", "1000g_AMR", "1000g_AFR",
+    "1000g_EUR", "1000g_SAS", "gnomAD_All", "gnomAD_EAS", "gnomAD_AMR", "gnomAD_AFR", "gnomAD_NFE", "gnomAD_SAS",
+    "chromHMM_hMSC", "chromHMM_OB", "chromHMM_MB", "chromHMM_MT", "chromHMM_OC", "Element_hMSC", "Element_OB", "Element_OC",
+    "Element_MB", "Element_MT"];
+
+// true for "a;a" or "a;b;a;b": a value that is one unit written more than once. The earlier annotation order
+// produced such values for rows with the same position and alleles; the final files must not contain them.
+export const isRepeated = (value) => {
     const parts = value.split(";");
     for (let period = 1; period <= parts.length / 2; period++) {
-        if (parts.length % period === 0 && parts.every((x, i) => x === parts[i % period])) return parts.slice(0, period).join(";");
+        if (parts.length % period === 0 && parts.every((x, i) => x === parts[i % period])) return true;
     }
-    return value;
-};
-
-// dbSNP has some alleles under two or three rsIDs: rows with the same variantID. They become one document that
-// lists every rsID. Their annotation is the same except for the repeated values, which are collapsed first.
-export const mergeRows = (rows) => {
-    const fixed = rows.map((r) => ({
-        ...r,
-        Region_Ensembl: present(r.Region_Ensembl) ? collapseRepeats(r.Region_Ensembl) : r.Region_Ensembl,
-        ExonicFunc_Ensembl: present(r.ExonicFunc_Ensembl) ? collapseRepeats(r.ExonicFunc_Ensembl) : r.ExonicFunc_Ensembl,
-    }));
-    const doc = toDocument(fixed[0]);
-    const rsids = [...new Set(fixed.map((r) => r.RSID).filter(present))];
-    if (rsids.length > 1) doc.rsid = rsids;
-    // the rows must agree on everything but the rsID
-    const key = (r) => JSON.stringify({ ...r, RSID: null });
-    const differ = fixed.some((r) => key(r) !== key(fixed[0]));
-    return { doc, differ };
+    return false;
 };
 
 // Query indexes built after loading (look-ups by variantID use _id). `genes` is a partial index: most variants are
@@ -126,101 +122,113 @@ export const openCollection = async (db, name, compressor = "zlib") => {
     return collection;
 };
 
-// Read the file and insert its rows. Rows are in position order, so rows with the same variantID are found by
-// holding the rows of one position at a time. Returns the numbers of rows read, documents inserted, rows merged
-// into another row's document, and merged groups whose rows disagreed on something other than the rsID.
-export const loadFile = async (collection, file, convert = toDocument) => {
-    const input = fs.createReadStream(file).pipe(zlib.createGunzip());
-    let header, batch = [], n = 0, docs = 0, merged = 0, disagreeing = 0;
-    let position = null, here = new Map();
+// Text lines of a file or of standard input ("-"); gzip (also bgzip) is recognised by its first two bytes.
+export const openLines = async (source) => {
+    const raw = source === "-" ? process.stdin : fs.createReadStream(source);
+    const head = await new Promise((resolve, reject) => {
+        const onReadable = () => {
+            const chunk = raw.read(2) ?? raw.read();
+            if (chunk === null) return;
+            raw.off("readable", onReadable);
+            raw.off("end", onEnd);
+            raw.unshift(chunk);
+            resolve(chunk);
+        };
+        const onEnd = () => resolve(Buffer.alloc(0));
+        raw.on("readable", onReadable);
+        raw.once("end", onEnd);
+        raw.once("error", reject);
+    });
+    const gz = head.length >= 2 && head[0] === 0x1f && head[1] === 0x8b;
+    return readline.createInterface({ input: gz ? raw.pipe(zlib.createGunzip()) : raw, crlfDelay: Infinity });
+};
+
+// Read one chromosome and insert its rows. `begin(chr)` is called once, with the chromosome of the first data row,
+// before anything is inserted. Returns the chromosome and the number of rows read (= documents inserted).
+// Throws on an unexpected header, a second chromosome, a position that decreases, a second row for an allele, or a
+// repeated value.
+export const loadStream = async (collection, lines, begin = async () => {}, convert = toDocument) => {
+    let header, chr = null, batch = [], n = 0, position = -1, here = new Set();
     const flying = new Set();
+    let failure = null;
     const flush = async () => {
         const out = batch;
         batch = [];
-        const p = collection.insertMany(out, { ordered: false }).finally(() => flying.delete(p));
+        const p = collection.insertMany(out, { ordered: false }).catch((e) => { failure = failure || e; }).finally(() => flying.delete(p));
         flying.add(p);
         if (flying.size >= PARALLEL) await Promise.race(flying);
+        if (failure) throw failure;
     };
-    const emit = async () => {
-        for (const rows of here.values()) {
-            if (rows.length === 1) batch.push(convert(rows[0]));
-            else {
-                const m = mergeRows(rows);
-                batch.push(m.doc);
-                merged += rows.length - 1;
-                if (m.differ) disagreeing++;
-            }
-            docs++;
-            if (batch.length >= BATCH) await flush();
-        }
-        here = new Map();
-    };
-
-    for await (const line of readline.createInterface({ input, crlfDelay: Infinity })) {
+    for await (const line of lines) {
         const f = line.split("\t");
         if (!header) {
             header = f;
+            if (header.length !== COLUMNS.length || header.some((h, i) => h !== COLUMNS[i])) {
+                throw new Error(`unexpected header: ${header.slice(0, 8).join(",")}... (${header.length} columns)`);
+            }
             continue;
         }
+        if (f.length !== header.length) throw new Error(`row ${n + 1}: ${f.length} columns instead of ${header.length}`);
         const row = {};
         for (let i = 0; i < header.length; i++) row[header[i]] = f[i];
         n++;
-        if (row.Start !== position) {
-            await emit();
-            position = row.Start;
+        if (chr === null) {
+            chr = row.Chr;
+            await begin(chr);
+        } else if (row.Chr !== chr) {
+            throw new Error(`row ${n}: chromosome ${row.Chr} in a file of chromosome ${chr}`);
         }
-        const same = here.get(row.variantID);
-        if (same) same.push(row);
-        else here.set(row.variantID, [row]);
+        const start = Number(row.Start);
+        if (start < position) throw new Error(`row ${n} (${row.variantID}): position decreases`);
+        if (start !== position) {
+            position = start;
+            here = new Set();
+        }
+        if (here.has(row.variantID)) throw new Error(`row ${n}: a second row for allele ${row.variantID}`);
+        here.add(row.variantID);
+        for (const column of ["Region_Ensembl", "ExonicFunc_Ensembl"]) {
+            if (present(row[column]) && isRepeated(row[column])) throw new Error(`row ${n} (${row.variantID}): repeated value in ${column}: ${row[column]}`);
+        }
+        batch.push(convert(row));
+        if (batch.length >= BATCH) await flush();
     }
-    await emit();
     if (batch.length > 0) await flush();
     await Promise.all(flying);
-    return { rows: n, docs, merged, disagreeing };
+    if (failure) throw failure;
+    if (chr === null) throw new Error("no data rows");
+    return { chr, rows: n };
 };
 
 const main = async () => {
     const args = process.argv.slice(2);
     const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
     const name = option("--collection", "variant_v2");
-    const file = args.find((a) => a.endsWith(".tsv.gz"));
-    if (!file && !args.includes("--indexes")) {
-        console.error("usage: node scripts/import_variants.js <chrN.tsv.gz> [--collection variant_v2] [--compressor zlib] [--indexes]");
+    const source = args.find((a) => a === "-" || a.endsWith(".tsv.gz") || a.endsWith(".tsv"));
+    if (!source && !args.includes("--indexes")) {
+        console.error("usage: node scripts/import_variants.js <chrN.tsv.gz | -> [--collection variant_v2] [--compressor zlib] [--indexes]");
         process.exit(1);
     }
     await mongoose.connect(db_URI);
     const db = mongoose.connection.db;
     const collection = await openCollection(db, name, option("--compressor", "zlib"));
     const log = db.collection(`${name}_import_log`);
-    if (file) {
-        // the chromosome is read from the first data row, not from the file name
-        const first = await new Promise((resolve, reject) => {
-            const rl = readline.createInterface({ input: fs.createReadStream(file).pipe(zlib.createGunzip()) });
-            let seen = 0;
-            rl.on("line", (line) => {
-                if (++seen === 2) {
-                    resolve(line.split("\t")[0]);
-                    rl.close();
-                }
-            });
-            rl.on("close", () => resolve(null));
-            rl.on("error", reject);
-        });
-        if (!first) throw new Error(`${file} has no data rows`);
-        const chr = first;
+    if (source) {
         const started = Date.now();
-        const removed = (await collection.deleteMany({ chr })).deletedCount;
-        await log.updateOne({ _id: chr }, { $set: { file, started: new Date(), done: false } }, { upsert: true });
-        const r = await loadFile(collection, file);
-        const stored = await collection.countDocuments({ chr });
-        if (stored !== r.docs || r.docs + r.merged !== r.rows) {
-            throw new Error(`chr${chr}: ${r.rows} rows read, ${r.docs} documents made, ${r.merged} rows merged, ${stored} documents stored`);
+        let removed = 0;
+        // the chromosome is read from the first data row, not from the file name; its earlier documents go first
+        const begin = async (chr) => {
+            await log.updateOne({ _id: chr }, { $set: { file: source === "-" ? "standard input" : source, started: new Date(), done: false } }, { upsert: true });
+            removed = (await collection.deleteMany({ chr })).deletedCount;
+        };
+        const r = await loadStream(collection, await openLines(source), begin);
+        const stored = await collection.countDocuments({ chr: r.chr });
+        if (stored !== r.rows) {
+            throw new Error(`chr${r.chr}: ${r.rows} rows read, ${stored} documents stored`);
         }
         const seconds = (Date.now() - started) / 1000;
-        await log.updateOne({ _id: chr }, { $set: { ...r, seconds, finished: new Date(), done: true } });
-        console.log(`chr${chr}: ${r.rows} rows -> ${r.docs} documents in ${seconds.toFixed(0)} s (${Math.round(r.rows / seconds)} rows per second); ` +
-            `${r.merged} rows merged into the document of the same allele (several rsIDs)` +
-            `${r.disagreeing ? `; ${r.disagreeing} merged groups disagree beyond the rsID` : ""}${removed ? `; ${removed} earlier documents replaced` : ""}`);
+        await log.updateOne({ _id: r.chr }, { $set: { rows: r.rows, docs: stored, seconds, finished: new Date(), done: true } });
+        console.log(`chr${r.chr}: ${r.rows} rows -> ${stored} documents in ${seconds.toFixed(0)} s (${Math.round(r.rows / seconds)} rows per second)` +
+            `${removed ? `; ${removed} earlier documents replaced` : ""}`);
     }
     if (args.includes("--indexes")) {
         for (const [keys, options] of QUERY_INDEXES) {

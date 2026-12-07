@@ -18,11 +18,18 @@ const CLASS_ORDER = { promoter: 0, proximal: 1, distal: 2 };
 // the gene; rows with a Hi-C interaction also carry the TSS in contact (`tss_contact`, `variant_distance_contact`).
 // Rows of fine-mapped variants also carry the CisLink-Base score of the genes for which the variant is the driving
 // variant of its credible set (tier "cislink" when the gene has no Hi-C row).
+// The fine-mapping results name a variant chr-pos-allele1-allele2, and allele1 is not always the reference allele
+// (rs143384 is 20-35437976-G-A in dbSNP and 20-35437976-A-G in its credible set), so both orders are looked up.
+const bothAlleleOrders = (variantIDs) => [...new Set(variantIDs.flatMap((id) => {
+  const [c, p, a, b] = id.split("-");
+  return [id, `${c}-${p}-${b}-${a}`];
+}))];
+
 const linkedGenes = async (celltype, chr, pos, variantIDs) => {
   const [pairs, cislink] = await Promise.all([
     elementPairsAt(celltype, chr, pos),
     LocusGene.find(
-      { driver_variant: { $in: variantIDs }, cell: PHENOTYPE_CELL[celltype] },
+      { driver_variant: { $in: bothAlleleOrders(variantIDs) }, cell: PHENOTYPE_CELL[celltype] },
       { _id: 0, gene: 1, tss: 1, score: 1, rank: 1, locus_id: 1, phenotype_id: 1 }
     ).lean(),
   ]);
@@ -300,7 +307,7 @@ router.get("/:id", async (req, res) => {
     const [genes, credibleSets, loops] = await Promise.all([
       linkedGenes(celltype, chr, pos, variantIDs),
       CredibleSetVariant.find(
-        { variant_hg38: { $in: variantIDs } },
+        { variant_hg38: { $in: bothAlleleOrders(variantIDs) } },
         { _id: 0, phenotype_id: 1, locus_id: 1, cs_id: 1, pip: 1, rsid: 1, variant_hg38: 1 }
       ).sort({ pip: -1 }).lean(),
       loopsIn(celltype, chr, pos - 1, pos),
