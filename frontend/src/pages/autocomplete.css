@@ -53,3 +53,8 @@
   color: #a0aec0;
   font-size: 14px;
 }
+
+.autocomplete-matched {
+  color: #718096;
+  font-size: 13px;
+}

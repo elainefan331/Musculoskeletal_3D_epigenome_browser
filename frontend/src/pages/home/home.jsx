@@ -25,9 +25,8 @@ const Home = () => {
   // they need no cell type
   const phenotypeMatch = () => {
     if (category === "phenotype") return phenotypeId;
-    const s = suggestions.find(
-      (s) => s.category === "phenotype" && s.name.toLowerCase() === text.toLowerCase().trim()
-    );
+    // `exact`: the text is the whole name, abbreviation or a synonym of the phenotype
+    const s = suggestions.find((s) => s.category === "phenotype" && s.exact);
     return s ? s.phenotype_id : "";
   };
 
@@ -44,14 +43,6 @@ const Home = () => {
     } else {
       console.log("category", category);
       console.log("celltype", celltype);
-      // setPrompt("");
-      // if (category === "variant") {
-      //     ui_url = `/variants/${text}?celltype=${celltype}`
-      // } else if (category === "disease") {
-      //     ui_url = `/diseases/${text}?celltype=${celltype}`
-      // } else if (category === "gene") {
-      //     ui_url = `/genes/${text}?celltype=${celltype}`
-      // }
       let selectedCategory = category;
       let searchText = text;
       if (category === "") {
@@ -79,19 +70,8 @@ const Home = () => {
         }
       }
 
-      // let ui_url;
-      // if (category === "disease") {
-      //     ui_url = `/diseases/${text}?celltype=${celltype}`
-      // } else if (category === "gene") {
-      //     ui_url = `/genes/${text}?celltype=${celltype}`
-      // } else if (category === ""){
-      //     // setCategory("variant")
-      //     ui_url = `/variants/${text}?celltype=${celltype}`
-      // }
       let ui_url;
-      if (selectedCategory === "disease") {
-        ui_url = `/diseases/${searchText}?celltype=${celltype}`;
-      } else if (selectedCategory === "gene") {
+      if (selectedCategory === "gene") {
         ui_url = `/genes/${searchText}?celltype=${celltype}`;
       } else {
         ui_url = `/variants/${searchText}?celltype=${celltype}`;

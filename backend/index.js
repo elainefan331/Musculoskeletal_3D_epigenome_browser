@@ -2,17 +2,12 @@ import express from "express";
 import { PORT, db_URI, NODE_ENV, FRONTEND_URL } from "./config.js";
 import mongoose from "mongoose";
 import variantRouter from "./routes/variants.js";
-import diseaseRouter from "./routes/diseases.js";
 import geneRouter from "./routes/genes.js";
-import gwasLDRouter from "./routes/gwasLD.js";
 import phenotypeRouter from "./routes/phenotypes.js";
 import cors from "cors";
 import Api_category from "./models/api_category.js";
-import GwasLD from "./models/gwasLD.js";
 import VariantModel from "./models/variant.js";
 import geneModel from "./models/gene.js";
-import Promoter_MB from "./models/promoter_MB.js";
-import Promoter_MT from "./models/promoter_MT.js";
 import path from "path";
 import { dirname } from "path";
 import { fileURLToPath } from "url";
@@ -46,9 +41,7 @@ app.get("/health", (req, res) => {
 
 // routes
 app.use("/variants", variantRouter);
-app.use("/diseases", diseaseRouter);
 app.use("/genes", geneRouter);
-app.use("/gwasLD", gwasLDRouter);
 app.use("/phenotypes", phenotypeRouter);
 
 // connect app to mongoDB database
@@ -83,19 +76,7 @@ mongoose
   })
   .then(() => {
     // Ensure indexes are created
-    return GwasLD.init();
-  })
-  .then(() => {
-    // Ensure indexes are created
     return geneModel.init();
-  })
-  .then(() => {
-    // Ensure indexes are created
-    return Promoter_MB.init();
-  })
-  .then(() => {
-    // Ensure indexes are created
-    return Promoter_MT.init();
   })
   .then(() => {
     console.log("Indexes ensured");

@@ -1,7 +1,7 @@
 import express from "express";
 import VariantModel from "../models/variant.js";
 import Api_category from "../models/api_category.js";
-import { CredibleSetVariant, LocusGene } from "../models/phenotypeSearch.js";
+import { CredibleSetVariant, LocusGene, Phenotype } from "../models/phenotypeSearch.js";
 import { CELLTYPES, elementPairsAt, binContactsAt, loopsIn } from "./hic.js";
 
 const router = express.Router();
@@ -76,6 +76,34 @@ const variantPrefix = (query) => {
   return null;
 };
 
+// Phenotypes of the atlas whose name, abbreviation or a synonym contains the search text; one suggestion per
+// phenotype. `matched` is the synonym that matched when the name and abbreviation did not; `exact` marks a search
+// text that is the whole name, abbreviation or synonym, so the search can go to the page without a pick.
+const findPhenotypeSuggestions = async (query) => {
+  const text = query.trim().toLowerCase();
+  if (text.length < 2) return [];
+  const phenotypes = await Phenotype.find({}, { phenotype_id: 1, name: 1, synonyms: 1, tier: 1 }).lean();
+  const hits = [];
+  for (const p of phenotypes) {
+    const id = String(p.phenotype_id), name = String(p.name || id);
+    const own = [name, id].map((x) => x.toLowerCase());
+    const synonyms = String(p.synonyms || "").split("|").filter(Boolean);
+    const synonym = synonyms.find((s) => s.toLowerCase().includes(text));
+    const inOwn = own.some((x) => x.includes(text));
+    if (!inOwn && !synonym) continue;
+    const starts = own.some((x) => x.startsWith(text)) || (synonym || "").toLowerCase().startsWith(text);
+    const exact = own.includes(text) || synonyms.some((s) => s.toLowerCase() === text);
+    hits.push({
+      _id: `phenotype:${id}`, name, category: "phenotype", phenotype_id: id,
+      ...(inOwn ? {} : { matched: synonym }),
+      ...(exact ? { exact: true } : {}),
+      rank: exact ? 0 : starts ? 1 : 2, tier: p.tier ?? 9,
+    });
+  }
+  hits.sort((a, b) => a.rank - b.rank || a.tier - b.tier || a.name.localeCompare(b.name));
+  return hits.map(({ rank, tier, ...s }) => s);
+};
+
 const findVariantSuggestions = async (query) => {
   const p = variantPrefix(query);
   if (!p) return [];
@@ -147,6 +175,9 @@ router.get("/autocomplete", async (req, res) => {
       {
         $match: {
           name: { $regex: regex }, // Use regex for initial match
+          // genes only: phenotypes come from the `phenotypes` collection (below), and the names of the former
+          // disease search (whole GWAS Catalog) are no longer offered
+          category: { $nin: ["disease", "phenotype"] },
         },
       },
       {
@@ -224,8 +255,9 @@ router.get("/autocomplete", async (req, res) => {
     //     }
     // ]);
 
+    const phenotypes = await findPhenotypeSuggestions(query);
     const variants = await findVariantSuggestions(query);
-    const suggestions = [...results, ...variants].slice(0, VARIANT_SUGGESTION_LIMIT);
+    const suggestions = [...phenotypes, ...results, ...variants].slice(0, VARIANT_SUGGESTION_LIMIT);
     console.log(`Search results for "${query}":`, suggestions);
     return res.status(200).json(suggestions);
   } catch (error) {

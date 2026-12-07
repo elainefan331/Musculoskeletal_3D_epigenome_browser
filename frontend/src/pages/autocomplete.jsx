@@ -44,6 +44,8 @@ const Autocomplete = ({ query, onSelect, setParentSuggestions }) => {
                 {suggestions.map((suggestion) => (
                     <li key={suggestion._id} onClick={() => onSelect(suggestion.name, suggestion.category, suggestion)}>
                         {suggestion.name}
+                        {/* phenotype names carry their abbreviation; show the synonym when that is what matched */}
+                        {suggestion.matched && <span className="autocomplete-matched"> matches &quot;{suggestion.matched}&quot;</span>}
                         <span className="autocomplete-category">{suggestion.category}</span>
                     </li>
                 ))}
