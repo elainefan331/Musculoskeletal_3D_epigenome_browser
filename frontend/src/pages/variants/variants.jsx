@@ -1,140 +1,78 @@
 import { useEffect, useState } from "react";
-import { useParams, useLocation } from "react-router-dom";
+import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import IgvVariant from "../../components/IgvVariant";
-import IgvVariantWithPromoter from "../../components/IgvVariantWithPromoter";
+import { CELLS } from "../phenotypes/phenotypeShared";
 import "./variants.css";
+import "../phenotypes/phenotypes.css";
 
 // Show "NA" for fields that are missing from the database document
 const na = (value) => value ?? "NA";
 
+// suffix of the per-cell annotation fields of a variant document
+const FIELD = { hMSC: "hMSC", Osteoblast: "OB", Osteocyte: "OC", Myoblast: "MB", Myotube: "MT" };
+const CLASS_LABEL = { promoter: "Promoter", proximal: "Proximal", distal: "Distal" };
+
+const fmtInt = (x) => Number(x).toLocaleString("en-US");
+const fmtDistance = (d) => (d >= 1000 ? `${(d / 1000).toFixed(d >= 100000 ? 0 : 1)} kb` : `${d} bp`);
+const fmtQ = (q) => (q < 0.001 ? q.toExponential(1) : q.toFixed(3));
+
+// how a gene row is supported
+const evidence = (g) =>
+  g.tier === "element" ? "Candidate element" : g.tier === "bin" ? "Hi-C contact, not in a candidate element" : "CisLink only";
+
 const Variants = () => {
   const { Id } = useParams();
   const location = useLocation();
-  const [variantdata, setVariantdata] = useState(null);
-  const [promoterdata, setPromoterdata] = useState(null);
-  const [regulatorybin, setRegulatorybin] = useState(null);
-  const [promoterbin, setPromoterbin] = useState(null);
+  const navigate = useNavigate();
+  const [data, setData] = useState(null);
+  const [notFound, setNotFound] = useState(false);
   const [showallele, setShowallele] = useState(null);
-  const [bedpeReady, setBedpeReady] = useState(false);
   const queryParams = new URLSearchParams(location.search);
   const celltype = queryParams.get("celltype");
+  const cellLabel = CELLS.find((c) => c.igv === celltype)?.label || celltype;
 
   useEffect(() => {
-    async function waitForBedpe(fileName) {
-      const url = `${import.meta.env.VITE_EXPRESS_URL}/public/igv/temp/${fileName}`;
-      const maxAttempts = 10;
-      const delay = 500; // ms between attempts
-
-      for (let i = 0; i < maxAttempts; i++) {
-        try {
-          const res = await fetch(url, { method: "HEAD" });
-          if (res.ok) return; // file is ready
-        } catch (e) {
-          // not ready yet
+    let cancelled = false;
+    setData(null);
+    setNotFound(false);
+    setShowallele(null);
+    const url = new URL(`${import.meta.env.VITE_EXPRESS_URL}/variants/${Id}`);
+    url.search = new URLSearchParams({ celltype: celltype }).toString();
+    fetch(url)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((result) => {
+        if (cancelled) return;
+        if (!result) {
+          setNotFound(true);
+          return;
         }
-        await new Promise((resolve) => setTimeout(resolve, delay));
-      }
-      // proceed anyway after max attempts
-    }
-
-    async function fetchData() {
-      const url = new URL(`${import.meta.env.VITE_EXPRESS_URL}/variants/${Id}`);
-      url.search = new URLSearchParams({ celltype: celltype }).toString();
-
-      const res = await fetch(url, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
+        setData(result);
+        setShowallele(result.variant[0]);
+      })
+      .catch(() => {
+        if (!cancelled) setNotFound(true);
       });
-      if (res.ok) {
-        const result = await res.json();
-        setVariantdata(result.variant);
-        setPromoterdata(result.promoter);
-        setRegulatorybin(result.bin.regulatoryBin);
-        setPromoterbin(result.bin.promoterBin);
-        if (result.variant[0]?.RSID && result.promoter.length > 0) {
-          await waitForBedpe(`${result.variant[0].RSID}_${celltype}.bedpe.txt`);
-        }
-        setBedpeReady(true);
-        console.log("result", result);
-        console.log("promoterdata", promoterdata);
-        if (result.variant.length === 1) {
-          setShowallele(result.variant[0]);
-        }
-      } else {
-        console.log(res.status);
-      }
-    }
-    fetchData();
+    return () => {
+      cancelled = true;
+    };
   }, [Id, celltype]);
 
+  const variantdata = data?.variant;
+  const genes = data?.genes || [];
+  const tier = genes.some((g) => g.tier === "element") ? "element" : genes.some((g) => g.tier === "bin") ? "bin" : null;
+  const hasCislink = genes.some((g) => g.cislink);
+
   const downloadCSV = () => {
-    if (!promoterdata) return;
-
-    // Define CSV column headers
-    const headers = [
-      "PROMOTER",
-      "GENE",
-      "GENE(TPM)",
-      "TSS",
-      "TRANSCRIPT",
-      "TRANSCRIPT(TPM)",
-      "TRANSCRIPT SUPPORT LEVEL", // ADD
-      "HI-C PROMTER BIN",
-      "HI-C INFO",
-      "OPEN CHROMATIN",
-      "CHROMHMM",
-      "TYPE", // ADD
-      "SCORE", // ADD
-      "EVIDENCE SOURCE", // ADD
-      // "REFTSS",
-      // "ENCODE-PLS"
-    ];
-
-    // Function to wrap a value in double quotes if it contains commas or newlines
-    const escapeCSVValue = (value) => {
-      if (value === undefined || value === null) return "NA";
-      if (
-        typeof value === "string" &&
-        (value.includes(",") || value.includes("\n"))
-      ) {
-        return `"${value}"`; // Enclose the value in double quotes
-      }
-      return value;
-    };
-
-    // Map through the diseases data to create rows
-    const rows = promoterdata.map((promoter) => [
-      escapeCSVValue(`${promoter.Chr}:${promoter.Start}-${promoter.End}`), // Escape commas in reported genes
-      escapeCSVValue(promoter["Gene"]),
-      // escapeCSVValue(promoter["Gene_TPM"]),
-      escapeCSVValue(promoter["GeneTPM"]), // CHANGE
-      escapeCSVValue(`${promoter.Chr}:${promoter.TSS}`),
-      escapeCSVValue(promoter["Transcript"]),
-      // escapeCSVValue(promoter["Transcript_TPM"]),
-      escapeCSVValue(promoter["TranscriptTPM"]), // CHANGE
-      escapeCSVValue(promoter["Transcript_support_level"]), // ADD
-      escapeCSVValue(`chr${promoter.HiC_Promoter_bin}`),
-      escapeCSVValue(promoter.HiC_info),
-      escapeCSVValue(promoter.OpenChromatin),
-      escapeCSVValue(promoter.ChromHMM),
-      escapeCSVValue(promoter.Type), // ADD
-      escapeCSVValue(promoter.Score), // ADD
-      escapeCSVValue(promoter.Score_source), // ADD
-      // escapeCSVValue(promoter.RefTSS),
-      // escapeCSVValue(promoter["ENCODE-cCRE-PLS"]),
-    ]);
-
-    // Create CSV content
-    const csvContent = [headers, ...rows]
-      .map((row) => row.join(","))
-      .join("\n");
-
-    // Create a blob and download it
-    const blob = new Blob([csvContent], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
+    const headers = ["gene", "evidence", "class", "distance_variant_to_tss", "hic_contacts", "observed_over_expected", "q_value",
+      "on_loop", "confidence", "cislink_base_score", "cislink_locus"];
+    const lines = genes.map((g) => [
+      g.gene, `"${evidence(g)}"`, g.class ?? (g.tier === "bin" ? "distal" : ""), g.variant_distance, g.hic_count ?? "", g.hic_ratio ?? "",
+      g.q ?? "", g.loop === undefined ? "" : g.loop ? "yes" : "no", g.confidence ?? "", g.cislink?.score ?? "", g.cislink?.locus_id ?? "",
+    ].join(","));
+    const url = URL.createObjectURL(new Blob([[headers.join(","), ...lines].join("\n")], { type: "text/csv" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${Id}_HiC_interactions_${celltype}.csv`;
+    a.download = `${Id}_${celltype}_linked_genes.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -142,46 +80,53 @@ const Variants = () => {
   return (
     <div className="variant-page-container">
       <h1 className="variant-h1">Variant search results - GRCh38</h1>
-      {variantdata === null && (
+      <div className="phenotype-toolbar">
+        <label>
+          Cell type{" "}
+          <select value={celltype || ""} onChange={(e) => navigate(`/variants/${Id}?celltype=${e.target.value}`)}>
+            {CELLS.map((c) => (
+              <option key={c.igv} value={c.igv}>{c.label}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {notFound && (
         <h1 className="no-results-message">{`No results found for ${Id}`}</h1>
       )}
-      {variantdata === null ? null : (
+      {!variantdata ? null : (
         <div className="table-wrapper">
           <h3>
-            {Id} in {celltype} cell-type
+            {Id} in {cellLabel}
           </h3>
           <table className="table">
             <thead>
               <tr>
-                {variantdata && variantdata.length > 1 && (
-                  <th>Select to show Allele Frequency / Igv</th>
+                {variantdata.length > 1 && (
+                  <th>Select to show Allele Frequency</th>
                 )}
-                {/* <th>Select to show Allele Frequency / Igv</th> */}
                 <th className="narrow-column">RSID</th>
                 <th>VariantID</th>
                 <th className="narrow-column">Region</th>
                 <th className="narrow-column">Gene</th>
                 <th>Distance with gene</th>
-                <th className="narrow-column">Chromhmm</th>
+                <th className="narrow-column">Chromatin state</th>
                 <th>Open Chromatin</th>
-                <th>Hi-C Chromatin Interaction</th>
               </tr>
             </thead>
-            {variantdata?.map((variant) => {
+            {variantdata.map((variant) => {
               return (
                 <tbody key={variant._id}>
                   <tr>
-                    {variantdata && variantdata.length > 1 && (
+                    {variantdata.length > 1 && (
                       <td>
                         <input
                           type="radio"
                           name="selectVariant"
-                          value={variant}
+                          checked={showallele === variant}
                           onChange={() => setShowallele(variant)}
                         />
                       </td>
                     )}
-                    {/* <td><input type="radio" name="selectVariant" value={variant} onChange={() => setShowallele(variant)}/></td> */}
                     <td className="narrow-column">
                       <a
                         href={`http://www.ncbi.nlm.nih.gov/snp/${variant.RSID}/`}
@@ -200,82 +145,109 @@ const Variants = () => {
                       {variant.GeneName_ID_Ensembl}
                     </td>
                     <td>{na(variant.GeneInfo_DistNG_Ensembl)}</td>
-                    <td className="narrow-column">
-                      {/* {celltype === "hMSC" 
-                                        ? variant.chromHMM_hMSC 
-                                        : celltype === "Osteoblast"
-                                        ? variant.chromHMM_OB
-                                        : "NA"} */}
-                      {na(celltype === "hMSC"
-                        ? variant.chromHMM_hMSC
-                        : celltype === "Osteoblast"
-                        ? variant.chromHMM_OB
-                        : celltype === "Osteocyte"
-                        ? variant.chromHMM_OC
-                        : celltype === "Myoblast" // ADD
-                        ? variant.chromHMM_MB
-                        : celltype === "Myotube" // ADD
-                        ? variant.chromHMM_MT
-                        : "NA")}
-                    </td>
-                    <td>
-                      {/* {celltype === "hMSC"
-                                        ? variant.OpenChromatin_hMSC
-                                        : celltype === "Osteoblast"
-                                        ? variant.OpenChromatin_OB
-                                        : "NA"} */}
-                      {na(celltype === "hMSC"
-                        ? variant.OpenChromatin_hMSC
-                        : celltype === "Osteoblast"
-                        ? variant.OpenChromatin_OB
-                        : celltype === "Osteocyte"
-                        ? variant.OpenChromatin_OC
-                        : celltype === "Myoblast" // ADD
-                        ? variant.OpenChromatin_MB
-                        : celltype === "Myotube" // ADD
-                        ? variant.OpenChromatin_MT
-                        : "NA")}
-                    </td>
-                    <td id="nest-table-container">
-                      <table className="nest-table">
-                        <thead>
-                          <tr>
-                            <th>Regulatory Bin</th>
-                            <th>Promoter Bin</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            <td>
-                              {regulatorybin === ""
-                                ? "NA"
-                                : `chr${regulatorybin}`}
-                            </td>
-                            <td>
-                              {
-                                promoterbin === "" ? (
-                                  "NA"
-                                ) : (
-                                  <div>
-                                    {promoterbin
-                                      .split(",")
-                                      .map((bin, index) => (
-                                        <div key={index}>{`chr${bin}`}</div>
-                                      ))}
-                                  </div>
-                                )
-                                // `chr${promoterbin}`}
-                              }
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </td>
+                    <td className="narrow-column">{na(variant[`chromHMM_${FIELD[celltype]}`])}</td>
+                    <td>{na(variant[`OpenChromatin_${FIELD[celltype]}`])}</td>
                   </tr>
                 </tbody>
               );
             })}
           </table>
+        </div>
+      )}
+
+      {data && (
+        <div className="variant-links">
+          <h3 className="variant-section-title">Genes linked to {Id} in {cellLabel}</h3>
+          <ul className="variant-summary">
+            <li>
+              <strong>Fine-mapping:</strong>{" "}
+              {data.credibleSets.length === 0 ? "not in a credible set of the atlas phenotypes." : data.credibleSets.map((c, i) => (
+                <span key={`${c.locus_id}-${c.cs_id}-${c.variant_hg38}`}>
+                  {i > 0 ? "; " : ""}
+                  <Link className="phenotype-link" to={`/loci/${c.locus_id}?celltype=${celltype}`}>{c.locus_id}</Link>{" "}
+                  <span className="variant-muted">({c.phenotype_id}, credible set {c.cs_id}, PIP {c.pip.toFixed(2)})</span>
+                </span>
+              ))}
+            </li>
+            <li>
+              <strong>Candidate element:</strong>{" "}
+              {data.element
+                ? `${data.chr}:${fmtInt(data.element.el_start + 1)}-${fmtInt(data.element.el_end)} (open chromatin in ${cellLabel}, assigned to the genes below)`
+                : tier === "bin"
+                ? `none assigned to a gene; the genes below are the promoters in contact with the variant's 5-kb bin`
+                : `none assigned to a gene, and no significant promoter contact of the variant's 5-kb bin`}
+            </li>
+            <li>
+              <strong>Chromatin loop:</strong>{" "}
+              {data.loops.length === 0 ? "the variant is not in a loop anchor." : `the variant is in an anchor of ${data.loops.length} loop${data.loops.length > 1 ? "s" : ""}.`}
+            </li>
+          </ul>
+          {genes.length === 0 ? (
+            <p className="phenotype-note">No gene is linked to {Id} in {cellLabel}.</p>
+          ) : (
+            <>
+              <p className="phenotype-note">
+                One row per gene. <strong>Candidate element</strong>: the variant lies in an open-chromatin region of {cellLabel};
+                the values are those of the element and the gene (promoter: within 1 kb of the transcription start site (TSS);
+                proximal: 1-10 kb, listed without a test; distal: a Hi-C interaction with the promoter that is significant for
+                the distance, q &lt; 0.05; <em>high confidence</em> when q &lt; 0.01 and on a chromatin loop).{" "}
+                <strong>Hi-C contact, not in a candidate element</strong>: the variant is outside the candidate elements, and its
+                5-kb bin has a significant contact with the promoter. All variants of an element or of a bin share these values.
+                {hasCislink && <> <strong>CisLink-Base</strong>: score of the gene where this variant is the driving variant of its credible set.</>}
+              </p>
+              <button onClick={downloadCSV} className="csv-download-button">
+                <i className="fa-solid fa-download"></i>
+                Download linked genes CSV
+              </button>
+              <div className="phenotype-table-wrapper">
+                <table className="phenotype-table">
+                  <thead>
+                    <tr>
+                      <th>Gene</th>
+                      <th>Evidence</th>
+                      <th>Class</th>
+                      <th>Variant to TSS</th>
+                      <th title="Hi-C contacts between the promoter bin and the bin of the element or of the variant">Hi-C contacts</th>
+                      <th title="Contacts relative to the expectation for the distance">Observed / expected</th>
+                      <th>q value</th>
+                      <th title="The pair lies on a chromatin loop (HiCCUPS)">Loop</th>
+                      <th>Confidence</th>
+                      {hasCislink && <th title="CisLink-Base score of the gene where this variant is the driving variant of its credible set">CisLink-Base</th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {genes.map((g) => {
+                      const cls = g.class || (g.tier === "bin" ? "distal" : null);
+                      const tested = cls === "distal" && g.q !== undefined;
+                      return (
+                        <tr key={g.gene} className={`variant-gene-${g.tier}`}>
+                          <td><Link className="phenotype-link" to={`/genes/${g.gene}?celltype=${celltype}`}>{g.gene}</Link></td>
+                          <td>{evidence(g)}</td>
+                          <td>{cls ? CLASS_LABEL[cls] : ""}</td>
+                          <td>{fmtDistance(g.variant_distance)}</td>
+                          <td>{g.hic_count === undefined ? "" : fmtInt(g.hic_count)}</td>
+                          <td>{g.hic_ratio === undefined ? "" : g.hic_ratio.toFixed(2)}</td>
+                          <td>{tested ? fmtQ(g.q) : cls === "proximal" ? <span className="variant-muted">not tested</span> : ""}</td>
+                          <td>{tested ? (g.loop ? "yes" : "—") : ""}</td>
+                          <td>{g.confidence === "high" ? <span className="variant-high">High confidence</span> : g.confidence === "standard" ? "Standard" : ""}</td>
+                          {hasCislink && (
+                            <td>
+                              {g.cislink ? (
+                                <Link className="phenotype-link" to={`/loci/${g.cislink.locus_id}?celltype=${celltype}`}
+                                  title={`${g.cislink.phenotype_id}: rank ${g.cislink.rank} among the candidate genes of the credible set`}>
+                                  {g.cislink.score.toFixed(2)}
+                                </Link>
+                              ) : ""}
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </div>
       )}
 
@@ -291,125 +263,20 @@ const Variants = () => {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>ALL</td>
-                <td>{na(showallele["1000g_ALL"])}</td>
-                <td>{na(showallele["gnomAD_All"])}</td>
-              </tr>
-              <tr>
-                <td>AFR</td>
-                <td>{na(showallele["1000g_AFR"])}</td>
-                <td>{na(showallele["gnomAD_AFR"])}</td>
-              </tr>
-              <tr>
-                <td>AMR</td>
-                <td>{na(showallele["1000g_AMR"])}</td>
-                <td>{na(showallele["gnomAD_AMR"])}</td>
-              </tr>
-              <tr>
-                <td>EAS</td>
-                <td>{na(showallele["1000g_EAS"])}</td>
-                <td>{na(showallele["gnomAD_EAS"])}</td>
-              </tr>
-              <tr>
-                <td>EUR</td>
-                <td>{na(showallele["1000g_EUR"])}</td>
-                <td>{na(showallele["gnomAD_NFE"])}</td>
-              </tr>
-              <tr>
-                <td>SAS</td>
-                <td>{na(showallele["1000g_SAS"])}</td>
-                <td>{na(showallele["gnomAD_SAS"])}</td>
-              </tr>
+              {[["ALL", "ALL", "All"], ["AFR", "AFR", "AFR"], ["AMR", "AMR", "AMR"], ["EAS", "EAS", "EAS"], ["EUR", "EUR", "NFE"], ["SAS", "SAS", "SAS"]].map(([label, kg, gnomad]) => (
+                <tr key={label}>
+                  <td>{label}</td>
+                  <td>{na(showallele[`1000g_${kg}`])}</td>
+                  <td>{na(showallele[`gnomAD_${gnomad}`])}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       )}
 
-      {showallele ? (
-        promoterdata.length === 0 ? (
-          <div className="gap">
-            <div>
-              <IgvVariant variant={showallele} celltype={celltype} />
-            </div>
-          </div>
-        ) : bedpeReady ? (
-          <div className="gap">
-            <div>
-              <IgvVariantWithPromoter
-                variant={showallele}
-                celltype={celltype}
-                promoter={promoterdata}
-                regulatoryBin={regulatorybin}
-                promoterBin={promoterbin}
-              />
-            </div>
-          </div>
-        ) : (
-          <div>Loading IGV...</div>
-        )
-      ) : null}
-
-      {promoterdata && promoterdata.length > 0 && (
-        <>
-          <button onClick={downloadCSV} className="csv-download-button">
-            <i className="fa-solid fa-download"></i>
-            Download CSV
-          </button>
-          <div className="table-wrapper">
-            <h3>
-              {Id}'s Hi-C interactions in {celltype} cell-type
-            </h3>
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>PROMOTER</th>
-                  <th>GENE</th>
-                  <th>GENE(TPM)</th>
-                  <th>TSS</th>
-                  <th>TRANSCRIPT</th>
-                  <th>TRANSCRIPT(TPM)</th>
-                  <th>TRANSCRIPT SUPPORT LEVEL</th> {/* ADD */}
-                  <th>HI-C PROMTER BIN</th>
-                  <th>HI-C INFO</th>
-                  <th>OPEN CHROMATIN</th>
-                  <th>CHROMHMM</th>
-                  <th>TYPE</th> {/* ADD */}
-                  <th>SCORE</th> {/* ADD */}
-                  <th>EVIDENCE SOURCE</th> {/* ADD */}
-                  {/* <th>REFTSS</th> */}
-                  {/* <th>ENCODE-PLS</th> */}
-                </tr>
-              </thead>
-              {promoterdata?.map((promoter) => {
-                return (
-                  <tbody key={promoter._id}>
-                    <tr>
-                      <td>{`${promoter.Chr}:${promoter.Start}-${promoter.End}`}</td>
-                      <td>{na(promoter.Gene)}</td>
-                      {/* <td>{promoter.Gene_TPM}</td> */}
-                      <td>{na(promoter.GeneTPM)}</td> {/* CHANGE */}
-                      <td>{`${promoter.Chr}:${promoter.TSS}`}</td>
-                      <td>{na(promoter.Transcript)}</td>
-                      {/* <td>{promoter.Transcript_TPM}</td> */}
-                      <td>{na(promoter.TranscriptTPM)}</td> {/* CHANGE */}
-                      <td>{na(promoter.Transcript_support_level)}</td> {/* ADD */}
-                      <td>{`chr${promoter.HiC_Promoter_bin}`}</td>
-                      <td>{na(promoter.HiC_info)}</td>
-                      <td>{na(promoter.OpenChromatin)}</td>
-                      <td>{na(promoter.ChromHMM)}</td>
-                      <td>{na(promoter.Type)}</td> {/* ADD */}
-                      <td>{na(promoter.Score)}</td> {/* ADD */}
-                      <td>{na(promoter.Score_source)}</td> {/* ADD */}
-                      {/* <td>{promoter.RefTSS}</td> */}
-                      {/* <td>{promoter["ENCODE-cCRE-PLS"]}</td> */}
-                    </tr>
-                  </tbody>
-                );
-              })}
-            </table>
-          </div>
-        </>
+      {data && showallele && (
+        <IgvVariant variant={showallele} celltype={celltype} cellLabel={cellLabel} data={data} />
       )}
     </div>
   );

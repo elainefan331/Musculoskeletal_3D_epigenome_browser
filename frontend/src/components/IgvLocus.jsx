@@ -9,7 +9,8 @@ const IgvLocus = ({ chrom, start, end, variants, genes, cell }) => {
     const igvDiv = useRef(null);
 
     useEffect(() => {
-        if (!igvDiv.current) return;
+        const div = igvDiv.current;
+        if (!div) return;
         const base = `${import.meta.env.VITE_EXPRESS_URL}/public/igv/bigwig/${cell.igv}`;
         const csFeatures = variants.map((v) => ({
             chr: `chr${chrom}`,
@@ -37,26 +38,20 @@ const IgvLocus = ({ chrom, start, end, variants, genes, cell }) => {
         ];
         let browser;
         let cancelled = false;
-        // keep only signal tracks the server has (not every cell type has every track yet); IGV shows an error
-        // dialog for a missing file
-        Promise.all(signal.map((t) => fetch(t.url, { method: "HEAD" }).then((r) => r.ok).catch(() => false)))
-            .then((ok) => {
-                if (cancelled) return null;
-                const options = {
-                    genome: "hg38",
-                    locus: `chr${chrom}:${start}-${end}`,
-                    tracks: [
-                        ...signal.filter((t, i) => ok[i]).map((t) => ({ ...t, type: "wig", format: "bigwig", height: 50 })),
-                        { name: "Credible-set variants (PIP)", type: "annotation", displayMode: "EXPANDED", features: csFeatures, height: 60 },
-                        { name: `CisLink-Base links (${cell.label})`, type: "interact", features: arcs, arcType: "proportional",
-                          useScore: true, min: 0, max: 1, color: "rgb(34, 78, 140)", height: 120 },
-                        { name: "Genes (GENCODE v29, protein-coding)", type: "annotation", format: "bed",
-                          url: `${import.meta.env.VITE_EXPRESS_URL}/public/igv/annotation/gencode_v29_protein_coding_genes.bed.gz`,
-                          displayMode: "EXPANDED", color: "rgb(0, 0, 150)", height: 90 },
-                    ],
-                };
-                return igv.createBrowser(igvDiv.current, options);
-            })
+        const options = {
+            genome: "hg38",
+            locus: `chr${chrom}:${start}-${end}`,
+            tracks: [
+                ...signal.map((t) => ({ ...t, type: "wig", format: "bigwig", height: 50 })),
+                { name: "Credible-set variants (PIP)", type: "annotation", displayMode: "EXPANDED", features: csFeatures, height: 60 },
+                { name: `CisLink-Base links (${cell.label})`, type: "interact", features: arcs, arcType: "proportional",
+                  useScore: true, min: 0, max: 1, color: "rgb(34, 78, 140)", height: 120 },
+                { name: "Genes (GENCODE v29, protein-coding)", type: "annotation", format: "bed",
+                  url: `${import.meta.env.VITE_EXPRESS_URL}/public/igv/annotation/gencode_v29_protein_coding_genes.bed.gz`,
+                  displayMode: "EXPANDED", color: "rgb(0, 0, 150)", height: 90 },
+            ],
+        };
+        igv.createBrowser(div, options)
             .then((b) => {
                 if (b) b.removeTrackByName("Refseq All");
                 return b;
@@ -64,6 +59,10 @@ const IgvLocus = ({ chrom, start, end, variants, genes, cell }) => {
             .then((b) => {
                 if (b && cancelled) igv.removeBrowser(b);
                 else browser = b;
+            })
+            // the view was closed while igv was still building it
+            .catch((e) => {
+                if (!cancelled) throw e;
             });
         return () => {
             cancelled = true;

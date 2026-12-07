@@ -4,6 +4,7 @@ import Disease2variant from "../models/disease2variant.js";
 import VariantModel from "../models/variant.js";
 import ElementGene from "../models/elementGene.js";
 import { CredibleSetVariant } from "../models/phenotypeSearch.js";
+import { loopsIn } from "./hic.js";
 import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs";
@@ -86,6 +87,7 @@ router.get("/:id/expression", async (req, res) => {
 // Cis-regulatory elements of the gene in one cell type: candidate elements at the promoter (within 1 kb of the
 // TSS), proximal ones (1-10 kb, listed by distance; Hi-C cannot test contacts this close) and distal ones with a
 // significant Hi-C interaction with the promoter. Each element carries the fine-mapped variants lying inside it.
+// `loops`: the chromatin loops of the cell type inside the window of the genome view.
 const CLASS_ORDER = { promoter: 0, proximal: 1, distal: 2 };
 router.get("/:id/elements", async (req, res) => {
   const { celltype } = req.query;
@@ -115,7 +117,13 @@ router.get("/:id/elements", async (req, res) => {
         if (inside.length > 0) e.variants = inside.sort((a, b) => b.pip - a.pip);
       }
     }
-    return res.status(200).json({ counts, elements });
+    const gene = await geneModel.findOne({ Gene_Name: req.params.id }).lean();
+    let loops = [];
+    if (gene) {
+      const range = await igvRange(celltype, gene);
+      loops = await loopsIn(celltype, `chr${gene.Chr}`, range.locusStart, range.locusEnd, true);
+    }
+    return res.status(200).json({ counts, elements, loops });
   } catch (error) {
     return res.status(500).send("Sever error");
   }

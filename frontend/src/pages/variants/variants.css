@@ -63,3 +63,31 @@
     text-decoration: none;
     color: #007bff;
 }
+.variant-links {
+    margin-bottom: 24px;
+}
+
+.variant-section-title {
+    color: rgb(34, 78, 115);
+    margin-bottom: 6px;
+}
+
+.variant-summary {
+    margin: 0 0 10px 0;
+    padding-left: 20px;
+    line-height: 1.6;
+}
+
+.variant-muted {
+    color: #777;
+}
+
+.variant-high {
+    color: rgb(178, 34, 34);
+    font-weight: 600;
+}
+
+.variant-gene-bin td:nth-child(2),
+.variant-gene-cislink td:nth-child(2) {
+    color: #555;
+}

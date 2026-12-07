@@ -23,6 +23,7 @@ const locusGeneSchema = new Schema({
     locus_id: { type: String, index: true },
     gene: { type: String, index: true },
 }, { collection: 'locus_genes', strict: false });
+locusGeneSchema.index({ driver_variant: 1 });
 
 const locusAssocSchema = new Schema({
     locus_id: { type: String, index: true, unique: true },
