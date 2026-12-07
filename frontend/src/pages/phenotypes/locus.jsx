@@ -15,6 +15,7 @@ const Locus = () => {
     const [data, setData] = useState(null);
     const [assoc, setAssoc] = useState(null);
     const [plotGenes, setPlotGenes] = useState([]);
+    const [plotTracks, setPlotTracks] = useState(null);
     const [error, setError] = useState("");
     const [csFilter, setCsFilter] = useState("all");
     const cellParam = CELLS.find((c) => c.igv.toLowerCase() === (params.get("celltype") || "").toLowerCase())?.key;
@@ -45,6 +46,23 @@ const Locus = () => {
     }, [Id]);
 
     const cell = CELLS.find((c) => c.key === cellKey);
+
+    // candidate elements and Hi-C interactions of the chosen cell type, drawn under the regional plot
+    useEffect(() => {
+        let current = true;
+        setPlotTracks(null);
+        fetch(`${import.meta.env.VITE_EXPRESS_URL}/phenotypes/loci/${encodeURIComponent(Id)}/elements?celltype=${cell.igv}`)
+            .then((res) => (res.ok ? res.json() : null))
+            .then((d) => { if (current) setPlotTracks(d); })
+            .catch(() => {});
+        return () => { current = false; };
+    }, [Id, cell.igv]);
+
+    // genes ranked first for a credible set of the locus in the chosen cell type, emphasised in the plot
+    const topGenes = useMemo(
+        () => [...new Set((data?.genes || []).filter((g) => g.cell === cellKey && g.rank === 1).map((g) => g.gene))],
+        [data, cellKey],
+    );
 
     // One row per gene. Ranks and scores are those of the chosen cell type; with "All credible sets", a gene takes the
     // credible set in which it ranks best. The five cell columns show the CisLink score of the driving variant.
@@ -117,11 +135,20 @@ const Locus = () => {
 
             <h2 className="phenotype-h2">Regional association</h2>
             <p className="phenotype-note">
-                Colour: r² to the lead variant (1000 Genomes EUR, for display). Lower panel: posterior inclusion
-                probability (PIP) of credible-set variants. Drag to pan; use the buttons, a double-click, or Ctrl/Cmd with
-                the mouse wheel to zoom. Click a variant with an rsID to open its variant page.
+                Colour: r² to the lead variant (1000 Genomes EUR, for display); marker shape: credible set. Second panel:
+                posterior inclusion probability (PIP) of credible-set variants. Tracks: candidate elements of {cell.label}{" "}
+                that are linked to a gene, and their significant Hi-C interactions with promoters. Genes ranked first for a
+                credible set in {cell.label} are in red. Drag to pan; use the buttons, a double-click, the keyboard, or
+                Ctrl/Cmd with the mouse wheel to zoom. Click a variant with an rsID to open its variant page, or a gene to
+                open its gene page. The SVG and PNG buttons save the plot as shown.
             </p>
-            {assoc ? <LocusPlotPanel assoc={assoc} genes={plotGenes} onVariantClick={toVariant} /> : <p>Loading the locus plot...</p>}
+            {assoc ? (
+                <LocusPlotPanel
+                    assoc={assoc} genes={plotGenes} csVariants={variants} credibleSets={locus.credible_sets}
+                    tracks={plotTracks} cellLabel={cell.label} topGenes={topGenes} fileName={`${locus.locus_id}_${cell.igv}`}
+                    onVariantClick={toVariant} onGeneClick={(g) => navigate(`/genes/${g}?celltype=${cell.igv}`)}
+                />
+            ) : <p>Loading the locus plot...</p>}
 
             <h2 className="phenotype-h2">Candidate target genes</h2>
             <div className="phenotype-toolbar">
