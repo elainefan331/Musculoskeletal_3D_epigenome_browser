@@ -1,5 +1,5 @@
 import express from "express";
-import VariantModel from "../models/variant.js";
+import VariantModel, { variantShape, toApiVariant, VARIANT_FIELDS, VARIANT_CELL } from "../models/variant.js";
 import Api_category from "../models/api_category.js";
 import { CredibleSetVariant, LocusGene, Phenotype } from "../models/phenotypeSearch.js";
 import { CELLTYPES, elementPairsAt, binContactsAt, loopsIn } from "./hic.js";
@@ -63,7 +63,7 @@ const VARIANT_SUGGESTION_LIMIT = 10;
 const variantPrefix = (query) => {
   const text = query.trim();
   const rsid = text.match(/^rs(\d{3,})$/i);
-  if (rsid) return { field: "RSID", prefix: `rs${rsid[1]}` };
+  if (rsid) return { field: "rsid", prefix: `rs${rsid[1]}` };
 
   // variantID is "chr-pos-ref-alt", e.g. 7-121337680-G-A; also accept chr7:121337680:G>A
   const id = text
@@ -107,16 +107,18 @@ const findPhenotypeSuggestions = async (query) => {
 const findVariantSuggestions = async (query) => {
   const p = variantPrefix(query);
   if (!p) return [];
+  const field = VARIANT_FIELDS[await variantShape()][p.field];
   const escaped = p.prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   // read a few extra rows: one rsID can have several alleles, listed once below
   const docs = await VariantModel.find(
-    { [p.field]: { $regex: `^${escaped}` } },
-    { [p.field]: 1, _id: 0 }
+    { [field]: { $regex: `^${escaped}` } },
+    { [field]: 1 }
   )
-    .sort({ [p.field]: 1 })
+    .sort({ [field]: 1 })
     .limit(VARIANT_SUGGESTION_LIMIT * 3)
     .lean();
-  const names = [...new Set(docs.map((d) => d[p.field]))].slice(
+  // an allele with several rsIDs has them as an array; keep the ones that match
+  const names = [...new Set(docs.flatMap((d) => d[field]).filter((x) => String(x).startsWith(p.prefix)))].slice(
     0,
     VARIANT_SUGGESTION_LIMIT
   );
@@ -277,12 +279,14 @@ router.get("/:id", async (req, res) => {
   }
 
   try {
-    const variant = await VariantModel.find(id.startsWith("rs") ? { RSID: id } : { variantID: id }).lean();
-    if (variant.length === 0) {
+    const fields = VARIANT_FIELDS[await variantShape()];
+    const found = await VariantModel.find({ [id.startsWith("rs") ? fields.rsid : fields.variantID]: id }).lean();
+    if (found.length === 0) {
       return res.status(404).send("Variant not found");
     }
-    const chr = `chr${variant[0].Chr}`;
-    const pos = variant[0].Start;
+    const variant = found.map(toApiVariant);
+    const chr = `chr${variant[0].chr}`;
+    const pos = variant[0].pos;
     const variantIDs = variant.map((v) => v.variantID);
     const [genes, credibleSets, loops] = await Promise.all([
       linkedGenes(celltype, chr, pos, variantIDs),
@@ -292,8 +296,13 @@ router.get("/:id", async (req, res) => {
       ).sort({ pip: -1 }).lean(),
       loopsIn(celltype, chr, pos - 1, pos),
     ]);
+    // the candidate element of the variant: the one its gene rows come from, or else the element recorded in the
+    // variant's annotation, which then has no pair with a gene (`linked: false`)
     const el = genes.find((g) => g.tier === "element");
-    const element = el ? { chr, el_start: el.el_start, el_end: el.el_end, el_signal: el.el_signal } : null;
+    const own = variant.map((v) => v.element?.[VARIANT_CELL[celltype]]).find(Boolean);
+    const element = el
+      ? { chr, el_start: el.el_start, el_end: el.el_end, el_signal: el.el_signal, linked: true }
+      : own ? { chr, el_start: own[0], el_end: own[1], linked: false } : null;
     // window of the genome view: the variant, the TSS of its genes and its loops, with 10 kb on each side
     const points = [pos, ...genes.map((g) => g.tss), ...loops.flatMap((l) => [l.x1, l.y2])];
     const padding = points.length > 1 ? 10000 : 50000;

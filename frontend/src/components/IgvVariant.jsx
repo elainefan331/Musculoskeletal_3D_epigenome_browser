@@ -14,7 +14,7 @@ const IgvVariant = ({ variant, celltype, cellLabel, data }) => {
         let cancelled = false;
         const label = cellLabel || celltype;
         const { chr, genes, element, igv: range, igvLoops } = data;
-        const name = variant.RSID || variant.variantID;
+        const name = variant.rsid || variant.variantID;
         // one arc per gene with a Hi-C interaction, from the element (or the 5-kb bin) to the TSS
         const kind = (g) => (g.tier === "bin" ? "bin" : g.class === "distal" ? g.confidence : null);
         const arcs = (k) => genes.filter((g) => kind(g) === k).map((g) => {
@@ -33,7 +33,7 @@ const IgvVariant = ({ variant, celltype, cellLabel, data }) => {
         const options = {
             genome: "hg38",
             locus: `${chr}:${range.start}-${range.end}`,
-            roi: [{ name, color: "rgba(68, 134, 247, 0.25)", features: [{ chr, start: variant.Start - 1, end: variant.End }] }],
+            roi: [{ name, color: "rgba(68, 134, 247, 0.25)", features: [{ chr, start: variant.pos - 1, end: variant.end ?? variant.pos }] }],
             tracks: [
                 ...["high", "standard", "bin"].filter((k) => arcs(k).length > 0).map((k) => ({
                     type: "interaction",
@@ -46,7 +46,7 @@ const IgvVariant = ({ variant, celltype, cellLabel, data }) => {
                     features: arcs(k),
                 })),
                 ...(igvLoops.length > 0 ? [loopTrack(igvLoops, label)] : []),
-                { type: "annotation", name, height: 35, features: [{ chr, start: variant.Start - 1, end: variant.End, name }] },
+                { type: "annotation", name, height: 35, features: [{ chr, start: variant.pos - 1, end: variant.end ?? variant.pos, name }] },
                 ...(element ? [{
                     type: "annotation",
                     name: `Candidate element of the variant (${label})`,
