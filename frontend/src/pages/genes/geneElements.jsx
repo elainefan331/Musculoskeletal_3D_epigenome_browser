@@ -60,7 +60,7 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
                         contacts this close from the background, so these are listed by distance with the contact count
                         (2-kb bins) and no test. <strong>Distal</strong>: 10 kb - 1 Mb, with a Hi-C interaction with the promoter
                         that is significant for the distance (5-kb bins, q &lt; 0.05); <em>high confidence</em> when q &lt; 0.01
-                        and the pair lies on a chromatin loop.
+                        and the pair lies on a chromatin loop. Elements in the same 5-kb bin share one test, so they show the same Hi-C values.
                     </p>
                     <div className="gene-elements-filter">
                         {[{ key: "all", label: "All", n: elements.length }, ...CLASSES.map((c) => ({ ...c, n: counts[c.key] })),
