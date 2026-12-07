@@ -1,21 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import igv from 'igv';
-import { signalTracks, availableTracks, geneTrack } from './igvTracks';
+import { signalTracks, geneTrack, ccreTrack, loopTrack, ARC } from './igvTracks';
 
-// arcs of the two interaction tracks: high-confidence and standard distal interactions
-const ARC = {
-    high: { title: "high confidence", color: "rgb(178, 34, 34)", alpha: 0.7 },
-    standard: { title: "standard", color: "rgb(34, 78, 140)", alpha: 0.35 },
-};
-
-// Genome view of a gene in one cell type: distal cis-regulatory interactions of its promoter, its candidate
-// elements, genes, and the cell type's signal tracks.
-const IgvGene = ({gene, celltype, cellLabel, Igvrange, elements}) => {
+// Genome view of a gene in one cell type: distal cis-regulatory interactions of its promoter, chromatin loops, its
+// candidate elements, genes, and the cell type's signal tracks.
+const IgvGene = ({gene, celltype, cellLabel, Igvrange, elements, loops}) => {
     const igvDiv = useRef(null);
-    const [missing, setMissing] = useState(false);
 
     useEffect(() => {
-        if (!igvDiv.current) return;
+        const div = igvDiv.current;
+        if (!div) return;
         let browser;
         let cancelled = false;
         const locus = `chr${gene.Chr}:${Igvrange.locusStart}-${Igvrange.locusEnd}`;
@@ -32,61 +26,51 @@ const IgvGene = ({gene, celltype, cellLabel, Igvrange, elements}) => {
         const elementFeatures = (elements || []).map((e) => ({
             chr: e.chr, start: e.el_start, end: e.el_end, name: e.class, color: elementColor[e.class],
         })).sort((a, b) => a.start - b.start);
-        const ccre = {
-            type: "annotation",
-            format: "bb",
-            url: `${import.meta.env.VITE_EXPRESS_URL}/public/igv/encodeCcreCombined.bb`,
-            name: "ENCODE cCREs",
-            displayMode: "EXPANDED",
+        const signal = [...signalTracks(celltype, label), ccreTrack];
+        const options = {
+            genome: "hg38",
+            locus: locus,
+            tracks: [
+                ...["high", "standard"].filter((c) => arcs(c).length > 0).map((c) => ({
+                    type: "interaction",
+                    name: `Distal interactions of the ${gene["Gene_Name"]} promoter, ${ARC[c].title} (${label})`,
+                    arcType: "nested",
+                    color: ARC[c].color,
+                    alpha: ARC[c].alpha,
+                    showBlocks: true,
+                    height: 110,
+                    features: arcs(c),
+                })),
+                ...(loops && loops.length > 0 ? [loopTrack(loops, label)] : []),
+                ...(elementFeatures.length > 0 ? [{
+                    type: "annotation",
+                    name: `Cis-regulatory elements of ${gene["Gene_Name"]} (${label})`,
+                    displayMode: "SQUISHED",
+                    height: 35,
+                    features: elementFeatures,
+                }] : []),
+                geneTrack,
+                ...signal.map((t) => ({ ...t, height: 50 })),
+            ],
         };
-        availableTracks([...signalTracks(celltype, cellLabel || celltype), ccre])
-            .then((tracks) => {
-                if (cancelled) return null;
-                const signal = tracks;
-                setMissing(tracks.filter((t) => t !== ccre).length === 0);
-                const options = {
-                    genome: "hg38",
-                    locus: locus,
-                    tracks: [
-                        ...["high", "standard"].filter((c) => arcs(c).length > 0).map((c) => ({
-                            type: "interaction",
-                            name: `Distal interactions of the ${gene["Gene_Name"]} promoter, ${ARC[c].title} (${label})`,
-                            arcType: "nested",
-                            color: ARC[c].color,
-                            alpha: ARC[c].alpha,
-                            showBlocks: true,
-                            height: 110,
-                            features: arcs(c),
-                        })),
-                        ...(elementFeatures.length > 0 ? [{
-                            type: "annotation",
-                            name: `Cis-regulatory elements of ${gene["Gene_Name"]} (${label})`,
-                            displayMode: "SQUISHED",
-                            height: 35,
-                            features: elementFeatures,
-                        }] : []),
-                        geneTrack,
-                        ...signal.map((t) => ({ ...t, height: 50 })),
-                    ],
-                };
-                return igv.createBrowser(igvDiv.current, options);
-            })
+        igv.createBrowser(div, options)
             .then((b) => {
                 if (b) b.removeTrackByName("Refseq All");
                 if (b && cancelled) igv.removeBrowser(b);
                 else browser = b;
+            })
+            // the view was closed while igv was still building it
+            .catch((e) => {
+                if (!cancelled) throw e;
             });
         return () => {
             cancelled = true;
             if (browser) igv.removeBrowser(browser);
         };
-    }, [gene, celltype, cellLabel, Igvrange, elements]);
+    }, [gene, celltype, cellLabel, Igvrange, elements, loops]);
 
     return (
-        <div>
-            {missing && <p className="phenotype-note">Signal tracks are not available for this cell type yet.</p>}
-            <div ref={igvDiv} style={{ width: '100%', marginBottom: '40px' }}></div>
-        </div>
+        <div ref={igvDiv} style={{ width: '100%', marginBottom: '40px' }}></div>
     )
 }
 

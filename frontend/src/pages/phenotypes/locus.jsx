@@ -70,6 +70,26 @@ const Locus = () => {
         return list.sort(by[sortKey]);
     }, [data, csFilter, cellKey, sortKey]);
 
+    // Hi-C evidence between the locus's credible-set variants and each gene in the chosen cell type
+    const hicByGene = useMemo(() => {
+        const m = {};
+        for (const h of data?.hic || []) if (h.cell === cellKey) m[h.gene] = h;
+        return m;
+    }, [data, cellKey]);
+    const hicText = (h) => {
+        if (!h) return "";
+        const ratio = h.hic_ratio === undefined ? "" : ` ${h.hic_ratio.toFixed(1)}×`;
+        if (h.level === "bin") return `Bin contact${ratio}`;
+        if (h.class === "promoter") return "Promoter element";
+        if (h.class === "proximal") return "Proximal element";
+        return `Distal${h.confidence === "high" ? ", high confidence" : ""}${ratio}`;
+    };
+    const hicTitle = (h) => !h ? "" : h.level === "bin"
+        ? `A credible-set variant lies in a 5-kb bin with a significant Hi-C contact with the promoter (q ${h.q}); the variant is not in a candidate element`
+        : h.class === "distal"
+        ? `A credible-set variant lies in a candidate element with a significant Hi-C interaction with the promoter (q ${h.q})`
+        : `A credible-set variant lies in a ${h.class} candidate element of the gene`;
+
     const variantsBySet = useMemo(() => {
         const m = {};
         for (const v of data?.variants || []) (m[v.cs_uid] ??= []).push(v);
@@ -138,6 +158,7 @@ const Locus = () => {
                             <th title="Sum over the credible set's variants of PIP × CisLink-Base score, in the chosen cell type">CISLINK × PIP</th>
                             {combined && <th title="Polygenic Priority Score of the gene for this phenotype (the same in every cell type)">PoPS</th>}
                             {CELLS.map((c) => <th key={c.key}>{c.label.toUpperCase()}</th>)}
+                            <th title={`Strongest Hi-C evidence in ${cell.label} between a credible-set variant of the locus and the gene; observed / expected contacts`}>HI-C</th>
                             <th>DRIVING VARIANT</th>
                             <th>PIP</th>
                             <th>DISTANCE TO TSS</th>
@@ -165,6 +186,7 @@ const Locus = () => {
                                         </td>
                                     );
                                 })}
+                                <td title={hicTitle(hicByGene[r.gene])}>{hicText(hicByGene[r.gene])}</td>
                                 <td>{r.sel.driver_variant}</td>
                                 <td>{r.sel.driver_pip?.toFixed(3)}</td>
                                 <td>{r.sel.distance?.toLocaleString()}</td>
@@ -184,7 +206,10 @@ const Locus = () => {
                 The table can also be sorted by CisLink × PIP, by the CisLink score of the driving variant (the value
                 in the cell-type columns, which ignores PIP){combined ? " or by PoPS" : ""}.
                 Cell columns: CisLink-Base score of the driving variant; bold, above the 70%-recall threshold ({T70});
-                ★ above the 50%-recall threshold ({T50}). Scores rank candidates (K562 CRISPR scale) and are not
+                ★ above the 50%-recall threshold ({T50}). Hi-C: the strongest measured evidence in the chosen cell type
+                between any credible-set variant of the locus and the gene: the variant lies in a candidate element
+                of the gene (promoter; distal with a significant interaction, × observed / expected; proximal), or
+                only its 5-kb bin is in contact with the promoter. Scores rank candidates (K562 CRISPR scale) and are not
                 probabilities in these cells. Osteocyte-lineage: H9-derived, in vitro differentiated cells.
             </p>
 

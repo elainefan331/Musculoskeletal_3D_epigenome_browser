@@ -280,7 +280,7 @@ const Genes = () => {
       {genedata && celltype && Igvrange && elements ? (
         <div className="gene-igv">
           <div>
-            <IgvGene gene={genedata} celltype={celltype} cellLabel={cellLabel} Igvrange={Igvrange} elements={elements.elements} />
+            <IgvGene gene={genedata} celltype={celltype} cellLabel={cellLabel} Igvrange={Igvrange} elements={elements.elements} loops={elements.loops} />
           </div>
         </div>
       ) : null}

@@ -1,113 +1,54 @@
 import express from "express";
 import VariantModel from "../models/variant.js";
 import Api_category from "../models/api_category.js";
-import Promoter_hMSC from "../models/promoter_hMSC.js";
-import Promoter_OB from "../models/promoter_OB.js";
-import Promoter_OC from "../models/promoter_OC.js";
-import Promoter_MB from "../models/promoter_MB.js";
-import Promoter_MT from "../models/promoter_MT.js";
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { CredibleSetVariant, LocusGene } from "../models/phenotypeSearch.js";
+import { CELLTYPES, elementPairsAt, binContactsAt, loopsIn } from "./hic.js";
 
 const router = express.Router();
 
-// helper function
-const getPromoterData = async (celltype, extractedPart) => {
-  let promoterModel;
+// cell type name of the site -> name in the phenotype-search collections
+const PHENOTYPE_CELL = { hMSC: "hMSC", Osteoblast: "osteoblast", Osteocyte: "osteocyte", Myoblast: "myoblast", Myotube: "myotube" };
+const CLASS_ORDER = { promoter: 0, proximal: 1, distal: 2 };
 
-  // if (celltype === "hMSC") {
-  //     promoterModel = Promoter_hMSC
-  // } else if (celltype === "Osteocyte") {
-  //     promoterModel = Promoter_OC
-  // } else if (celltype === "Osteoblast") {
-  //     promoterModel = Promoter_OB
-  // } else {
-  //     return null
-  // }
-  if (celltype === "hMSC") {
-    promoterModel = Promoter_hMSC;
-  } else if (celltype === "Osteocyte") {
-    promoterModel = Promoter_OC;
-  } else if (celltype === "Osteoblast") {
-    promoterModel = Promoter_OB;
-  } else if (celltype === "Myoblast") {
-    // ADD THIS
-    promoterModel = Promoter_MB;
-  } else if (celltype === "Myotube") {
-    // ADD THIS
-    promoterModel = Promoter_MT;
-  } else {
-    return null;
+// Genes linked to a position in one cell type, one row per gene, from the strongest evidence available:
+//   tier "element": the position lies in a candidate element, and the row is that element's pair with the gene
+//                   (promoter, proximal, or distal with a significant Hi-C interaction);
+//   tier "bin":     otherwise, the significant promoter contacts of the position's 5-kb bin.
+// Rows of fine-mapped variants also carry the CisLink-Base score of the genes for which the variant is the driving
+// variant of its credible set (tier "cislink" when the gene has no Hi-C row).
+const linkedGenes = async (celltype, chr, pos, variantIDs) => {
+  const [pairs, cislink] = await Promise.all([
+    elementPairsAt(celltype, chr, pos),
+    LocusGene.find(
+      { driver_variant: { $in: variantIDs }, cell: PHENOTYPE_CELL[celltype] },
+      { _id: 0, gene: 1, tss: 1, score: 1, rank: 1, locus_id: 1, phenotype_id: 1 }
+    ).lean(),
+  ]);
+  const rows = new Map();
+  for (const e of pairs) {
+    const old = rows.get(e.gene);
+    // a position in two overlapping elements: keep the pair of the stronger class
+    if (!old || CLASS_ORDER[e.class] < CLASS_ORDER[old.class] || (e.class === old.class && (e.q ?? 1) < (old.q ?? 1))) {
+      rows.set(e.gene, { ...e, tier: "element" });
+    }
   }
-
-  return promoterModel.find({ HiC_Distal_bin: extractedPart });
-};
-
-// helper function to parse bins
-const parseBin = (binString) => {
-  const [chr, start, end] = binString.split(":");
-  return { chr: `chr${chr}`, start: parseInt(start), end: parseInt(end) };
-};
-
-// helper function for generate bedpe file
-const generateBedpeFile = (promoter, filePath) => {
-  // Extract data and construct the BEDPE array
-  // console.log("promoter", promoter)
-  const bedpeDataArray = promoter.flatMap((data) => {
-    console.log("data", data);
-    const promoterDoc = data._doc;
-    // skip records without Hi-C bins or q-values ("NA" or left out of the document)
-    const hasHiC = [
-      promoterDoc.HiC_Distal_bin,
-      promoterDoc.HiC_Promoter_bin,
-      promoterDoc.HiC_info,
-    ].every((value) => value && value !== "NA");
-    if (!hasHiC) return [];
-    const distalBin = parseBin(promoterDoc.HiC_Distal_bin);
-    const promoterBin = parseBin(promoterDoc.HiC_Promoter_bin);
-
-    // const promoterBins = data.HiC_Promoter_bin.split(',').map(parseBin);
-    console.log("distalBin", distalBin);
-    console.log("promoterBin", promoterBin);
-
-    // Split HiC_info to handle multiple qvalues
-    // let qvalues = ""
-    // if (data.HiC_info.includes("|")) {
-
-    // }
-
-    const qvalues = promoterDoc.HiC_info.split("|").map((info) =>
-      parseFloat(info.split("qvalue:")[1])
-    );
-    console.log("qvalues", qvalues);
-
-    return qvalues.map((qvalue) => ({
-      chr1: distalBin.chr,
-      start1: distalBin.start,
-      end1: distalBin.end,
-      chr2: promoterBin.chr,
-      start2: promoterBin.start,
-      end2: promoterBin.end,
-      score: -Math.log10(qvalue),
-    }));
-  });
-  console.log("result array", bedpeDataArray);
-
-  const bedpeString = bedpeDataArray
-    .map(
-      (item) =>
-        `${item.chr1}\t${item.start1}\t${item.end1}\t${item.chr2}\t${item.start2}\t${item.end2}\t${item.score}`
-    )
-    .join("\n");
-
-  fs.writeFileSync(filePath, bedpeString, (err) => {
-    if (err) throw err;
-  });
-  console.log(`BEDPE file has been generated and saved to ${filePath}.`);
+  if (rows.size === 0) {
+    for (const c of await binContactsAt(celltype, chr, pos)) {
+      rows.set(c.gene, { ...c, tier: "bin" });
+    }
+  }
+  for (const g of cislink.sort((a, b) => b.score - a.score)) {
+    const row = rows.get(g.gene) || { gene: g.gene, tss: g.tss, chr, tier: "cislink" };
+    row.cislink ??= { score: g.score, rank: g.rank, locus_id: g.locus_id, phenotype_id: g.phenotype_id };
+    rows.set(g.gene, row);
+  }
+  const TIER_ORDER = { element: 0, bin: 1, cislink: 2 };
+  return [...rows.values()]
+    .map((r) => ({ ...r, variant_distance: Math.abs(pos - r.tss) }))
+    .sort((a, b) =>
+      TIER_ORDER[a.tier] - TIER_ORDER[b.tier] ||
+      (CLASS_ORDER[a.class] ?? 2) - (CLASS_ORDER[b.class] ?? 2) ||
+      (a.q ?? 1) - (b.q ?? 1) || (b.cislink?.score ?? 0) - (a.cislink?.score ?? 0) || a.variant_distance - b.variant_distance);
 };
 
 // Variant suggestions for the search box. They use a case-sensitive prefix anchored at the
@@ -293,95 +234,40 @@ router.get("/autocomplete", async (req, res) => {
   }
 });
 
+// One variant (all alleles of an rsID, or one variantID) with, for the chosen cell type: the credible sets it belongs
+// to, the candidate element it lies in, the genes linked to it (see linkedGenes), the loops anchored at its position,
+// and the window of the genome view with the loops inside it.
 router.get("/:id", async (req, res) => {
   const id = req.params.id;
   const { celltype } = req.query;
-  console.log("received celltype query parameter", req.query);
-  console.log("celltype", celltype);
-  let variantQuery = {};
-
-  if (id.startsWith("rs")) {
-    variantQuery = { RSID: id };
-  } else {
-    variantQuery = { variantID: id };
+  if (!CELLTYPES.includes(celltype)) {
+    return res.status(400).send("Unknown celltype");
   }
 
   try {
-    let SigHiCRowData = "";
-    let variant = await VariantModel.find(variantQuery);
+    const variant = await VariantModel.find(id.startsWith("rs") ? { RSID: id } : { variantID: id }).lean();
     if (variant.length === 0) {
       return res.status(404).send("Variant not found");
     }
-    const obj = variant[0]._doc;
-
-    // if (celltype === "hMSC") {
-    //     SigHiCRowData = obj.SigHiC_hMSC
-    // } else if(celltype === "Osteocyte") {
-    //     SigHiCRowData = obj.SigHiC_OC
-    // } else if (celltype === "Osteoblast") {
-    //     SigHiCRowData = obj.SigHiC_OB13
-    // }
-    if (celltype === "hMSC") {
-      SigHiCRowData = obj.SigHiC_hMSC;
-    } else if (celltype === "Osteocyte") {
-      SigHiCRowData = obj.SigHiC_OC;
-    } else if (celltype === "Osteoblast") {
-      SigHiCRowData = obj.SigHiC_OB;
-    } else if (celltype === "Myoblast") {
-      // ADD THIS
-      console.log("mbobj", obj);
-      SigHiCRowData = obj.SigHiC_MB;
-    } else if (celltype === "Myotube") {
-      // ADD THIS
-      SigHiCRowData = obj.SigHiC_MT;
-    }
-    console.log("SigHiCRowData", SigHiCRowData);
-    let promoter = [];
-    let extractedPart = "";
-    let promoterBin = "";
-    let promoterBinArray = [];
-    if (SigHiCRowData && SigHiCRowData !== "NA") {
-      const regex =
-        /RegulatoryBin:(\d+:\d+:\d+);PromoterBin:((?:\d+:\d+:\d+,?)+)/;
-      const match = SigHiCRowData.match(regex);
-      if (match) {
-        extractedPart = match[1];
-        promoterBin = match[2];
-        promoterBinArray = promoterBin.split(",");
-        promoter = await getPromoterData(celltype, extractedPart);
-        console.log("promoter", promoter);
-        console.log("extractedPart", extractedPart);
-        console.log("promoter_bin", promoterBin);
-        console.log("promoterBinArray", promoterBinArray);
-        // generate bedpe file if promoter exists
-        if (promoter.length > 0) {
-          const publicFolderPath = path.resolve(
-            __dirname,
-            "../../frontend/public/igv/temp"
-          );
-          const filePath = path.join(
-            publicFolderPath,
-            `${obj.RSID}_${celltype}.bedpe.txt`
-          );
-          generateBedpeFile(promoter, filePath);
-          console.log("BEDPE file has been generated and saved.");
-        }
-      }
-    }
-
-    if (variant) {
-      return res.status(200).json({
-        variant,
-        promoter,
-        bin: {
-          regulatoryBin: extractedPart,
-          promoterBin: promoterBin,
-          promoterBinArray: promoterBinArray,
-        },
-      });
-    } else {
-      return res.status(404).send("Variant not found");
-    }
+    const chr = `chr${variant[0].Chr}`;
+    const pos = variant[0].Start;
+    const variantIDs = variant.map((v) => v.variantID);
+    const [genes, credibleSets, loops] = await Promise.all([
+      linkedGenes(celltype, chr, pos, variantIDs),
+      CredibleSetVariant.find(
+        { variant_hg38: { $in: variantIDs } },
+        { _id: 0, phenotype_id: 1, locus_id: 1, cs_id: 1, pip: 1, rsid: 1, variant_hg38: 1 }
+      ).sort({ pip: -1 }).lean(),
+      loopsIn(celltype, chr, pos - 1, pos),
+    ]);
+    const el = genes.find((g) => g.tier === "element");
+    const element = el ? { chr, el_start: el.el_start, el_end: el.el_end, el_signal: el.el_signal } : null;
+    // window of the genome view: the variant, the TSS of its genes and its loops, with 10 kb on each side
+    const points = [pos, ...genes.map((g) => g.tss), ...loops.flatMap((l) => [l.x1, l.y2])];
+    const padding = points.length > 1 ? 10000 : 50000;
+    const igv = { start: Math.max(1, Math.min(...points) - padding), end: Math.max(...points) + padding };
+    const igvLoops = await loopsIn(celltype, chr, igv.start, igv.end, true);
+    return res.status(200).json({ variant, chr, pos, credibleSets, element, genes, loops, igv, igvLoops });
   } catch (error) {
     console.log(error.message);
     return res.status(500).send("Server error");
