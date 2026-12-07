@@ -2,8 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import igv from 'igv';
 import { signalTracks, availableTracks, geneTrack } from './igvTracks';
 
-// Genome view of a gene in one cell type: promoter Hi-C contacts, genes, and the cell type's signal tracks.
-const IgvGene = ({gene, celltype, cellLabel, Igvrange}) => {
+// arcs of the two interaction tracks: high-confidence and standard distal interactions
+const ARC = {
+    high: { title: "high confidence", color: "rgb(178, 34, 34)", alpha: 0.7 },
+    standard: { title: "standard", color: "rgb(34, 78, 140)", alpha: 0.35 },
+};
+
+// Genome view of a gene in one cell type: distal cis-regulatory interactions of its promoter, its candidate
+// elements, genes, and the cell type's signal tracks.
+const IgvGene = ({gene, celltype, cellLabel, Igvrange, elements}) => {
     const igvDiv = useRef(null);
     const [missing, setMissing] = useState(false);
 
@@ -11,11 +18,20 @@ const IgvGene = ({gene, celltype, cellLabel, Igvrange}) => {
         if (!igvDiv.current) return;
         let browser;
         let cancelled = false;
-        const hasContacts = Number.isFinite(Igvrange.locusStart) && Number.isFinite(Igvrange.locusEnd);
-        // without promoter contacts in this cell type, show the gene with 100 kb on each side
-        const locus = hasContacts
-            ? `chr${gene.Chr}:${Igvrange.locusStart}-${Igvrange.locusEnd}`
-            : `chr${gene.Chr}:${Math.max(1, gene.Start - 100000)}-${gene.End + 100000}`;
+        const locus = `chr${gene.Chr}:${Igvrange.locusStart}-${Igvrange.locusEnd}`;
+        const label = cellLabel || celltype;
+        // one arc per distal element, from the TSS to the element
+        const arcs = (confidence) => (elements || []).filter((e) => e.class === "distal" && e.confidence === confidence)
+            .map((e) => ({
+                // chr, start, end: the span of the pair, which igv uses to index features given in memory
+                chr: e.chr, start: Math.min(e.tss - 1, e.el_start), end: Math.max(e.tss, e.el_end),
+                chr1: e.chr, start1: e.tss - 1, end1: e.tss, chr2: e.chr, start2: e.el_start, end2: e.el_end,
+                value: e.hic_ratio, name: `observed/expected ${e.hic_ratio}; q ${e.q}`,
+            }));
+        const elementColor = { promoter: "rgb(252, 74, 3)", proximal: "rgb(240, 160, 30)", distal: "rgb(34, 78, 140)" };
+        const elementFeatures = (elements || []).map((e) => ({
+            chr: e.chr, start: e.el_start, end: e.el_end, name: e.class, color: elementColor[e.class],
+        })).sort((a, b) => a.start - b.start);
         const ccre = {
             type: "annotation",
             format: "bb",
@@ -32,16 +48,22 @@ const IgvGene = ({gene, celltype, cellLabel, Igvrange}) => {
                     genome: "hg38",
                     locus: locus,
                     tracks: [
-                        ...(hasContacts ? [{
+                        ...["high", "standard"].filter((c) => arcs(c).length > 0).map((c) => ({
                             type: "interaction",
-                            format: "bedpe",
-                            name: `Promoter Hi-C contacts (${cellLabel || celltype})`,
+                            name: `Distal interactions of the ${gene["Gene_Name"]} promoter, ${ARC[c].title} (${label})`,
                             arcType: "nested",
-                            color: "rgb(34, 78, 140)",
-                            alpha: 0.35,
+                            color: ARC[c].color,
+                            alpha: ARC[c].alpha,
                             showBlocks: true,
-                            height: 150,
-                            url: `${import.meta.env.VITE_EXPRESS_URL}/public/igv/temp/${gene["Gene_Name"]}_${celltype}.bedpe.txt`,
+                            height: 110,
+                            features: arcs(c),
+                        })),
+                        ...(elementFeatures.length > 0 ? [{
+                            type: "annotation",
+                            name: `Cis-regulatory elements of ${gene["Gene_Name"]} (${label})`,
+                            displayMode: "SQUISHED",
+                            height: 35,
+                            features: elementFeatures,
                         }] : []),
                         geneTrack,
                         ...signal.map((t) => ({ ...t, height: 50 })),
@@ -58,7 +80,7 @@ const IgvGene = ({gene, celltype, cellLabel, Igvrange}) => {
             cancelled = true;
             if (browser) igv.removeBrowser(browser);
         };
-    }, [gene, celltype, cellLabel, Igvrange]);
+    }, [gene, celltype, cellLabel, Igvrange, elements]);
 
     return (
         <div>

@@ -17,6 +17,7 @@ const credibleSetVariantSchema = new Schema({
     locus_id: { type: String, index: true },
     variant_hg38: { type: String, index: true },
 }, { collection: 'credible_sets', strict: false });
+credibleSetVariantSchema.index({ chr38: 1, pos38: 1 });
 
 const locusGeneSchema = new Schema({
     locus_id: { type: String, index: true },
