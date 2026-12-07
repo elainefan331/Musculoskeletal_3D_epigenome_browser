@@ -122,6 +122,34 @@ router.get("/loci/:locusId/genes", async (req, res) => {
     }
 });
 
+// Candidate elements with a gene link in the plotted window of a locus, and their distal interactions, in one cell
+// type; drawn as tracks under the regional plot.
+router.get("/loci/:locusId/elements", async (req, res) => {
+    try {
+        const assoc = await LocusAssoc.findOne({ locus_id: req.params.locusId }, { _id: 0, chrom: 1, start: 1, end: 1 }).lean();
+        if (!assoc) {
+            return res.status(404).send("Locus not found");
+        }
+        const cell = String(req.query.celltype || "");
+        const rows = await ElementGene.find(
+            { chr: `chr${assoc.chrom}`, cell, el_start: { $gte: assoc.start - 5000, $lte: assoc.end } },
+            { _id: 0, gene: 1, tss: 1, tss_contact: 1, el_start: 1, el_end: 1, class: 1, hic_ratio: 1, q: 1, loop: 1, confidence: 1 },
+        ).lean();
+        const elements = {};
+        const interactions = [];
+        for (const r of rows) {
+            elements[`${r.el_start}:${r.el_end}`] = { start: r.el_start, end: r.el_end };
+            if (r.class === "distal") {
+                interactions.push({ gene: r.gene, tss: r.tss_contact ?? r.tss, start: r.el_start, end: r.el_end, hic_ratio: r.hic_ratio, q: r.q, confidence: r.confidence });
+            }
+        }
+        return res.status(200).json({ cell, elements: Object.values(elements).sort((a, b) => a.start - b.start), interactions });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).send("Server error");
+    }
+});
+
 router.get("/loci/:locusId/assoc", async (req, res) => {
     try {
         const assoc = await LocusAssoc.findOne({ locus_id: req.params.locusId }, { _id: 0 }).lean();
