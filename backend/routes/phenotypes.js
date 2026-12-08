@@ -38,44 +38,58 @@ const loadGenes = async () => {
 //   GET /phenotypes                -> all phenotypes
 //   GET /phenotypes/:id            -> one phenotype with its loci and each locus's top-ranked gene per cell type
 //   GET /phenotypes/loci/:locusId  -> one locus: credible sets, credible-set variants, candidate genes x cell types,
-//                                     and the Hi-C evidence between its variants and its candidate genes
+//                                     and the Hi-C evidence between each credible set's variants and its candidate genes
 //   GET /phenotypes/loci/:locusId/assoc -> association data for the locus plot (p-values, r2, PIP)
 //   GET /phenotypes/loci/:locusId/genes -> protein-coding genes in the plotted window, with exons
 //   GET /phenotypes/genes/:gene     -> credible sets in which the gene is a listed candidate, all phenotypes
 
 const router = express.Router();
 
-// Hi-C evidence between the credible-set variants of a locus and its candidate genes, the best per gene and cell
-// type: a variant in a candidate element paired with the gene (promoter element, then distal with high confidence,
-// distal standard, proximal), otherwise a significant promoter contact of a variant's 5-kb bin.
+// Hi-C evidence between the variants of each credible set of a locus and its candidate genes, the best per credible
+// set, gene and cell type. Each variant is treated as on the variant page: if it lies in a candidate element that has
+// element-gene pairs, its genes are those pairs (promoter element, then distal with high confidence, distal standard,
+// proximal); otherwise, the significant promoter contacts of its 5-kb bin. Variants are matched by position, so the
+// allele order of the fine-mapping names does not matter here.
 const HIC_CELLS = { hMSC: "hMSC", Osteoblast: "osteoblast", Osteocyte: "osteocyte", Myoblast: "myoblast", Myotube: "myotube" };
 const hicLevel = (r) => r.level === "bin" ? 4 : r.class === "promoter" ? 0 : r.class === "proximal" ? 3 : r.confidence === "high" ? 1 : 2;
+const binOf = (p) => Math.floor((p - 1) / 5000) * 5000;
 const locusHic = async (variants, genes) => {
     if (variants.length === 0 || genes.length === 0) return [];
     const chr = variants[0].chr38;
     const positions = [...new Set(variants.map((v) => v.pos38))].sort((a, b) => a - b);
     const names = [...new Set(genes.map((g) => g.gene))];
     const cells = Object.keys(HIC_CELLS);
-    const fields = { _id: 0, cell: 1, gene: 1, class: 1, confidence: 1, hic_ratio: 1, q: 1, el_start: 1, el_end: 1 };
+    const fields = { _id: 0, cell: 1, gene: 1, class: 1, confidence: 1, hic_ratio: 1, q: 1, el_start: 1, el_end: 1, bin_start: 1 };
     const [elements, contacts] = await Promise.all([
-        // candidate elements are at most 2.4 kb long
-        ElementGene.find({ chr, cell: { $in: cells }, gene: { $in: names },
+        // candidate elements are at most 2.4 kb long; all pairs of an element are needed to tell whether a variant
+        // lies in an element with pairs, so the query is not restricted to the candidate genes
+        ElementGene.find({ chr, cell: { $in: cells },
             el_start: { $gt: positions[0] - 5001, $lt: positions[positions.length - 1] } }, fields).lean(),
         PromoterContact.find({ chr, cell: { $in: cells }, gene: { $in: names },
-            bin_start: { $in: [...new Set(positions.map((p) => Math.floor((p - 1) / 5000) * 5000))] } }, fields).lean(),
+            bin_start: { $in: [...new Set(positions.map(binOf))] } }, fields).lean(),
     ]);
+    const wanted = new Set(names);
     const best = new Map();
-    const keep = (r) => {
-        const key = `${r.cell}|${r.gene}`;
-        const old = best.get(key);
-        if (!old || hicLevel(r) < hicLevel(old) || (hicLevel(r) === hicLevel(old) && (r.q ?? 1) < (old.q ?? 1))) best.set(key, r);
-    };
-    // el_start is 0-based (BED), pos38 is 1-based
-    for (const e of elements) {
-        if (positions.some((p) => p > e.el_start && p <= e.el_end)) keep({ ...e, level: "element" });
+    for (const cell of cells) {
+        const els = elements.filter((e) => e.cell === cell);
+        const bins = contacts.filter((c) => c.cell === cell);
+        for (const v of variants) {
+            // el_start is 0-based (BED), pos38 is 1-based
+            const inEl = els.filter((e) => v.pos38 > e.el_start && v.pos38 <= e.el_end);
+            const rows = inEl.length > 0 ? inEl.map((e) => ({ ...e, level: "element" }))
+                : bins.filter((c) => c.bin_start === binOf(v.pos38)).map((c) => ({ ...c, level: "bin" }));
+            for (const r of rows) {
+                if (!wanted.has(r.gene)) continue;
+                const key = `${v.cs_uid}|${cell}|${r.gene}`;
+                const old = best.get(key);
+                if (!old || hicLevel(r) < hicLevel(old) || (hicLevel(r) === hicLevel(old) && (r.q ?? 1) < (old.q ?? 1))
+                    || (hicLevel(r) === hicLevel(old) && (r.q ?? 1) === (old.q ?? 1) && v.pip > old.pip)) {
+                    best.set(key, { ...r, cs_uid: v.cs_uid, variant: v.rsid || v.variant_hg38, pip: v.pip });
+                }
+            }
+        }
     }
-    for (const c of contacts) keep({ ...c, level: "bin" });
-    return [...best.values()].map(({ el_start, el_end, cell, ...r }) => ({ ...r, cell: HIC_CELLS[cell] }));
+    return [...best.values()].map(({ el_start, el_end, bin_start, cell, ...r }) => ({ ...r, cell: HIC_CELLS[cell] }));
 };
 
 router.get("/", async (req, res) => {
