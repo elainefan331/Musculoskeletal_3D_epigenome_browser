@@ -3,7 +3,8 @@ import igv from "igv";
 import { signalTracks, rnaTracks, geneTrack, ccreTrack, loopTrack, ARC } from "./igvTracks";
 
 // Genome view of a variant in one cell type: the Hi-C interactions between its candidate element (or its 5-kb bin)
-// and gene promoters, chromatin loops, the variant, its candidate element, genes, and the cell type's signal tracks.
+// and gene promoters, CisLink-predicted links of its element (grey, separate track), chromatin loops, the variant, its
+// candidate element, genes, and the cell type's signal tracks.
 const IgvVariant = ({ variant, celltype, cellLabel, data }) => {
     const igvDiv = useRef(null);
 
@@ -16,32 +17,36 @@ const IgvVariant = ({ variant, celltype, cellLabel, data }) => {
         const { chr, genes, element, igv: range, igvLoops } = data;
         const name = variant.rsid || variant.variantID;
         // one arc per gene with a Hi-C interaction, from the element (or the 5-kb bin) to the TSS in contact
-        const kind = (g) => (g.tier === "bin" ? "bin" : g.class === "distal" ? g.confidence : null);
+        const kind = (g) => (g.tier === "bin" ? "bin" : g.class === "distal" ? g.confidence : g.class === "predicted" ? "predicted" : null);
         const arcs = (k) => genes.filter((g) => kind(g) === k).map((g) => {
             const [s, e] = g.tier === "bin" ? [g.bin_start, g.bin_end] : [g.el_start, g.el_end];
             const tss = g.tss_contact ?? g.tss;
             return {
                 chr, start: Math.min(tss - 1, s), end: Math.max(tss, e),
                 chr1: chr, start1: s, end1: e, chr2: chr, start2: tss - 1, end2: tss,
-                value: g.hic_ratio, name: `${g.gene}: observed/expected ${g.hic_ratio}; q ${g.q}`,
+                value: g.class === "predicted" ? g.extended_percentile : g.hic_ratio,
+                name: g.class === "predicted" ? `${g.gene}: CisLink-Extended percentile ${g.extended_percentile}; no significant Hi-C interaction`
+                    : `${g.gene}: observed/expected ${g.hic_ratio}; q ${g.q}`,
             };
         }).sort((a, b) => a.start - b.start);
         const arcName = {
             high: `Distal interactions of the element with promoters, high confidence (${label})`,
             standard: `Distal interactions of the element with promoters, standard (${label})`,
             bin: `Promoter contacts of the variant's 5-kb bin (${label})`,
+            predicted: `CisLink-predicted links of the element, top 2%, no significant Hi-C interaction (${label})`,
         };
+        const arcStyle = { ...ARC, predicted: { color: "rgb(150, 150, 150)", alpha: 0.5 } };
         const options = {
             genome: "hg38",
             locus: `${chr}:${range.start}-${range.end}`,
             roi: [{ name, color: "rgba(68, 134, 247, 0.25)", features: [{ chr, start: variant.pos - 1, end: variant.end ?? variant.pos }] }],
             tracks: [
-                ...["high", "standard", "bin"].filter((k) => arcs(k).length > 0).map((k) => ({
+                ...["high", "standard", "bin", "predicted"].filter((k) => arcs(k).length > 0).map((k) => ({
                     type: "interaction",
                     name: arcName[k],
                     arcType: "nested",
-                    color: ARC[k].color,
-                    alpha: ARC[k].alpha,
+                    color: arcStyle[k].color,
+                    alpha: arcStyle[k].alpha,
                     showBlocks: true,
                     height: 100,
                     features: arcs(k),

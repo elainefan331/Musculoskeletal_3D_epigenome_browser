@@ -5,7 +5,8 @@ import { LocusPlot } from "../vendor/locusplot.js";
 // tracks of the chosen cell type (candidate elements and their Hi-C interactions with promoters) and genes.
 // `assoc` is the columnar locus data from /phenotypes/loci/:id/assoc; `genes` comes from /phenotypes/loci/:id/genes
 // (GENCODE v29 protein-coding genes, as in the 3D view); `csVariants` are the credible-set variants of the locus;
-// `tracks` comes from /phenotypes/loci/:id/elements.
+// `tracks` comes from /phenotypes/loci/:id/elements. CisLink-predicted links (top 2% of CisLink-Extended without a
+// significant Hi-C interaction) are drawn in their own grey track so they are not read as measured contacts.
 const BIN = 5000;   // resolution of the Hi-C interaction calls
 
 const LocusPlotPanel = ({ assoc, genes, csVariants, credibleSets, tracks, cellLabel, topGenes, fileName, onVariantClick, onGeneClick }) => {
@@ -59,6 +60,18 @@ const LocusPlotPanel = ({ assoc, genes, csVariants, credibleSets, tracks, cellLa
                 renderTooltip: (a) => <><strong>{a.gene}</strong> promoter – element<br />observed / expected {a.weight?.toFixed(2)}<br />q {a.q}<br />{a.group}</>,
                 onClick: onGeneClick ? (a) => onGeneClick(a.gene) : undefined,
             },
+            ...((tracks.predicted || []).length === 0 ? [] : [{
+                type: "arcs", id: "predicted", height: 50,
+                title: allArcs ? `CisLink-predicted links, top 2%, no significant Hi-C interaction (${cellLabel})`
+                    : `CisLink-predicted links of fine-mapped elements, top 2%, no significant Hi-C interaction (${cellLabel})`,
+                colors: { "CisLink prediction": "#9a9a9a" },
+                arcs: tracks.predicted.filter((a) => allArcs || near(a)).map((a) => ({
+                    from: a.tss, to: [a.start, a.end], gene: a.gene, group: "CisLink prediction",
+                    percentile: a.extended_percentile, rank: a.extended_rank_in_gene, n: a.n_elements_of_gene,
+                })),
+                renderTooltip: (a) => <><strong>{a.gene}</strong> – element (CisLink prediction)<br />CisLink-Extended percentile {a.percentile?.toFixed(1)}<br />rank {a.rank} of {a.n} elements of the gene<br />no significant Hi-C interaction</>,
+                onClick: onGeneClick ? (a) => onGeneClick(a.gene) : undefined,
+            }]),
         ];
     }, [tracks, setOf, allArcs, cellLabel, assoc.chrom, onGeneClick]);
 
@@ -80,7 +93,7 @@ const LocusPlotPanel = ({ assoc, genes, csVariants, credibleSets, tracks, cellLa
                 <p className="locus-plot-options">
                     <label>
                         <input type="checkbox" checked={allArcs} onChange={(e) => setAllArcs(e.target.checked)} />
-                        {" "}Show all {tracks.interactions.length.toLocaleString()} interactions in this window
+                        {" "}Show all {tracks.interactions.length.toLocaleString()} interactions{(tracks.predicted || []).length > 0 ? ` and ${tracks.predicted.length.toLocaleString()} predicted links` : ""} in this window
                     </label>
                     {nNear === 0 ? <span> · no interaction involves an element or 5-kb bin with a fine-mapped variant in {cellLabel}</span> : null}
                 </p>

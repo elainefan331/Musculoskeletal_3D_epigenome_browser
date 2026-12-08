@@ -2,8 +2,9 @@ import { useEffect, useRef } from 'react';
 import igv from 'igv';
 import { signalTracks, geneTrack, ccreTrack, loopTrack, ARC } from './igvTracks';
 
-// Genome view of a gene in one cell type: distal cis-regulatory interactions of its promoters, chromatin loops, its
-// candidate elements, genes, and the cell type's signal tracks.
+// Genome view of a gene in one cell type: distal cis-regulatory interactions of its promoters, CisLink-predicted links
+// (top 2% of CisLink-Extended without a significant interaction; a separate grey track, so they are not read as
+// measured contacts), chromatin loops, its candidate elements, genes, and the cell type's signal tracks.
 const IgvGene = ({gene, celltype, cellLabel, Igvrange, elements, loops}) => {
     const igvDiv = useRef(null);
 
@@ -26,7 +27,12 @@ const IgvGene = ({gene, celltype, cellLabel, Igvrange, elements, loops}) => {
                     value: e.hic_ratio, name: `observed/expected ${e.hic_ratio}; q ${e.q}`,
                 };
             }).sort((a, b) => a.start - b.start);
-        const elementColor = { promoter: "rgb(252, 74, 3)", proximal: "rgb(240, 160, 30)", distal: "rgb(34, 78, 140)" };
+        const predictedArcs = (elements || []).filter((e) => e.class === "predicted").map((e) => ({
+            chr: e.chr, start: Math.min(e.tss - 1, e.el_start), end: Math.max(e.tss, e.el_end),
+            chr1: e.chr, start1: e.tss - 1, end1: e.tss, chr2: e.chr, start2: e.el_start, end2: e.el_end,
+            value: e.extended_percentile, name: `CisLink-Extended percentile ${e.extended_percentile}; no significant Hi-C interaction`,
+        })).sort((a, b) => a.start - b.start);
+        const elementColor = { promoter: "rgb(252, 74, 3)", proximal: "rgb(240, 160, 30)", distal: "rgb(34, 78, 140)", predicted: "rgb(150, 150, 150)" };
         const elementFeatures = (elements || []).map((e) => ({
             chr: e.chr, start: e.el_start, end: e.el_end, name: e.class, color: elementColor[e.class],
         })).sort((a, b) => a.start - b.start);
@@ -45,6 +51,16 @@ const IgvGene = ({gene, celltype, cellLabel, Igvrange, elements, loops}) => {
                     height: 110,
                     features: arcs(c),
                 })),
+                ...(predictedArcs.length > 0 ? [{
+                    type: "interaction",
+                    name: `CisLink-predicted links of ${gene["Gene_Name"]}, top 2%, no significant Hi-C interaction (${label})`,
+                    arcType: "nested",
+                    color: "rgb(150, 150, 150)",
+                    alpha: 0.5,
+                    showBlocks: true,
+                    height: 80,
+                    features: predictedArcs,
+                }] : []),
                 ...(loops && loops.length > 0 ? [loopTrack(loops, label)] : []),
                 ...(elementFeatures.length > 0 ? [{
                     type: "annotation",

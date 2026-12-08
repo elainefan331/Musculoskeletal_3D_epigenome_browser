@@ -2,6 +2,7 @@ import express from "express";
 import { Phenotype, Locus, CredibleSetVariant, LocusGene, LocusAssoc } from "../models/phenotypeSearch.js";
 import ElementGene from "../models/elementGene.js";
 import { PromoterContact } from "../models/hicTables.js";
+import PredictedLink from "../models/predictedLink.js";
 import fs from "fs";
 import path from "path";
 import zlib from "zlib";
@@ -122,8 +123,9 @@ router.get("/loci/:locusId/genes", async (req, res) => {
     }
 });
 
-// Candidate elements with a gene link in the plotted window of a locus, and their distal interactions, in one cell
-// type; drawn as tracks under the regional plot.
+// Candidate elements with a gene link in the plotted window of a locus, their distal interactions, and the
+// CisLink-predicted links (top 2% of CisLink-Extended, no significant Hi-C interaction), in one cell type; drawn as
+// tracks under the regional plot. `elements` lists the elements with a measured pair (promoter, proximal, distal).
 router.get("/loci/:locusId/elements", async (req, res) => {
     try {
         const assoc = await LocusAssoc.findOne({ locus_id: req.params.locusId }, { _id: 0, chrom: 1, start: 1, end: 1 }).lean();
@@ -131,10 +133,15 @@ router.get("/loci/:locusId/elements", async (req, res) => {
             return res.status(404).send("Locus not found");
         }
         const cell = String(req.query.celltype || "");
-        const rows = await ElementGene.find(
-            { chr: `chr${assoc.chrom}`, cell, el_start: { $gte: assoc.start - 5000, $lte: assoc.end } },
-            { _id: 0, gene: 1, tss: 1, tss_contact: 1, el_start: 1, el_end: 1, class: 1, hic_ratio: 1, q: 1, loop: 1, confidence: 1 },
-        ).lean();
+        const window = { chr: `chr${assoc.chrom}`, cell, el_start: { $gte: assoc.start - 5000, $lte: assoc.end } };
+        const [rows, predictedRows] = await Promise.all([
+            ElementGene.find(window,
+                { _id: 0, gene: 1, tss: 1, tss_contact: 1, el_start: 1, el_end: 1, class: 1, hic_ratio: 1, q: 1, loop: 1, confidence: 1 }).lean(),
+            PredictedLink.find(window,
+                { _id: 0, gene: 1, tss: 1, el_start: 1, el_end: 1, extended_percentile: 1, extended_rank_in_gene: 1, n_elements_of_gene: 1, hic_status: 1 }).lean(),
+        ]);
+        const predicted = predictedRows.map((r) => ({ gene: r.gene, tss: r.tss, start: r.el_start, end: r.el_end,
+            extended_percentile: r.extended_percentile, extended_rank_in_gene: r.extended_rank_in_gene, n_elements_of_gene: r.n_elements_of_gene, hic_status: r.hic_status }));
         const elements = {};
         const interactions = [];
         for (const r of rows) {
@@ -143,7 +150,7 @@ router.get("/loci/:locusId/elements", async (req, res) => {
                 interactions.push({ gene: r.gene, tss: r.tss_contact ?? r.tss, start: r.el_start, end: r.el_end, hic_ratio: r.hic_ratio, q: r.q, confidence: r.confidence });
             }
         }
-        return res.status(200).json({ cell, elements: Object.values(elements).sort((a, b) => a.start - b.start), interactions });
+        return res.status(200).json({ cell, elements: Object.values(elements).sort((a, b) => a.start - b.start), interactions, predicted });
     } catch (error) {
         console.error(error);
         return res.status(500).send("Server error");

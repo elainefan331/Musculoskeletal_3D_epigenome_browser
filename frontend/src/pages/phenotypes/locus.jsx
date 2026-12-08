@@ -261,7 +261,8 @@ const Locus = () => {
                                 <tbody>
                                     {vs.slice(0, VARIANTS_SHOWN).map((v) => (
                                         <tr key={v.variant_hg38}>
-                                            <td><Link className="phenotype-link" to={`/variants/${v.rsid}?celltype=${cell.igv}`}>{v.rsid}</Link></td>
+                                            <td>{/* variants without an rsID carry their GRCh37 name here; they are opened by their GRCh38 variantID */}
+                                                <Link className="phenotype-link" to={`/variants/${String(v.rsid).startsWith("rs") ? v.rsid : v.variant_hg38}?celltype=${cell.igv}`}>{v.rsid}</Link></td>
                                             <td>{v.variant_hg38}</td>
                                             <td>{v.pip.toFixed(3)}</td>
                                             {hasFinemap && <td>{v.pip_finemap?.toFixed(3)}</td>}

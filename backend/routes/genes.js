@@ -3,6 +3,7 @@ import geneModel from "../models/gene.js";
 import Disease2variant from "../models/disease2variant.js";
 import VariantModel, { variantShape, toApiVariant } from "../models/variant.js";
 import ElementGene from "../models/elementGene.js";
+import PredictedLink from "../models/predictedLink.js";
 import { CredibleSetVariant } from "../models/phenotypeSearch.js";
 import { loopsIn } from "./hic.js";
 import path from "path";
@@ -29,11 +30,17 @@ const geneListRegex = (gene) =>
 // span of the gene, its cis-regulatory elements in one cell type and the transcription start sites they are in
 // contact with, with 10 kb on each side; the gene with 100 kb on each side when it has no elements
 const igvRange = async (celltype, gene) => {
-  const [span] = await ElementGene.aggregate([
-    { $match: { gene: gene.Gene_Name, cell: celltype } },
-    { $group: { _id: null, start: { $min: "$el_start" }, end: { $max: "$el_end" },
-      tssMin: { $min: { $min: ["$tss", "$tss_contact"] } }, tssMax: { $max: { $max: ["$tss", "$tss_contact"] } } } },
-  ]);
+  const group = { _id: null, start: { $min: "$el_start" }, end: { $max: "$el_end" },
+    tssMin: { $min: { $min: ["$tss", "$tss_contact"] } }, tssMax: { $max: { $max: ["$tss", "$tss_contact"] } } };
+  const match = { $match: { gene: gene.Gene_Name, cell: celltype } };
+  const spans = (await Promise.all([
+    ElementGene.aggregate([match, { $group: group }]),
+    PredictedLink.aggregate([match, { $group: group }]),
+  ])).flat();
+  const span = spans.length === 0 ? null : spans.reduce((a, b) => ({
+    start: Math.min(a.start, b.start), end: Math.max(a.end, b.end),
+    tssMin: Math.min(a.tssMin ?? Infinity, b.tssMin ?? Infinity), tssMax: Math.max(a.tssMax ?? -Infinity, b.tssMax ?? -Infinity),
+  }));
   if (!span) {
     return { locusStart: Math.max(1, gene.Start - 100000), locusEnd: gene.End + 100000 };
   }
@@ -91,15 +98,23 @@ router.get("/:id/expression", async (req, res) => {
 // Hi-C interaction with a promoter of the gene. `distance` is to the nearest TSS; distal elements also carry the TSS
 // in contact (`tss_contact`, `distance_contact`). Each element carries the fine-mapped variants lying inside it.
 // `n_tss`, `n_promoter_bins`: number of TSSs of the gene and of 5-kb bins that hold one.
+// Pairs scored by CisLink-Extended (A31) carry `extended_percentile` (in the cell type) and `extended_rank_in_gene`
+// of `n_elements_of_gene`. Class "predicted": CisLink-Extended links in the top 2% of the cell type that have no
+// element-gene pair above (no significant Hi-C interaction); `hic_status` says what Hi-C shows for them.
 // `loops`: the chromatin loops of the cell type inside the window of the genome view.
-const CLASS_ORDER = { promoter: 0, proximal: 1, distal: 2 };
+const CLASS_ORDER = { promoter: 0, proximal: 1, distal: 2, predicted: 3 };
 router.get("/:id/elements", async (req, res) => {
   const { celltype } = req.query;
   if (!CELLTYPES.includes(celltype)) {
     return res.status(400).send("Unknown celltype");
   }
   try {
-    const elements = await ElementGene.find({ gene: req.params.id, cell: celltype }, { _id: 0, __v: 0, cell: 0, gene: 0 }).lean();
+    const fields = { _id: 0, __v: 0, cell: 0, gene: 0, cislink_extended: 0 };
+    const [measured, predicted] = await Promise.all([
+      ElementGene.find({ gene: req.params.id, cell: celltype }, fields).lean(),
+      PredictedLink.find({ gene: req.params.id, cell: celltype }, fields).lean(),
+    ]);
+    const elements = [...measured, ...predicted.map((p) => ({ ...p, class: "predicted" }))];
     const { n_tss, n_promoter_bins } = elements[0] || {};
     for (const e of elements) {
       delete e.n_tss;
@@ -107,8 +122,9 @@ router.get("/:id/elements", async (req, res) => {
     }
     elements.sort((a, b) =>
       CLASS_ORDER[a.class] - CLASS_ORDER[b.class] ||
-      (a.class === "distal" ? a.q - b.q || b.hic_ratio - a.hic_ratio : a.distance - b.distance));
-    const counts = { promoter: 0, proximal: 0, distal: 0, high: 0 };
+      (a.class === "distal" ? a.q - b.q || b.hic_ratio - a.hic_ratio
+        : a.class === "predicted" ? a.extended_rank_in_gene - b.extended_rank_in_gene : a.distance - b.distance));
+    const counts = { promoter: 0, proximal: 0, distal: 0, high: 0, predicted: 0 };
     for (const e of elements) {
       counts[e.class]++;
       if (e.confidence === "high") counts.high++;
