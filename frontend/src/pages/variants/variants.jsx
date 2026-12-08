@@ -8,7 +8,7 @@ import "../phenotypes/phenotypes.css";
 // Show "NA" for fields that are missing from the database document
 const na = (value) => value ?? "NA";
 
-// suffix of the per-cell annotation fields of a variant document
+// key of the per-cell annotation fields of a variant (`state`, `element`)
 const FIELD = { hMSC: "hMSC", Osteoblast: "OB", Osteocyte: "OC", Myoblast: "MB", Myotube: "MT" };
 const CLASS_LABEL = { promoter: "Promoter", proximal: "Proximal", distal: "Distal" };
 
@@ -16,11 +16,28 @@ const fmtInt = (x) => Number(x).toLocaleString("en-US");
 const fmtDistance = (d) => (d >= 1000 ? `${(d / 1000).toFixed(d >= 100000 ? 0 : 1)} kb` : `${d} bp`);
 const fmtQ = (q) => (q < 0.001 ? q.toExponential(1) : q.toFixed(3));
 
-// how a gene row is supported
-const evidence = (g) =>
-  g.tier === "element" ? "Candidate element" : g.tier === "bin"
-    ? (g.same_gene_promoter ? "Hi-C contact between two promoters of the gene, not in a candidate element" : "Hi-C contact, not in a candidate element")
-    : "CisLink only";
+// how a gene row is supported; `unlinked`: the variant lies in a candidate element that has no pair with a gene
+const evidence = (g, unlinked) => {
+  if (g.tier === "element") return "Candidate element";
+  if (g.tier !== "bin") return "CisLink only";
+  if (g.same_gene_promoter) {
+    return unlinked ? "Hi-C contact between two promoters of the gene (the variant's 5-kb bin)"
+      : "Hi-C contact between two promoters of the gene, not in a candidate element";
+  }
+  return unlinked ? "Hi-C contact of the variant's 5-kb bin" : "Hi-C contact, not in a candidate element";
+};
+
+// genes of the variant from the gene annotation, and its distance to them
+const annotatedGenes = (v) =>
+  v.genes ? v.genes.join(", ")
+    : v.nearest ? [v.nearest.left?.gene, v.nearest.right?.gene].filter(Boolean).join(", ")
+    : "NA";
+const annotatedDistance = (v) => {
+  if (v.dist) return v.dist.map((d) => (d === null ? "NA" : fmtDistance(d))).join(", ");
+  if (v.nearest) return [v.nearest.left, v.nearest.right].filter(Boolean).map((n) => `${n.gene} ${n.dist === null || n.dist === undefined ? "NA" : fmtDistance(n.dist)}`).join(", ");
+  return v.region && v.region !== "intergenic" ? "within the gene" : "NA";
+};
+const fmtFreq = (x) => (x === undefined || x === null ? "NA" : x === 0 ? "0" : x < 0.001 ? x.toExponential(2) : x.toFixed(4));
 
 const Variants = () => {
   const { Id } = useParams();
@@ -63,13 +80,14 @@ const Variants = () => {
   const genes = data?.genes || [];
   const tier = genes.some((g) => g.tier === "element") ? "element" : genes.some((g) => g.tier === "bin") ? "bin" : null;
   const hasCislink = genes.some((g) => g.cislink);
+  const unlinked = data?.element?.linked === false;
 
   const downloadCSV = () => {
     const headers = ["gene", "evidence", "class", "distance_variant_to_nearest_tss", "contact_tss", "distance_variant_to_contact_tss",
       "hic_contacts", "observed_over_expected", "q_value",
       "on_loop", "confidence", "cislink_base_score", "cislink_locus"];
     const lines = genes.map((g) => [
-      g.gene, `"${evidence(g)}"`, g.class ?? (g.tier === "bin" ? "distal" : ""), g.variant_distance,
+      g.gene, `"${evidence(g, unlinked)}"`, g.class ?? (g.tier === "bin" ? "distal" : ""), g.variant_distance,
       g.class === "distal" || g.tier === "bin" ? g.tss_contact ?? "" : "", g.class === "distal" || g.tier === "bin" ? g.variant_distance_contact ?? "" : "",
       g.hic_count ?? "", g.hic_ratio ?? "",
       g.q ?? "", g.loop === undefined ? "" : g.loop ? "yes" : "no", g.confidence ?? "", g.cislink?.score ?? "", g.cislink?.locus_id ?? "",
@@ -114,13 +132,17 @@ const Variants = () => {
                 <th className="narrow-column">Region</th>
                 <th className="narrow-column">Gene</th>
                 <th>Distance with gene</th>
-                <th className="narrow-column">Chromatin state</th>
-                <th>Open Chromatin</th>
+                <th className="narrow-column" title={celltype === "Osteocyte" ? "25-state model; predicted for osteocyte-lineage cells" : "25-state model"}>
+                  Chromatin state{celltype === "Osteocyte" ? " (predicted)" : ""}
+                </th>
+                <th title={`Open-chromatin region of ${cellLabel} that the variant overlaps (the candidate elements used by CisLink and for the Hi-C interactions)`}>
+                  Candidate element
+                </th>
               </tr>
             </thead>
             {variantdata.map((variant) => {
               return (
-                <tbody key={variant._id}>
+                <tbody key={variant.variantID}>
                   <tr>
                     {variantdata.length > 1 && (
                       <td>
@@ -133,25 +155,35 @@ const Variants = () => {
                       </td>
                     )}
                     <td className="narrow-column">
-                      <a
-                        href={`http://www.ncbi.nlm.nih.gov/snp/${variant.RSID}/`}
-                        target="_blank"
-                        className="variant-external-links"
-                      >
-                        {variant.RSID}
-                      </a>
+                      {/* dbSNP lists some alleles under several rsIDs */}
+                      {(variant.rsids || [variant.rsid]).map((rsid, i) => (
+                        <span key={rsid}>
+                          {i > 0 ? ", " : ""}
+                          <a
+                            href={`https://www.ncbi.nlm.nih.gov/snp/${rsid}/`}
+                            target="_blank"
+                            className="variant-external-links"
+                          >
+                            {rsid}
+                          </a>
+                        </span>
+                      ))}
                     </td>
                     <td>
-                      {`Chr${variant.Chr}:${variant.Start}:${variant.Ref}:`}
-                      <span style={{ color: "red" }}>{variant.Alt}</span>
+                      {`Chr${variant.chr}:${variant.pos}:${variant.ref}:`}
+                      <span style={{ color: "red" }}>{variant.alt}</span>
                     </td>
-                    <td className="narrow-column">{na(variant.Region_Ensembl)}</td>
-                    <td className="narrow-column">
-                      {variant.GeneName_ID_Ensembl}
+                    <td className="narrow-column">{na(variant.region)}</td>
+                    <td className="narrow-column">{annotatedGenes(variant)}</td>
+                    <td>{annotatedDistance(variant)}</td>
+                    <td className="narrow-column">{na(variant.state?.[FIELD[celltype]])}</td>
+                    <td>
+                      {variant.legacy
+                        ? "NA"
+                        : variant.element?.[FIELD[celltype]]
+                        ? `chr${variant.chr}:${fmtInt(variant.element[FIELD[celltype]][0] + 1)}-${fmtInt(variant.element[FIELD[celltype]][1])}`
+                        : "not in a candidate element"}
                     </td>
-                    <td>{na(variant.GeneInfo_DistNG_Ensembl)}</td>
-                    <td className="narrow-column">{na(variant[`chromHMM_${FIELD[celltype]}`])}</td>
-                    <td>{na(variant[`OpenChromatin_${FIELD[celltype]}`])}</td>
                   </tr>
                 </tbody>
               );
@@ -176,11 +208,13 @@ const Variants = () => {
             </li>
             <li>
               <strong>Candidate element:</strong>{" "}
-              {data.element
+              {data.element?.linked
                 ? `${data.chr}:${fmtInt(data.element.el_start + 1)}-${fmtInt(data.element.el_end)} (open chromatin in ${cellLabel}, assigned to the genes below)`
+                : unlinked
+                ? `${data.chr}:${fmtInt(data.element.el_start + 1)}-${fmtInt(data.element.el_end)} (open chromatin in ${cellLabel}); the element has no pair with a gene${tier === "bin" ? ", and the genes below are the promoters in contact with the variant's 5-kb bin" : ""}`
                 : tier === "bin"
-                ? `none assigned to a gene; the genes below are the promoters in contact with the variant's 5-kb bin`
-                : `none assigned to a gene, and no significant promoter contact of the variant's 5-kb bin`}
+                ? `${variantdata[0].legacy ? "none assigned to a gene" : "the variant is not in a candidate element"}; the genes below are the promoters in contact with the variant's 5-kb bin`
+                : `${variantdata[0].legacy ? "none assigned to a gene" : "the variant is not in a candidate element"}, and its 5-kb bin has no significant promoter contact`}
             </li>
             <li>
               <strong>Chromatin loop:</strong>{" "}
@@ -197,7 +231,8 @@ const Variants = () => {
                 of every transcript, as in CisLink (promoter: within 1 kb of a TSS of the gene (any transcript);
                 proximal: 1-10 kb from the nearest TSS, listed without a test; distal: a Hi-C interaction with a promoter of the
                 gene that is significant for the distance, q &lt; 0.05; <em>high confidence</em> when q &lt; 0.01 and on a chromatin loop).{" "}
-                <strong>Hi-C contact, not in a candidate element</strong>: the variant is outside the candidate elements, and its
+                <strong>{unlinked ? "Hi-C contact of the variant's 5-kb bin" : "Hi-C contact, not in a candidate element"}</strong>:{" "}
+                {unlinked ? "the variant's candidate element has no pair with a gene" : "the variant is outside the candidate elements"}, and its
                 5-kb bin has a significant contact with a promoter of the gene. All variants of an element or of a bin share these
                 values. <strong>Contact TSS</strong>: the TSS whose promoter is in contact, when it is not the nearest one.
                 {hasCislink && <> <strong>CisLink-Base</strong>: score of the gene where this variant is the driving variant of its credible set.</>}
@@ -230,7 +265,7 @@ const Variants = () => {
                       return (
                         <tr key={g.gene} className={`variant-gene-${g.tier}`}>
                           <td><Link className="phenotype-link" to={`/genes/${g.gene}?celltype=${celltype}`}>{g.gene}</Link></td>
-                          <td>{evidence(g)}</td>
+                          <td>{evidence(g, unlinked)}</td>
                           <td>{cls ? CLASS_LABEL[cls] : ""}</td>
                           <td>{fmtDistance(g.variant_distance)}</td>
                           <td>
@@ -279,8 +314,8 @@ const Variants = () => {
               {[["ALL", "ALL", "All"], ["AFR", "AFR", "AFR"], ["AMR", "AMR", "AMR"], ["EAS", "EAS", "EAS"], ["EUR", "EUR", "NFE"], ["SAS", "SAS", "SAS"]].map(([label, kg, gnomad]) => (
                 <tr key={label}>
                   <td>{label}</td>
-                  <td>{na(showallele[`1000g_${kg}`])}</td>
-                  <td>{na(showallele[`gnomAD_${gnomad}`])}</td>
+                  <td>{fmtFreq(showallele.kg?.[kg.toLowerCase()])}</td>
+                  <td>{fmtFreq(showallele.gnomad?.[gnomad.toLowerCase()])}</td>
                 </tr>
               ))}
             </tbody>

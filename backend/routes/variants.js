@@ -1,5 +1,5 @@
 import express from "express";
-import VariantModel from "../models/variant.js";
+import VariantModel, { variantShape, toApiVariant, VARIANT_FIELDS, VARIANT_CELL } from "../models/variant.js";
 import Api_category from "../models/api_category.js";
 import { CredibleSetVariant, LocusGene, Phenotype } from "../models/phenotypeSearch.js";
 import { CELLTYPES, elementPairsAt, binContactsAt, loopsIn, nearestTss } from "./hic.js";
@@ -18,11 +18,18 @@ const CLASS_ORDER = { promoter: 0, proximal: 1, distal: 2 };
 // the gene; rows with a Hi-C interaction also carry the TSS in contact (`tss_contact`, `variant_distance_contact`).
 // Rows of fine-mapped variants also carry the CisLink-Base score of the genes for which the variant is the driving
 // variant of its credible set (tier "cislink" when the gene has no Hi-C row).
+// The fine-mapping results name a variant chr-pos-allele1-allele2, and allele1 is not always the reference allele
+// (rs143384 is 20-35437976-G-A in dbSNP and 20-35437976-A-G in its credible set), so both orders are looked up.
+const bothAlleleOrders = (variantIDs) => [...new Set(variantIDs.flatMap((id) => {
+  const [c, p, a, b] = id.split("-");
+  return [id, `${c}-${p}-${b}-${a}`];
+}))];
+
 const linkedGenes = async (celltype, chr, pos, variantIDs) => {
   const [pairs, cislink] = await Promise.all([
     elementPairsAt(celltype, chr, pos),
     LocusGene.find(
-      { driver_variant: { $in: variantIDs }, cell: PHENOTYPE_CELL[celltype] },
+      { driver_variant: { $in: bothAlleleOrders(variantIDs) }, cell: PHENOTYPE_CELL[celltype] },
       { _id: 0, gene: 1, tss: 1, score: 1, rank: 1, locus_id: 1, phenotype_id: 1 }
     ).lean(),
   ]);
@@ -72,7 +79,7 @@ const VARIANT_SUGGESTION_LIMIT = 10;
 const variantPrefix = (query) => {
   const text = query.trim();
   const rsid = text.match(/^rs(\d{3,})$/i);
-  if (rsid) return { field: "RSID", prefix: `rs${rsid[1]}` };
+  if (rsid) return { field: "rsid", prefix: `rs${rsid[1]}` };
 
   // variantID is "chr-pos-ref-alt", e.g. 7-121337680-G-A; also accept chr7:121337680:G>A
   const id = text
@@ -116,16 +123,18 @@ const findPhenotypeSuggestions = async (query) => {
 const findVariantSuggestions = async (query) => {
   const p = variantPrefix(query);
   if (!p) return [];
+  const field = VARIANT_FIELDS[await variantShape()][p.field];
   const escaped = p.prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   // read a few extra rows: one rsID can have several alleles, listed once below
   const docs = await VariantModel.find(
-    { [p.field]: { $regex: `^${escaped}` } },
-    { [p.field]: 1, _id: 0 }
+    { [field]: { $regex: `^${escaped}` } },
+    { [field]: 1 }
   )
-    .sort({ [p.field]: 1 })
+    .sort({ [field]: 1 })
     .limit(VARIANT_SUGGESTION_LIMIT * 3)
     .lean();
-  const names = [...new Set(docs.map((d) => d[p.field]))].slice(
+  // an allele with several rsIDs has them as an array; keep the ones that match
+  const names = [...new Set(docs.flatMap((d) => d[field]).filter((x) => String(x).startsWith(p.prefix)))].slice(
     0,
     VARIANT_SUGGESTION_LIMIT
   );
@@ -286,23 +295,30 @@ router.get("/:id", async (req, res) => {
   }
 
   try {
-    const variant = await VariantModel.find(id.startsWith("rs") ? { RSID: id } : { variantID: id }).lean();
-    if (variant.length === 0) {
+    const fields = VARIANT_FIELDS[await variantShape()];
+    const found = await VariantModel.find({ [id.startsWith("rs") ? fields.rsid : fields.variantID]: id }).lean();
+    if (found.length === 0) {
       return res.status(404).send("Variant not found");
     }
-    const chr = `chr${variant[0].Chr}`;
-    const pos = variant[0].Start;
+    const variant = found.map(toApiVariant);
+    const chr = `chr${variant[0].chr}`;
+    const pos = variant[0].pos;
     const variantIDs = variant.map((v) => v.variantID);
     const [genes, credibleSets, loops] = await Promise.all([
       linkedGenes(celltype, chr, pos, variantIDs),
       CredibleSetVariant.find(
-        { variant_hg38: { $in: variantIDs } },
+        { variant_hg38: { $in: bothAlleleOrders(variantIDs) } },
         { _id: 0, phenotype_id: 1, locus_id: 1, cs_id: 1, pip: 1, rsid: 1, variant_hg38: 1 }
       ).sort({ pip: -1 }).lean(),
       loopsIn(celltype, chr, pos - 1, pos),
     ]);
+    // the candidate element of the variant: the one its gene rows come from, or else the element recorded in the
+    // variant's annotation, which then has no pair with a gene (`linked: false`)
     const el = genes.find((g) => g.tier === "element");
-    const element = el ? { chr, el_start: el.el_start, el_end: el.el_end, el_signal: el.el_signal } : null;
+    const own = variant.map((v) => v.element?.[VARIANT_CELL[celltype]]).find(Boolean);
+    const element = el
+      ? { chr, el_start: el.el_start, el_end: el.el_end, el_signal: el.el_signal, linked: true }
+      : own ? { chr, el_start: own[0], el_end: own[1], linked: false } : null;
     // window of the genome view: the variant, the nearest and the contacted TSS of its genes and its loops, with
     // 10 kb on each side
     const points = [pos, ...genes.flatMap((g) => (g.tss_contact === undefined ? [g.tss] : [g.tss, g.tss_contact])),

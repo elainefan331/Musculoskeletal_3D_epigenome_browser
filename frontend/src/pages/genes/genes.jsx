@@ -133,10 +133,10 @@ const Genes = () => {
       headers = ["RSID", "VariantID", "ExonicFunc_Ensembl", "AAChange_Ensembl"];
       // Map through the diseases data to create rows
       rows = codingRegion.map((region) => [
-        escapeCSVValue(region["RSID"]), // Escape commas in reported genes
+        escapeCSVValue(region.rsid), // Escape commas in reported genes
         escapeCSVValue(region["variantID"]),
-        escapeCSVValue(region["ExonicFunc_Ensembl"]),
-        escapeCSVValue(region["AAChange_Ensembl"]),
+        escapeCSVValue(region.func),
+        escapeCSVValue(region.aa?.join(",")),
       ]);
     }
 
@@ -333,16 +333,16 @@ const Genes = () => {
                     <tr>
                       <td>
                         <a
-                          href={`http://www.ncbi.nlm.nih.gov/snp/${region.RSID}/`}
+                          href={`https://www.ncbi.nlm.nih.gov/snp/${region.rsid}/`}
                           target="_blank"
                           className="gene_external_link"
                         >
-                          {region.RSID}
+                          {region.rsid}
                         </a>
                       </td>
                       <td>{na(region.variantID)}</td>
-                      <td>{na(region["ExonicFunc_Ensembl"])}</td>
-                      <td>{na(region["AAChange_Ensembl"])}</td>
+                      <td>{na(region.func)}</td>
+                      <td>{na(region.aa?.join(", "))}</td>
                     </tr>
                   </tbody>
                 );

@@ -1,7 +1,7 @@
 import express from "express";
 import geneModel from "../models/gene.js";
 import Disease2variant from "../models/disease2variant.js";
-import VariantModel from "../models/variant.js";
+import VariantModel, { variantShape, toApiVariant } from "../models/variant.js";
 import ElementGene from "../models/elementGene.js";
 import { CredibleSetVariant } from "../models/phenotypeSearch.js";
 import { loopsIn } from "./hic.js";
@@ -153,10 +153,14 @@ router.get("/:id", async (req, res) => {
     const diseases = await Disease2variant.find({
       Reported_gene: geneListRegex(id),
     }).sort({ "P-value": 1 });
-    const codingRegion = await VariantModel.find({
-      GeneName_ID_Ensembl: id,
-      Region_Ensembl: "exonic",
-    });
+    // exonic variants of the gene; the final annotation has the genes as an indexed array
+    const coding = (await variantShape()) === "v1"
+      ? await VariantModel.find({ GeneName_ID_Ensembl: id, Region_Ensembl: "exonic" }).lean()
+      : await VariantModel.find(
+          { genes: id, region: { $in: ["exonic", "exonic;splicing"] } },
+          { rsid: 1, func: 1, aa: 1, pos: 1 }
+        ).sort({ pos: 1 }).lean();
+    const codingRegion = coding.map(toApiVariant);
     if (gene.length > 0) {
       let Igvrange = await igvRange(celltype, gene[0].toObject());
       return res.status(200).json({

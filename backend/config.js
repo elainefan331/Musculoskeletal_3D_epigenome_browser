@@ -14,6 +14,11 @@ const db_password = process.env.MONGO_PWD;
 const MONGO_URI = `${db_ip}:${db_port}`;
 export const db_URI = `mongodb://${db_user}:${db_password}@${MONGO_URI}/${db_name}`;
 
+// Collection that holds the variant annotation. The final annotation is loaded into a new collection
+// (scripts/import_variants.js) and this setting is pointed at it, so the previous collection stays as it is
+// until the new one has been checked.
+export const VARIANT_COLLECTION = process.env.VARIANT_COLLECTION || "variant";
+
 // Frontend Configuration
 export const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
 
