@@ -1,5 +1,5 @@
 import express from "express";
-import { Phenotype, Locus, CredibleSetVariant, LocusGene, LocusAssoc } from "../models/phenotypeSearch.js";
+import { Phenotype, Locus, CredibleSetVariant, LocusGene, LocusGeneAll, LocusAssoc } from "../models/phenotypeSearch.js";
 import ElementGene from "../models/elementGene.js";
 import { PromoterContact } from "../models/hicTables.js";
 import fs from "fs";
@@ -40,7 +40,7 @@ const loadGenes = async () => {
 //   GET /phenotypes/loci/:locusId  -> one locus: credible sets, credible-set variants, candidate genes x cell types,
 //                                     and the Hi-C evidence between each credible set's variants and its candidate genes
 //   GET /phenotypes/loci/:locusId/assoc -> association data for the locus plot (p-values, r2, PIP)
-//   GET /phenotypes/loci/:locusId/genes -> protein-coding genes in the plotted window, with exons
+//   GET /phenotypes/loci/:locusId/genes -> protein-coding genes in the plotted window (?start=&end= to widen it), with exons
 //   GET /phenotypes/genes/:gene     -> credible sets in which the gene is a listed candidate, all phenotypes
 
 const router = express.Router();
@@ -109,18 +109,34 @@ router.get("/loci/:locusId", async (req, res) => {
         if (!locus) {
             return res.status(404).send("Locus not found");
         }
-        const [phenotype, variants, genes] = await Promise.all([
+        const [phenotype, variants, genes, all] = await Promise.all([
             Phenotype.findOne({ phenotype_id: locus.phenotype_id }, { _id: 0 }).lean(),
             CredibleSetVariant.find({ locus_id: locusId }, { _id: 0 }).sort({ pip: -1 }).lean(),
-            LocusGene.find({ locus_id: locusId }, { _id: 0 }).sort({ rank: 1, score: -1 }).lean(),
+            LocusGene.find({ locus_id: locusId }, { _id: 0, __v: 0 }).sort({ rank: 1, score: -1 }).lean(),
+            LocusGeneAll.find({ locus_id: locusId }, { _id: 0, __v: 0 }).sort({ rank: 1, score: -1 }).lean(),
         ]);
-        const hic = await locusHic(variants, genes);
-        return res.status(200).json({ phenotype, locus, variants, genes, hic });
+        // candidate genes below the first four or five of their credible set and cell type
+        const listed = new Set(genes.map((g) => `${g.cs_uid}|${g.cell}|${g.gene}`));
+        const more_genes = all.filter((g) => !listed.has(`${g.cs_uid}|${g.cell}|${g.gene}`));
+        const hic = await locusHic(variants, [...genes, ...more_genes]);
+        return res.status(200).json({ phenotype, locus, variants, genes, more_genes, hic });
     } catch (error) {
         console.error(error);
         return res.status(500).send("Server error");
     }
 });
+
+// The plotted window: the locus's association window, widened by ?start=&end= to show the genes the evidence points
+// to, within 1 Mb of the association window and at most MAX_WINDOW in all.
+const MAX_WINDOW = 2_000_000;
+const plotWindow = (assoc, q) => {
+    let start = Number(q.start) || assoc.start;
+    let end = Number(q.end) || assoc.end;
+    start = Math.max(Math.min(start, assoc.start), assoc.start - 1_000_000, 1);
+    end = Math.min(Math.max(end, assoc.end), assoc.end + 1_000_000);
+    if (end - start > MAX_WINDOW) return { start: assoc.start, end: assoc.end };
+    return { start, end };
+};
 
 router.get("/loci/:locusId/genes", async (req, res) => {
     try {
@@ -128,8 +144,9 @@ router.get("/loci/:locusId/genes", async (req, res) => {
         if (!assoc) {
             return res.status(404).send("Locus not found");
         }
+        const w = plotWindow(assoc, req.query);
         const genes = (await loadGenes())[String(assoc.chrom)] || [];
-        return res.status(200).json(genes.filter((g) => g.end >= assoc.start && g.start <= assoc.end));
+        return res.status(200).json(genes.filter((g) => g.end >= w.start && g.start <= w.end));
     } catch (error) {
         console.error(error);
         return res.status(500).send("Server error");
@@ -145,8 +162,9 @@ router.get("/loci/:locusId/elements", async (req, res) => {
             return res.status(404).send("Locus not found");
         }
         const cell = String(req.query.celltype || "");
+        const w = plotWindow(assoc, req.query);
         const rows = await ElementGene.find(
-            { chr: `chr${assoc.chrom}`, cell, el_start: { $gte: assoc.start - 5000, $lte: assoc.end } },
+            { chr: `chr${assoc.chrom}`, cell, el_start: { $gte: w.start - 5000, $lte: w.end } },
             { _id: 0, gene: 1, tss: 1, tss_contact: 1, el_start: 1, el_end: 1, class: 1, hic_ratio: 1, q: 1, loop: 1, confidence: 1 },
         ).lean();
         const elements = {};

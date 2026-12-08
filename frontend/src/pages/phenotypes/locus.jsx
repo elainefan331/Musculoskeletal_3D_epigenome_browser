@@ -6,6 +6,8 @@ import { CELLS, T70, T50, scoreColor, textColor, fmtScore } from "./phenotypeSha
 import "./phenotypes.css";
 
 const VARIANTS_SHOWN = 10;
+const MAX_WINDOW = 2_000_000;   // the plot window is widened to show target genes up to this width
+const GENE_PAD = 50_000;   // room around a target gene so that its name is drawn inside the window
 
 // /loci/:Id: locus plot, candidate genes ranked in one cell type (scores in all 5), credible sets, and the 3D view
 const Locus = () => {
@@ -22,6 +24,7 @@ const Locus = () => {
     const [cellKey, setCellKey] = useState(cellParam || "osteoblast");
     const [sortKey, setSortKey] = useState("rank");
     const [openSets, setOpenSets] = useState({});
+    const [showAll, setShowAll] = useState(false);
 
     useEffect(() => {
         setData(null);
@@ -38,25 +41,57 @@ const Locus = () => {
         fetch(`${api}/phenotypes/loci/${encodeURIComponent(Id)}/assoc`)
             .then((res) => (res.ok ? res.json() : null))
             .then(setAssoc);
-        setPlotGenes([]);
-        fetch(`${api}/phenotypes/loci/${encodeURIComponent(Id)}/genes`)
-            .then((res) => (res.ok ? res.json() : []))
-            .then(setPlotGenes)
-            .catch(() => setPlotGenes([]));
     }, [Id]);
 
     const cell = CELLS.find((c) => c.key === cellKey);
 
-    // candidate elements and Hi-C interactions of the chosen cell type, drawn under the regional plot
+    // Hi-C evidence between the variants of one credible set and a gene in the chosen cell type; a row takes the
+    // credible set it shows (with "All credible sets", the set in which the gene ranks best)
+    const hicBySetGene = useMemo(() => {
+        const m = {};
+        for (const h of data?.hic || []) if (h.cell === cellKey) m[`${h.cs_uid}|${h.gene}`] = h;
+        return m;
+    }, [data, cellKey]);
+
+    // The plot window: the association window, widened to include the genes the evidence points to in the chosen
+    // cell type (the first-ranked gene of every credible set and the genes with Hi-C evidence from the selected set),
+    // nearest first, up to MAX_WINDOW. Genes that do not fit are named under the plot.
+    const plotWindow = useMemo(() => {
+        if (!assoc || !data) return null;
+        const rows = [...data.genes, ...(data.more_genes || [])].filter((g) => g.cell === cellKey && g.tss);
+        const tss = {};
+        for (const g of rows) tss[g.gene] ??= g.tss;
+        const targets = new Set(rows.filter((g) => g.rank === 1).map((g) => g.gene));
+        for (const g of rows) {
+            if ((csFilter === "all" || g.cs_uid === csFilter) && hicBySetGene[`${g.cs_uid}|${g.gene}`]) targets.add(g.gene);
+        }
+        const mid = (assoc.start + assoc.end) / 2;
+        let start = assoc.start, end = assoc.end;
+        const outside = [];
+        for (const gene of [...targets].sort((a, b) => Math.abs(tss[a] - mid) - Math.abs(tss[b] - mid))) {
+            const s = Math.min(start, tss[gene] - GENE_PAD), e = Math.max(end, tss[gene] + GENE_PAD);
+            if (e - s <= MAX_WINDOW) { start = s; end = e; } else outside.push(gene);
+        }
+        return { start: Math.max(1, Math.round(start)), end: Math.round(end), widened: start < assoc.start || end > assoc.end, outside };
+    }, [assoc, data, cellKey, csFilter, hicBySetGene]);
+
+    // genes and the chosen cell type's candidate elements and Hi-C interactions in the plot window
+    const winKey = plotWindow ? `start=${plotWindow.start}&end=${plotWindow.end}` : null;
     useEffect(() => {
+        if (!winKey) return;
         let current = true;
+        const base = `${import.meta.env.VITE_EXPRESS_URL}/phenotypes/loci/${encodeURIComponent(Id)}`;
+        fetch(`${base}/genes?${winKey}`)
+            .then((res) => (res.ok ? res.json() : []))
+            .then((g) => { if (current) setPlotGenes(g); })
+            .catch(() => {});
         setPlotTracks(null);
-        fetch(`${import.meta.env.VITE_EXPRESS_URL}/phenotypes/loci/${encodeURIComponent(Id)}/elements?celltype=${cell.igv}`)
+        fetch(`${base}/elements?celltype=${cell.igv}&${winKey}`)
             .then((res) => (res.ok ? res.json() : null))
             .then((d) => { if (current) setPlotTracks(d); })
             .catch(() => {});
         return () => { current = false; };
-    }, [Id, cell.igv]);
+    }, [Id, cell.igv, winKey]);
 
     // genes ranked first for a credible set of the locus in the chosen cell type, emphasised in the plot
     const topGenes = useMemo(
@@ -68,11 +103,15 @@ const Locus = () => {
     // credible set in which it ranks best. The five cell columns show the CisLink score of the driving variant.
     const geneRows = useMemo(() => {
         if (!data) return [];
+        // genes below the first four or five of a credible set: all of them on request, otherwise only those with
+        // Hi-C evidence from their credible set in the chosen cell type
+        const extra = (data.more_genes || []).filter((g) => showAll
+            || (g.cell === cellKey && hicBySetGene[`${g.cs_uid}|${g.gene}`]));
         // evidence behind a rank, to order genes that hold the same rank in different credible sets
         const ev = (g) => g.combined ?? g.cislink_pip ?? g.score;
         const better = (a, b) => !b || a.rank < b.rank || (a.rank === b.rank && ev(a) > ev(b));
         const rows = {};
-        for (const g of data.genes) {
+        for (const g of [...data.genes, ...extra.map((x) => ({ ...x, unlisted: true }))]) {
             if (csFilter !== "all" && g.cs_uid !== csFilter) continue;
             const r = (rows[g.gene] ??= { gene: g.gene, cells: {} });
             if (better(g, r.cells[g.cell])) r.cells[g.cell] = g;
@@ -86,15 +125,8 @@ const Locus = () => {
             pops: (a, b) => (b.sel.pops ?? -Infinity) - (a.sel.pops ?? -Infinity),
         };
         return list.sort(by[sortKey]);
-    }, [data, csFilter, cellKey, sortKey]);
+    }, [data, csFilter, cellKey, sortKey, showAll, hicBySetGene]);
 
-    // Hi-C evidence between the variants of one credible set and a gene in the chosen cell type; a row takes the
-    // credible set it shows (with "All credible sets", the set in which the gene ranks best)
-    const hicBySetGene = useMemo(() => {
-        const m = {};
-        for (const h of data?.hic || []) if (h.cell === cellKey) m[`${h.cs_uid}|${h.gene}`] = h;
-        return m;
-    }, [data, cellKey]);
     const hicFor = (r) => hicBySetGene[`${r.sel.cs_uid}|${r.gene}`];
     const hicText = (h) => {
         if (!h) return "";
@@ -146,11 +178,18 @@ const Locus = () => {
             </p>
             {assoc ? (
                 <LocusPlotPanel
-                    assoc={assoc} genes={plotGenes} csVariants={variants} credibleSets={locus.credible_sets}
+                    assoc={assoc} window={plotWindow} genes={plotGenes} csVariants={variants} credibleSets={locus.credible_sets}
                     tracks={plotTracks} cellLabel={cell.label} topGenes={topGenes} fileName={`${locus.locus_id}_${cell.igv}`}
                     onVariantClick={toVariant} onGeneClick={(g) => navigate(`/genes/${g}?celltype=${cell.igv}`)}
                 />
             ) : <p>Loading the locus plot...</p>}
+            {plotWindow && (plotWindow.widened || plotWindow.outside.length > 0) ? (
+                <p className="phenotype-note">
+                    {plotWindow.widened ? "The window is widened beyond the association data to show the genes the evidence points to. " : ""}
+                    {plotWindow.outside.length > 0
+                        ? `Outside the ${MAX_WINDOW / 1e6}-Mb window: ${plotWindow.outside.join(", ")}.` : ""}
+                </p>
+            ) : null}
 
             <h2 className="phenotype-h2">Candidate target genes</h2>
             <div className="phenotype-toolbar">
@@ -168,6 +207,10 @@ const Locus = () => {
                     <select value={cellKey} onChange={(e) => setCellKey(e.target.value)}>
                         {CELLS.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
                     </select>
+                </label>
+                <label title="Each credible set lists its first four or five genes in each cell type; genes ranked lower are added when they have Hi-C evidence from the set">
+                    <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
+                    {" "}Show all candidate genes
                 </label>
                 <label>Sort by{" "}
                     <select value={sortKey} onChange={(e) => setSortKey(e.target.value)}>
@@ -203,6 +246,9 @@ const Locus = () => {
                                 <td>
                                     <Link className="phenotype-link" to={`/genes/${r.gene}?celltype=${cell.igv}`}>{r.gene}</Link>
                                     {r.sel.agree_top2 ? <span title="In the top two by CisLink and by PoPS"> ✓</span> : ""}
+                                    {r.sel.unlisted && !showAll
+                                        ? <span className="unlisted-gene" title="Ranked below the genes listed for this credible set; shown because a variant of the set has Hi-C evidence with this gene"> (Hi-C)</span>
+                                        : ""}
                                 </td>
                                 <td>{(r.sel.cislink_pip ?? r.sel.score)?.toFixed(3)}</td>
                                 {combined && <td>{r.sel.pops?.toFixed(2)}</td>}
@@ -232,6 +278,9 @@ const Locus = () => {
                     ? "Combined rank: PoPS × CisLink-Base, exp(PoPS z-score) × Σ PIP × s / (1 − s), where s is the CisLink score of a variant for the gene. PoPS is a gene-level score and is the same in every cell type. ✓ in the top two by both CisLink and PoPS."
                     : "Rank: Σ PIP × CisLink-Base score (PoPS scores are not available for this phenotype yet)."}
                 {" "}† the credible set has no variant with PIP above 0.1, so all its variants are used.
+                Each credible set lists its first four or five genes in each cell type; a gene ranked lower is added,
+                marked (Hi-C), when a variant of the set has Hi-C evidence with it, and all candidates are listed
+                with “Show all candidate genes”.
                 The table can also be sorted by CisLink × PIP, by the CisLink score of the driving variant (the value
                 in the cell-type columns, which ignores PIP){combined ? " or by PoPS" : ""}.
                 Cell columns: CisLink-Base score of the driving variant; bold, above the 70%-recall threshold ({T70});
