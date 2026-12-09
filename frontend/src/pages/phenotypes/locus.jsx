@@ -314,8 +314,9 @@ const Locus = () => {
                                     <tr><th>RSID</th><th>VARIANT (GRCh38)</th><th>PIP (SuSiE)</th>{hasFinemap && <th>PIP (FINEMAP)</th>}<th>MAF</th></tr>
                                 </thead>
                                 <tbody>
-                                    {vs.slice(0, VARIANTS_SHOWN).map((v) => (
-                                        <tr key={v.variant_hg38}>
+                                    {/* a few sets list one allele twice (the imputed data carried it in two spellings), hence the index */}
+                                    {vs.slice(0, VARIANTS_SHOWN).map((v, i) => (
+                                        <tr key={`${v.variant_hg38}-${i}`}>
                                             <td>{/* opened by the variantID: the fine-mapping's rsID can be one dbSNP 157 has merged or gives to another allele */}
                                                 <Link className="phenotype-link" to={`/variants/${v.variant_hg38}?celltype=${cell.igv}`}>{v.rsid}</Link></td>
                                             <td>{v.variant_hg38}</td>
