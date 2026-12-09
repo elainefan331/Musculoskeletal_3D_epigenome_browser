@@ -154,7 +154,8 @@ const Locus = () => {
     const combined = phenotype.ranking === "combined";   // the phenotype has PoPS scores
     const pad = 50000;
     const view = { start: Math.max(1, locus.start - pad), end: locus.end + pad };
-    const toVariant = (rsid) => navigate(`/variants/${rsid}?celltype=${cell.igv}`);
+    // an rsID, or the variantID of a variant without one
+    const toVariant = (id) => { if (id) navigate(`/variants/${id}?celltype=${cell.igv}`); };
 
     return (
         <div className="phenotype-page">
@@ -313,7 +314,8 @@ const Locus = () => {
                                 <tbody>
                                     {vs.slice(0, VARIANTS_SHOWN).map((v) => (
                                         <tr key={v.variant_hg38}>
-                                            <td><Link className="phenotype-link" to={`/variants/${v.rsid}?celltype=${cell.igv}`}>{v.rsid}</Link></td>
+                                            <td>{/* variants without an rsID are opened by their variantID */}
+                                                <Link className="phenotype-link" to={`/variants/${String(v.rsid).startsWith("rs") ? v.rsid : v.variant_hg38}?celltype=${cell.igv}`}>{v.rsid}</Link></td>
                                             <td>{v.variant_hg38}</td>
                                             <td>{v.pip.toFixed(3)}</td>
                                             {hasFinemap && <td>{v.pip_finemap?.toFixed(3)}</td>}

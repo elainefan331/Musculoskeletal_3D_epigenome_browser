@@ -149,3 +149,9 @@
     color: rgb(178, 34, 34);
     font-weight: 600;
 }
+
+/* CisLink-predicted links (no significant Hi-C interaction) are set apart from measured pairs */
+.gene-element-predicted td {
+    font-style: italic;
+    background-color: #f6f6f9;
+}
