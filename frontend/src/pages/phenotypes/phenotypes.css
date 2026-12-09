@@ -122,3 +122,18 @@
     color: #777;
     font-size: 0.85em;
 }
+
+.locus-plot-download {
+    margin: 0 0 4px;
+    font-size: 0.9em;
+    color: #555;
+}
+
+.locus-plot-download button {
+    font-size: 0.95em;
+    padding: 1px 8px;
+}
+
+.locus-plot-download-note {
+    color: #777;
+}

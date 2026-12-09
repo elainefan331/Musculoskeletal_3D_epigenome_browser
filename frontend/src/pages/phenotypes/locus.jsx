@@ -181,6 +181,8 @@ const Locus = () => {
                 <LocusPlotPanel
                     assoc={assoc} window={plotWindow} genes={plotGenes} csVariants={variants} credibleSets={locus.credible_sets}
                     tracks={plotTracks} cellLabel={cell.label} topGenes={topGenes} fileName={`${locus.locus_id}_${cell.igv}`}
+                    selectedSet={csFilter}
+                    exportTitle={`${phenotype.name}, ${locus.locus_id}, ${cell.label}${csFilter === "all" ? "" : `, credible set #${locus.credible_sets.findIndex((c) => c.cs_uid === csFilter) + 1}`}`}
                     onVariantClick={toVariant} onGeneClick={(g) => navigate(`/genes/${g}?celltype=${cell.igv}`)}
                 />
             ) : <p>Loading the locus plot...</p>}
