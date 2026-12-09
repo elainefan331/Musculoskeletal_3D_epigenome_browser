@@ -38,7 +38,7 @@ const LocusPlotPanel = ({ assoc, genes, csVariants, credibleSets, tracks, cellLa
 
     const plotTracks = useMemo(() => {
         if (!tracks) return [];
-        const pos = [...setOf.keys()];
+        const pos = (csVariants || []).map((v) => v.pos38);
         const bins = new Set(pos.map((p) => Math.floor(p / BIN)));
         // an element is tied to the fine-mapping when a credible-set variant lies in it or in its 5-kb bin
         const holds = (e) => pos.some((p) => p >= e.start && p <= e.end);
@@ -74,7 +74,7 @@ const LocusPlotPanel = ({ assoc, genes, csVariants, credibleSets, tracks, cellLa
                 onClick: onGeneClick ? (a) => onGeneClick(a.gene) : undefined,
             }]),
         ];
-    }, [tracks, setOf, allArcs, cellLabel, assoc.chrom, onGeneClick]);
+    }, [tracks, csVariants, allArcs, cellLabel, assoc.chrom, onGeneClick]);
 
     const nNear = plotTracks.length && !allArcs ? plotTracks[1].arcs.length : null;
 
