@@ -45,8 +45,16 @@ const distances = (v) => v.split(";").map((d) => d.replace(/^dist=/, "")).map((d
 //   detail                    transcript-level description (splicing, UTR)
 //   func, aa: [..]            exonic variants: consequence and amino-acid changes per transcript
 //   kg, gnomad                allele frequencies (1000 Genomes, gnomAD v3.1) by population
-//   state: {hMSC,OB,OC,MB,MT} chromatin state of each cell type (25-state model; OC is predicted)
-//   element: {cell: [start, end]} candidate element of the cell type that the variant overlaps (0-based start)
+//   state: {hMSC,OB,OC,MB,MT} chromatin state of each cell type (25-state model; OC is predicted); a string, or an
+//                             array of states in position order when the variant (an indel) spans several segments
+//   element: {cell: [[start, end], ..]} candidate elements of the cell type that the variant overlaps (0-based
+//                             start), in position order; usually one, several for an indel that spans more than one
+// "chr21:37712236-37712442" -> [37712236, 37712442]; anything else stops the import
+export const parseElement = (text) => {
+    const m = /^(?:chr)?[0-9XYM]+:(\d+)-(\d+)$/.exec(text);
+    if (!m) throw new Error(`unexpected candidate element: ${text}`);
+    return [Number(m[1]), Number(m[2])];
+};
 export const toDocument = (row) => {
     const doc = { _id: row.variantID, chr: row.Chr, pos: Number(row.Start), ref: row.Ref, alt: row.Alt };
     if (Number(row.End) !== doc.pos) doc.end = Number(row.End);
@@ -79,9 +87,10 @@ export const toDocument = (row) => {
     }
     const state = {}, element = {};
     for (const c of CELL_KEYS) {
-        if (present(row[`chromHMM_${c}`])) state[c] = row[`chromHMM_${c}`];
+        const s = row[`chromHMM_${c}`];
+        if (present(s)) state[c] = s.includes(";") ? s.split(";") : s;
         const e = row[`Element_${c}`];
-        if (present(e)) element[c] = e.slice(e.indexOf(":") + 1).split("-").map(Number);
+        if (present(e)) element[c] = e.split(";").map(parseElement);
     }
     if (Object.keys(state).length > 0) doc.state = state;
     if (Object.keys(element).length > 0) doc.element = element;
