@@ -116,9 +116,10 @@ router.get("/loci/:locusId", async (req, res) => {
             LocusGene.find({ locus_id: locusId }, { _id: 0, __v: 0 }).sort({ rank: 1, score: -1 }).lean(),
             LocusGeneAll.find({ locus_id: locusId }, { _id: 0, __v: 0 }).sort({ rank: 1, score: -1 }).lean(),
         ]);
-        // candidate genes below the first four or five of their credible set and cell type
+        // candidate genes below the first four or five of their credible set and cell type; a set of more than 1,000
+        // variants (capped_gt1000) has no ranked genes, so none of its rows are sent
         const listed = new Set(genes.map((g) => `${g.cs_uid}|${g.cell}|${g.gene}`));
-        const more_genes = all.filter((g) => !listed.has(`${g.cs_uid}|${g.cell}|${g.gene}`));
+        const more_genes = all.filter((g) => !g.capped_gt1000 && !listed.has(`${g.cs_uid}|${g.cell}|${g.gene}`));
         const hic = await locusHic(variants, [...genes, ...more_genes]);
         return res.status(200).json({ phenotype, locus, variants, genes, more_genes, hic });
     } catch (error) {
@@ -225,8 +226,8 @@ router.get("/:id", async (req, res) => {
         if (!phenotype) {
             return res.status(404).send("Phenotype not found");
         }
-        const loci = await Locus.find({ phenotype_id: id }, { _id: 0, credible_sets: 0 })
-            .sort({ top_log_pvalue: -1 }).lean();
+        // credible sets are read only for their size flag and left out of the answer
+        const loci = await Locus.find({ phenotype_id: id }, { _id: 0 }).sort({ top_log_pvalue: -1 }).lean();
         // top-ranked gene of each locus in each cell type: the first-ranked gene of its credible sets (default
         // ranking of the phenotype); with several credible sets, the one with the strongest evidence
         const top = await LocusGene.aggregate([
@@ -244,6 +245,9 @@ router.get("/:id", async (req, res) => {
             (byLocus[t._id.locus_id] ??= {})[t._id.cell] = { gene: t.gene, score: t.score };
         }
         for (const l of loci) {
+            // credible sets of more than 1,000 variants have no gene ranking
+            l.capped_sets = (l.credible_sets || []).filter((s) => s.capped_gt1000).length;
+            delete l.credible_sets;
             l.top_genes = byLocus[l.locus_id] || {};
             l.candidate_genes = genesByLocus[l.locus_id] || [];
         }

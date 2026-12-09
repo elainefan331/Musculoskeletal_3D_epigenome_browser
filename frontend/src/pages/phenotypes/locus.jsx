@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import LocusPlotPanel from "../../components/LocusPlotPanel.jsx";
 import IgvLocus from "../../components/IgvLocus.jsx";
-import { CELLS, T70, T50, scoreColor, textColor, fmtScore } from "./phenotypeShared.js";
+import { CELLS, T70, T50, scoreColor, textColor, fmtScore, CAPPED_TEXT } from "./phenotypeShared.js";
 import "./phenotypes.css";
 
 const VARIANTS_SHOWN = 10;
@@ -152,6 +152,13 @@ const Locus = () => {
     if (!data) return <h1 className="phenotype-h1">Loading...</h1>;
     const { phenotype, locus, variants, genes } = data;
     const combined = phenotype.ranking === "combined";   // the phenotype has PoPS scores
+    // sets of more than 1,000 variants: a note in place of their gene ranking; the table is left out when every set
+    // shown is such a set
+    const cappedShown = locus.credible_sets.map((s, i) => ({ ...s, n: i + 1 }))
+        .filter((s) => s.capped_gt1000 && (csFilter === "all" || s.cs_uid === csFilter));
+    const nShown = csFilter === "all" ? locus.credible_sets.length : 1;
+    const showRanking = cappedShown.length < nShown;
+    const cappedNotes = cappedShown.map((s) => (nShown === 1 ? `${CAPPED_TEXT}.` : `Credible set #${s.n} (${s.n_variants.toLocaleString()} variants): ${CAPPED_TEXT.charAt(0).toLowerCase()}${CAPPED_TEXT.slice(1)}.`));
     const pad = 50000;
     const view = { start: Math.max(1, locus.start - pad), end: locus.end + pad };
     // a variantID (or an rsID for exports without normalised IDs)
@@ -201,7 +208,7 @@ const Locus = () => {
                         <option value="all">All credible sets</option>
                         {locus.credible_sets.map((s, i) => (
                             <option key={s.cs_uid} value={s.cs_uid}>
-                                {`#${i + 1}: lead ${s.lead_rsid}, ${s.n_variants} variant${s.n_variants === 1 ? "" : "s"}, max PIP ${s.max_pip.toFixed(2)}`}
+                                {`#${i + 1}: lead ${s.lead_rsid}, ${s.n_variants} variant${s.n_variants === 1 ? "" : "s"}, max PIP ${s.max_pip.toFixed(2)}${s.capped_gt1000 ? " (genes not ranked)" : ""}`}
                             </option>
                         ))}
                     </select>
@@ -224,7 +231,8 @@ const Locus = () => {
                     </select>
                 </label>
             </div>
-            <div className="table-wrapper phenotype-table-wrapper">
+            {cappedNotes.map((n) => <p key={n} className="phenotype-note capped-set-note">{n}</p>)}
+            {showRanking && <div className="table-wrapper phenotype-table-wrapper">
                 <table className="table phenotype-table">
                     <thead>
                         <tr>
@@ -273,7 +281,7 @@ const Locus = () => {
                         ))}
                     </tbody>
                 </table>
-            </div>
+            </div>}
             <p className="phenotype-note">
                 Genes are ranked within a credible set, in the chosen cell type, from the set's variants with PIP above
                 0.1.{" "}
@@ -307,6 +315,7 @@ const Locus = () => {
                             {open ? "▾" : "▸"} #{i + 1}: lead {s.lead_rsid} · {s.n_variants} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
                             {" "}· span {s.span_kb.toFixed(1)} kb{s.nearest_gene ? ` · nearest gene ${s.nearest_gene}` : ""}
                             {s.ld_source?.startsWith("UKB 40k") ? " · LD from a 40k UK Biobank subsample" : ""}
+                            {s.capped_gt1000 ? ` · ${CAPPED_TEXT.toLowerCase()}` : ""}
                         </button>
                         {open && (
                             <table className="table phenotype-table">

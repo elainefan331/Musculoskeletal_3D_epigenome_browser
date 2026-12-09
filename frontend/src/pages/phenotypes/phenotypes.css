@@ -137,3 +137,9 @@
 .locus-plot-download-note {
     color: #777;
 }
+
+/* credible sets of more than 1,000 variants: no gene ranking */
+.capped-set-note {
+    font-style: italic;
+    color: #8a5a00;
+}

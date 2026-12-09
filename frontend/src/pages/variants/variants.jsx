@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import IgvVariant from "../../components/IgvVariant";
-import { CELLS } from "../phenotypes/phenotypeShared";
+import { CELLS, CAPPED_TEXT } from "../phenotypes/phenotypeShared";
 import "./variants.css";
 import "../phenotypes/phenotypes.css";
 
@@ -207,7 +207,7 @@ const Variants = () => {
                 <span key={`${c.locus_id}-${c.cs_id}-${c.variant_hg38}`}>
                   {i > 0 ? "; " : ""}
                   <Link className="phenotype-link" to={`/loci/${c.locus_id}?celltype=${celltype}`}>{c.locus_id}</Link>{" "}
-                  <span className="variant-muted">({c.phenotype_id}, credible set {c.cs_id}, PIP {c.pip.toFixed(2)})</span>
+                  <span className="variant-muted">({c.phenotype_id}, credible set {c.cs_id}, PIP {c.pip.toFixed(2)}{c.capped_gt1000 ? `; ${CAPPED_TEXT.toLowerCase()}` : ""})</span>
                 </span>
               ))}
             </li>

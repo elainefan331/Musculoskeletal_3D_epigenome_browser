@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CELLS, T70, scoreColor, textColor, fmtScore } from "./phenotypeShared.js";
+import { CELLS, T70, scoreColor, textColor, fmtScore, CAPPED_TEXT } from "./phenotypeShared.js";
 import "./phenotypes.css";
 
 const PAGE_SIZE = 25;
@@ -77,7 +77,9 @@ const Phenotype = () => {
                                 <td>{l.lead_rsid}</td>
                                 <td>{l.top_log_pvalue?.toFixed(1)}</td>
                                 <td>{l.n_credible_sets}</td>
-                                {CELLS.map((c) => {
+                                {l.capped_sets > 0 && l.capped_sets === l.n_credible_sets && Object.keys(l.top_genes).length === 0
+                                    ? <td colSpan={CELLS.length} className="capped-set-note" title={CAPPED_TEXT}>{CAPPED_TEXT}</td>
+                                    : CELLS.map((c) => {
                                     const t = l.top_genes[c.key];
                                     return (
                                         <td key={c.key} className="heat-cell"

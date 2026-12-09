@@ -79,6 +79,7 @@ CS_COLS = {
     "pip_finemap": ("float", "PIP from FINEMAP (eBMD release only)"), "beta_posterior": ("float", "posterior effect"),
     "LD_HWE": ("boolean", "in LD with a variant failing HWE (eBMD release)"), "LD_SV": ("boolean", "in LD with a structural variant (eBMD release)"),
     "locus_id": ("string", "locus"),
+    "variant_hg38_merged": ("string", "when the GWAS carried one allele in two spellings: both ids as written, ';'-separated (the row holds the summed PIP); empty otherwise"),
 }
 D["credible_sets"] = CS_COLS
 D["credible_set_summary"] = {
@@ -89,6 +90,7 @@ D["credible_set_summary"] = {
     "lead_pos38": ("integer", "GRCh38 position of the lead"), "lead_pos19": ("integer", "GRCh37 position of the lead"),
     "lead_chisq_marginal": ("float", "chi-square of the lead"), "region": ("string", "fine-mapping region"),
     "locus_id": ("string", "locus"), "nearest_gene": ("string", "protein-coding gene nearest to the lead"),
+    "capped_gt1000": ("boolean", "the set has more than 1,000 variants: candidate genes are not ranked"),
 }
 D["candidate_genes"] = {
     "phenotype_id": ("string", "phenotype"), "driver_variant": ("string", "variant with the highest PIP-weighted CisLink-Base score for the gene in the set"),
@@ -107,6 +109,7 @@ D["candidate_genes"] = {
     "rank": ("integer", "rank in the phenotype's default ranking (website)"), "is_nearest": ("boolean", "nearest gene to the lead"),
     "above_70pct_recall": ("boolean", "score above the CisLink 70%-recall threshold"),
     "above_50pct_recall": ("boolean", "score above the CisLink 50%-recall threshold"),
+    "capped_gt1000": ("boolean", "the set has more than 1,000 variants: no ranks (rank columns empty; such sets have no rows in candidate_genes.tsv.gz)"),
 }
 D["cislink_cs"] = {
     "variant_id": ("string", "credible-set variant, normalised (joins to variant_hg38_norm and to the variant annotation)"),
