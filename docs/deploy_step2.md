@@ -143,7 +143,8 @@ The script reads `frontend/public/igv/annotation/gene_tss_v29.json` relative to 
 `step2_code/frontend/public/igv/annotation/`) or run this one script after step d from the live checkout.
 
 **Annotation JSON files are cached by the backend.** The backend reads `frontend/public/igv/annotation/*.json`
-(`gene_tss_v29.json`, `gene_expression_tpm.json`) once and keeps them in memory. If any of them is replaced on the
+(`gene_tss_v29.json` in `routes/hic.js`, `gene_expression_tpm.json` in `routes/genes.js`) once and keeps them in
+memory; `/v1/version` does the same with `frontend/public/downloads/manifest.json`. If any of them is replaced on the
 server, restart the backend (`pm2 restart msk-atlas-backend`) afterwards; step d's restart covers changes made before
 it.
 Expected: hMSC 22,427; Osteoblast 13,886; Osteocyte 17,234; Myoblast 7,782; Myotube 10,205 (71,534). 5 s.
