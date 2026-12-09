@@ -104,10 +104,14 @@ done
   `locus_assoc` and `locus_genes_all`, and its names in `api_category`. Rerunnable.
 - `import_locus_genes_all.js` is only needed to reload `locus_genes_all` alone; `import_phenotype.js` already
   loads it when the file is present.
-- Expected counts (local run): locus_assoc 1,394 loci in all; credible_sets 86,663 rows; locus_genes_all
+- Expected counts (local run): locus_assoc 1,394 loci in all; credible_sets 86,658 rows (five sets listed one allele twice and are merged, A22 12.11); locus_genes_all
   Ap-LM 176,530, eBMD 82,445, FemurToHeight 2,015, Fracture 1,980, GripR 18,100, HiptoHeight 2,465, LSBMD 3,990,
   ShoulderToHeight 1,000, TB-BMD 5,640, TibiaToHeight 3,580, TibiofemoralAngle 310 (298,055 in all).
 - Local time: 95 s for all 11.
+- The exports must be the versions of 2026-12-09 or later (A22 addendum 12.11: one orientation rule for
+  `locus_assoc` and credible sets; `capped_gt1000` on the two Tier 1 sets of more than 1,000 variants,
+  eBMD_L0179 and GripR_L0061). Check before copying: `credible_set_summary.tsv` has a `capped_gt1000` column and
+  `credible_sets.tsv` a `variant_hg38_merged` column.
 
 ### c2. A31 element scores
 
@@ -177,7 +181,9 @@ Never `rsync --delete` into `/var/www/react-app` (it holds the 12 GB `igv/` fold
 `https://3dgenome-api.hsl.harvard.edu/public/downloads/atlas_v1.0/`. Those links work only if the 695 MB set
 (`MSK_browser/data/release/atlas_v1.0/`) is copied to `frontend/public/downloads/atlas_v1.0/` on msk-backend. The
 release README plans that copy for submission. Either copy it now (the tables become public), or deploy as is and
-accept 404 links on the Downloads page until then.
+accept 404 links on the Downloads page until then. Either way, the local set was built before the exports of
+2026-12-09; rebuild its tables (`build_release.py --stages tables,cislink_cs,docs`) and copy the new
+`manifest.json` into `frontend/public/downloads/` before the frontend build.
 
 ## f. Checks (production)
 
@@ -187,6 +193,9 @@ accept 404 links on the Downloads page until then.
   tracks, credible-set markers; SVG and PNG downloads), Downloads and API pages.
 - A variant whose fine-mapping ID changed in the normalisation: `/variants/1-167381988-C-CATAAAAT?celltype=hMSC`
   lists its Ap-LM credible set, and the link on `/loci/Ap-LM_L0040` opens it.
+- A credible set of more than 1,000 variants: `/loci/eBMD_L0179` and `/loci/GripR_L0061` show the variants and
+  PIPs and "Credible set too large (> 1,000 variants); candidate genes not ranked" instead of the gene table; the
+  eBMD and GripR phenotype pages show the same text in those rows.
 - An allele with two rsIDs (`rs1556073437`, `rs2086907380`, both Y-852951-A-T) is found by each.
 - A variant with two candidate elements (`rs4647770`, Myoblast) shows `chr21:37,712,237-37,712,442` and no `NaN`.
 - `pm2 logs msk-atlas-backend --lines 50` has no errors; browser console has no errors.
