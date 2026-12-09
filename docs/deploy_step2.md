@@ -2,8 +2,9 @@
 
 Brings production from main 31ade08 (step 1 plus PR 43) to `release/step2`: the import fix for multi-valued
 annotation cells, PR 44 (locus page sets, window, all candidate genes), PR 42 (normalised variant IDs, A31
-element scores and predicted links), PR 45 (locusplot 0.3.4 from npm, print downloads) and PR 46 (Downloads page,
-public `/v1` API). It also switches the variant page from the January chr7 test load (`variant`) to the final,
+element scores and predicted links), PR 45 (locusplot 0.3.4 from npm, print downloads), PR 46 (Downloads page,
+public `/v1` API; data files not linked until publication) and PR 47 (mongoose 9.13.3 / MongoDB driver 7.9, which
+clears the two critical `npm audit` advisories; tested against MongoDB 4.4). It also switches the variant page from the January chr7 test load (`variant`) to the final,
 normalised annotation (`variant_v2`).
 
 Hosts: backend `msk-backend` (4 cores, 15 GB RAM; MongoDB 4.4 on 127.0.0.1:27017; pm2 app `msk-atlas-backend`;
@@ -25,7 +26,7 @@ switch is one short restart. The new code does need the new tables: it matches v
 | c | data imports: phenotypes, A31 scores, predicted links | live, old code | about 5 min |
 | (c') | `variant_v2`: 24 chromosomes with the fixed importer, then `--indexes` | live, old code | hours (running separately) |
 | d | code switch, `VARIANT_COLLECTION=variant_v2`, restart | about 10 s down | 1 min |
-| e | frontend publish; release set copied to the backend host (e2, 695 MB) | live | 2 min + copy |
+| e | frontend publish (Downloads without file links) | live | 2 min |
 | f | checks | live | 15 min |
 | g | old `variant` collection removed | only after user approval | |
 
@@ -74,7 +75,9 @@ cp ../Musculoskeletal_3D_epigenome_browser/backend/.env backend/.env && chmod 60
 cd backend && npm ci --omit=dev
 ```
 
-(`npm ci` installs exactly the lock file: mongoose stays at 8.x; no upgrade in this step.)
+(`npm ci --omit=dev` installs exactly the lock file: mongoose 9.13.3 and driver 7.9.x, which need Node >= 20.19
+(production: 20.20.2) and support MongoDB 4.4. The importers below run with this version while the live checkout
+still serves the old code with mongoose 8; both work against the same database.)
 
 ## c. Data imports (site live, old code serving)
 
@@ -138,6 +141,11 @@ The script reads `frontend/public/igv/annotation/gene_tss_v29.json` relative to 
 `step2_code` that file does not exist (not in git); copy it from the live checkout
 (`cp ../Musculoskeletal_3D_epigenome_browser/frontend/public/igv/annotation/gene_tss_v29.json` into
 `step2_code/frontend/public/igv/annotation/`) or run this one script after step d from the live checkout.
+
+**Annotation JSON files are cached by the backend.** The backend reads `frontend/public/igv/annotation/*.json`
+(`gene_tss_v29.json`, `gene_expression_tpm.json`) once and keeps them in memory. If any of them is replaced on the
+server, restart the backend (`pm2 restart msk-atlas-backend`) afterwards; step d's restart covers changes made before
+it.
 Expected: hMSC 22,427; Osteoblast 13,886; Osteocyte 17,234; Myoblast 7,782; Myotube 10,205 (71,534). 5 s.
 
 ### c'. Variant annotation (separate job)
@@ -177,35 +185,10 @@ ssh msk-frontend 'cp /var/www/react-app/index.html ~/react-app-index.html.before
 
 Never `rsync --delete` into `/var/www/react-app` (it holds the 12 GB `igv/` folder).
 
-### e2. Downloads (data release set)
-
-Recommended: copy the release set, so the Downloads page has no dead links. The page links each "included" file at
-`https://3dgenome-api.hsl.harvard.edu/public/downloads/atlas_v1.0/<path>`, i.e. the files are served by the **backend
-host** from the checkout's `frontend/public/downloads/` (the `/public` static route), not by the frontend nginx.
-`frontend/public/downloads/atlas_v*` is git-ignored; `manifest.json` next to it is tracked and comes with the code.
-
-- Source: workstation2 `MSK_browser/data/release/atlas_v1.0/`, rebuilt 2026-12-09 from the exports of that day
-  (`build_release.py --stages tables,cislink_cs,docs`). 57 included files plus README, LICENSE, CHANGELOG,
-  sources.tsv, MD5SUMS, files.txt, manifest.json; **695 MB**. The 175 "listed" files (variant annotation, tracks)
-  and 5 "pending" ones are not in it and are shown without links.
-- Copy (after step d, from workstation2; `.entries.json` is the builder's working file and is not published):
-
-```
-rsync -a --exclude .entries.json MSK_browser/data/release/atlas_v1.0/ \
-  msk-backend:/home/3dgenome/msk_atlas/Musculoskeletal_3D_epigenome_browser/frontend/public/downloads/atlas_v1.0/
-```
-
-- Check on msk-backend (every file present in the set must match MD5SUMS; expect 57 lines "OK" and no FAILED):
-
-```
-cd /home/3dgenome/msk_atlas/Musculoskeletal_3D_epigenome_browser/frontend/public/downloads/atlas_v1.0
-awk '{print $2}' MD5SUMS | while read f; do [ -f "$f" ] && grep -F "  $f" MD5SUMS; done | md5sum -c | grep -c ': OK$'
-du -sh .                                                     # 695M
-grep -m2 -E '"(release|generated)"' manifest.json ../manifest.json   # same release and date in the set and in the site's copy
-```
-
-- Then open `/downloads` on the site and download two files (a TSV and `MD5SUMS`); their MD5 must match.
-- Rollback: delete the `atlas_v1.0/` directory on the server (the page then shows dead links again).
+The Downloads page is built **without links to data files** (user decision: the data stay unpublished until the
+paper). It lists the files and their data dictionaries and says "Data files will be available on publication."
+Nothing goes into `frontend/public/downloads/atlas_v1.0/` on the server; only the tracked `manifest.json` comes
+with the code. Do **not** set `VITE_DOWNLOADS_AVAILABLE` in this build.
 
 ## f. Checks (production)
 
@@ -213,6 +196,8 @@ grep -m2 -E '"(release|generated)"' manifest.json ../manifest.json   # same rele
   "Predicted (CisLink)" filter), a variant page (rs143384 hMSC: credible set listed, GDF5 promoter row; rs8035410
   Osteocyte: IGF1R high-confidence distal), a locus page (Ap-LM_L0225 Osteocyte: plot, element/interaction/predicted
   tracks, credible-set markers; SVG and PNG downloads), Downloads and API pages.
+- Downloads: the page shows "Data files will be available on publication.", the file list and dictionaries, and
+  no link into `/public/downloads/` (nor on the API page).
 - A variant whose fine-mapping ID changed in the normalisation: `/variants/1-167381988-C-CATAAAAT?celltype=hMSC`
   lists its Ap-LM credible set, and the link on `/loci/Ap-LM_L0040` opens it.
 - A credible set of more than 1,000 variants: `/loci/eBMD_L0179` and `/loci/GripR_L0061` show the variants and
@@ -236,3 +221,38 @@ grep -m2 -E '"(release|generated)"' manifest.json ../manifest.json   # same rele
 After a week without problems and with the user's approval: `db.variant.drop()` (the January chr7 test load,
 79.5M documents, about 18 GB on disk). Back it up first only if the user wants (it can be rebuilt from the January
 files on workstation2). Also drop `variant_v2_import_log` once the import is accepted, if no longer wanted.
+
+## At publication (not part of step 2)
+
+### Copy the release set and turn the links on
+
+Two changes, in this order: (1) copy the set, (2) rebuild the frontend with `VITE_DOWNLOADS_AVAILABLE=true` (the one
+switch; `frontend/src/pages/downloads/downloadsConfig.js`) and publish it as in step e. Rebuild the set first if
+any export changed since 2026-12-09 (`build_release.py --stages tables,cislink_cs,docs`, then commit the new
+`manifest.json`). With the links on, the page links each "included" file at
+`https://3dgenome-api.hsl.harvard.edu/public/downloads/atlas_v1.0/<path>`, i.e. the files are served by the **backend
+host** from the checkout's `frontend/public/downloads/` (the `/public` static route), not by the frontend nginx.
+`frontend/public/downloads/atlas_v*` is git-ignored; `manifest.json` next to it is tracked and comes with the code.
+
+- Source: workstation2 `MSK_browser/data/release/atlas_v1.0/`, rebuilt 2026-12-09 from the exports of that day
+  (`build_release.py --stages tables,cislink_cs,docs`). 57 included files plus README, LICENSE, CHANGELOG,
+  sources.tsv, MD5SUMS, files.txt, manifest.json; **695 MB**. The 175 "listed" files (variant annotation, tracks)
+  and 5 "pending" ones are not in it and are shown without links.
+- Copy (from workstation2; `.entries.json` is the builder's working file and is not published):
+
+```
+rsync -a --exclude .entries.json MSK_browser/data/release/atlas_v1.0/ \
+  msk-backend:/home/3dgenome/msk_atlas/Musculoskeletal_3D_epigenome_browser/frontend/public/downloads/atlas_v1.0/
+```
+
+- Check on msk-backend (every file present in the set must match MD5SUMS; expect 57 lines "OK" and no FAILED):
+
+```
+cd /home/3dgenome/msk_atlas/Musculoskeletal_3D_epigenome_browser/frontend/public/downloads/atlas_v1.0
+awk '{print $2}' MD5SUMS | while read f; do [ -f "$f" ] && grep -F "  $f" MD5SUMS; done | md5sum -c | grep -c ': OK$'
+du -sh .                                                     # 695M
+grep -m2 -E '"(release|generated)"' manifest.json ../manifest.json   # same release and date in the set and in the site's copy
+```
+
+- Then open `/downloads` on the site and download two files (a TSV and `MD5SUMS`); their MD5 must match.
+- Rollback: delete the `atlas_v1.0/` directory on the server (the page then shows dead links again).
