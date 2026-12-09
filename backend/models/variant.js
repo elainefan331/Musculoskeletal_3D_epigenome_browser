@@ -79,11 +79,40 @@ const fromV1 = (d) => {
 };
 
 // What the API returns for a variant: the v2 fields, with `variantID` in place of `_id`.
+// Per-cell fields of a stored document in the form the pages use: `element[cell]` is the first candidate element
+// ([start, end]) and `elements[cell]` all of them; `state[cell]` is the state, or the states joined with "; " when
+// the variant spans several segments, and `states[cell]` the list. Documents imported before elements were stored
+// as lists ([start, end]) are read as they are.
+const perCell = (doc) => {
+  const out = {};
+  if (doc.element) {
+    const element = {}, elements = {};
+    for (const [c, v] of Object.entries(doc.element)) {
+      const list = Array.isArray(v[0]) ? v : [v];
+      element[c] = list[0];
+      elements[c] = list;
+    }
+    out.element = element;
+    out.elements = elements;
+  }
+  if (doc.state) {
+    const state = {}, states = {};
+    for (const [c, v] of Object.entries(doc.state)) {
+      states[c] = Array.isArray(v) ? v : [v];
+      state[c] = states[c].join("; ");
+    }
+    out.state = state;
+    out.states = states;
+  }
+  return out;
+};
+
 export const toApiVariant = (doc) => {
   if (doc.pos === undefined && doc.Start !== undefined) return fromV1(doc);
   // an allele that dbSNP lists under several rsIDs has them as an array: `rsid` is the first, `rsids` all of them
   const { _id, rsid, ...rest } = doc;
-  return Array.isArray(rsid) ? { variantID: _id, rsid: rsid[0], rsids: rsid, ...rest } : { variantID: _id, rsid, ...rest };
+  const base = Array.isArray(rsid) ? { variantID: _id, rsid: rsid[0], rsids: rsid, ...rest } : { variantID: _id, rsid, ...rest };
+  return { ...base, ...perCell(doc) };
 };
 
 export default VariantModel;
