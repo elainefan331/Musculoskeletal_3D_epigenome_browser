@@ -87,7 +87,7 @@ const LocusPlotPanel = ({ assoc, genes, csVariants, credibleSets, tracks, cellLa
                 tracks={plotTracks} highlightGenes={topGenes}
                 exportButtons fileName={fileName}
                 // variants without an rsID cannot be looked up from the plot (their ref/alt order is not known here)
-                onVariantClick={onVariantClick ? (v) => onVariantClick(v.label || (assoc.variant ? v.id : null)) : undefined}
+                onVariantClick={onVariantClick ? (v) => onVariantClick(assoc.variant ? v.id : v.label) : undefined}
                 onGeneClick={onGeneClick ? (g) => onGeneClick(g.name) : undefined}
             />
             {tracks ? (
