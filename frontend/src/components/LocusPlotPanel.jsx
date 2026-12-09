@@ -8,14 +8,16 @@ import { LocusPlot } from "../vendor/locusplot.js";
 // `tracks` comes from /phenotypes/loci/:id/elements.
 const BIN = 5000;   // resolution of the Hi-C interaction calls
 
-const LocusPlotPanel = ({ assoc, genes, csVariants, credibleSets, tracks, cellLabel, topGenes, fileName, onVariantClick, onGeneClick }) => {
+const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, tracks, cellLabel, topGenes, fileName, onVariantClick, onGeneClick }) => {
     const [allArcs, setAllArcs] = useState(false);
 
+    // credible sets are numbered as in the page's list and selector: #1, #2, ... in the order of the locus
+    const setNumber = useMemo(() => new Map((credibleSets || []).map((c, i) => [c.cs_uid, i + 1])), [credibleSets]);
     const setOf = useMemo(() => {
         const m = new Map();
-        for (const v of csVariants || []) m.set(v.pos38, v.cs_id);
+        for (const v of csVariants || []) m.set(v.pos38, setNumber.get(v.cs_uid));
         return m;
-    }, [csVariants]);
+    }, [csVariants, setNumber]);
 
     const variants = useMemo(() => assoc.pos.map((p, i) => ({
         pos: p,
@@ -29,10 +31,9 @@ const LocusPlotPanel = ({ assoc, genes, csVariants, credibleSets, tracks, cellLa
         cs: assoc.pip[i] !== null && setOf.has(p) ? setOf.get(p) : undefined,
     })), [assoc, setOf]);
 
-    const sets = useMemo(() => (credibleSets || []).map((c) => {
-        const id = Number(c.cs_uid.split("|").pop());
-        return { id, label: `Set ${id} (${c.n_variants} variant${c.n_variants === 1 ? "" : "s"})` };
-    }), [credibleSets]);
+    const sets = useMemo(() => (credibleSets || []).map((c, i) => (
+        { id: i + 1, label: `#${i + 1} (${c.n_variants} variant${c.n_variants === 1 ? "" : "s"})` }
+    )), [credibleSets]);
 
     const plotTracks = useMemo(() => {
         if (!tracks) return [];
@@ -65,9 +66,9 @@ const LocusPlotPanel = ({ assoc, genes, csVariants, credibleSets, tracks, cellLa
     const nNear = plotTracks.length && !allArcs ? plotTracks[1].arcs.length : null;
 
     return (
-        <div className="locus-plot-container">
+        <div className="locus-plot-container" data-window-start={win?.start ?? assoc.start} data-window-end={win?.end ?? assoc.end}>
             <LocusPlot
-                chrom={assoc.chrom} start={assoc.start} end={assoc.end} build="GRCh38"
+                chrom={assoc.chrom} start={win?.start ?? assoc.start} end={win?.end ?? assoc.end} build="GRCh38"
                 variants={variants} genes={genes || []}
                 credibleSets={sets} labelLeadVariants
                 tracks={plotTracks} highlightGenes={topGenes}

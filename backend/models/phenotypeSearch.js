@@ -25,6 +25,12 @@ const locusGeneSchema = new Schema({
 }, { collection: 'locus_genes', strict: false });
 locusGeneSchema.index({ driver_variant: 1 });
 
+// every candidate gene of every credible set and cell type (locus_genes keeps the first four or five); used to list
+// all genes on request and genes with Hi-C evidence that rank lower
+const locusGeneAllSchema = new Schema({
+    locus_id: { type: String, index: true },
+}, { collection: 'locus_genes_all', strict: false });
+
 const locusAssocSchema = new Schema({
     locus_id: { type: String, index: true, unique: true },
 }, { collection: 'locus_assoc', strict: false });
@@ -33,4 +39,5 @@ export const Phenotype = mongoose.model('Phenotype', phenotypeSchema);
 export const Locus = mongoose.model('Locus', locusSchema);
 export const CredibleSetVariant = mongoose.model('CredibleSetVariant', credibleSetVariantSchema);
 export const LocusGene = mongoose.model('LocusGene', locusGeneSchema);
+export const LocusGeneAll = mongoose.model('LocusGeneAll', locusGeneAllSchema);
 export const LocusAssoc = mongoose.model('LocusAssoc', locusAssocSchema);

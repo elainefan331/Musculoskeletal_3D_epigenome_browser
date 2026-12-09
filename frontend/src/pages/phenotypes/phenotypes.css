@@ -117,3 +117,8 @@
     color: #555;
     margin: 2px 0 0 56px;
 }
+
+.unlisted-gene {
+    color: #777;
+    font-size: 0.85em;
+}
