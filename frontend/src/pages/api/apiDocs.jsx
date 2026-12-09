@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "../downloads/downloads.css";
+import { DOWNLOADS_AVAILABLE } from "../downloads/downloadsConfig.js";
 
 // API documentation, generated from public/api/openapi.json (scripts/api/build_openapi.py).
 const API = import.meta.env.VITE_EXPRESS_URL;
@@ -28,8 +29,8 @@ const ApiDocs = () => {
         Base URL: <code>{API}</code>. The machine-readable description is{" "}
         <a href="/api/openapi.json">openapi.json</a> (OpenAPI {spec.openapi}). Errors are returned as{" "}
         <code>{'{"error": {"status": 400, "message": "..."}}'}</code>. The version prefix <code>/v1</code> is kept
-        stable; changes that break a response will appear under <code>/v2</code>. Bulk data are on the{" "}
-        <Link to="/downloads">download page</Link>.
+        stable; changes that break a response will appear under <code>/v2</code>. Bulk data files are listed on the{" "}
+        <Link to="/downloads">download page</Link>{DOWNLOADS_AVAILABLE ? "" : " and will be available on publication"}.
       </p>
       {Object.entries(spec.paths).map(([path, { get }]) => (
         <section key={path} className="api-endpoint">

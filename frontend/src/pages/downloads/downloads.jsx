@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "./downloads.css";
+import { DOWNLOADS_AVAILABLE } from "./downloadsConfig.js";
 
 // Download page, generated from the release manifest (scripts/release/build_release.py writes it to
 // public/downloads/manifest.json). Files are served by the backend host under <base_path>/<path>.
 const API = import.meta.env.VITE_EXPRESS_URL;
+const ON_PUBLICATION = "Data files will be available on publication.";
 
 const formatSize = (bytes) => {
   if (bytes === null || bytes === undefined) return "";
@@ -14,7 +16,9 @@ const formatSize = (bytes) => {
   return `${bytes} B`;
 };
 
-const STATUS_LABEL = { included: "available", listed: "at release", pending: "pending" };
+const STATUS_LABEL = DOWNLOADS_AVAILABLE
+  ? { included: "available", listed: "at release", pending: "pending" }
+  : { included: "on publication", listed: "on publication", pending: "pending" };
 
 const Downloads = () => {
   const [manifest, setManifest] = useState(null);
@@ -46,25 +50,32 @@ const Downloads = () => {
   return (
     <div className="downloads-page">
       <h1 className="downloads-header">Downloads</h1>
+      {!DOWNLOADS_AVAILABLE && <p className="downloads-unpublished">{ON_PUBLICATION} The list below shows the files of release {manifest.release} with their data dictionaries.</p>}
       <p className="downloads-intro">
         Release <strong>{manifest.release}</strong> of the atlas. Data are licensed under{" "}
         <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">{manifest.licence}</a>;
         genome build {manifest.genome}. Each file has a data dictionary in the release README and in{" "}
-        <a href={`${base}/manifest.json`}>manifest.json</a>. Please cite the atlas and the original sources listed in{" "}
-        <a href={`${base}/sources.tsv`}>sources.tsv</a>. For programmatic queries see the <Link to="/api">API</Link>.
+        {DOWNLOADS_AVAILABLE ? <a href={`${base}/manifest.json`}>manifest.json</a> : "manifest.json"}. Please cite the atlas and the original sources listed in{" "}
+        {DOWNLOADS_AVAILABLE ? <a href={`${base}/sources.tsv`}>sources.tsv</a> : "sources.tsv"}. For programmatic queries see the <Link to="/api">API</Link>.
       </p>
+      {DOWNLOADS_AVAILABLE ? (
       <p className="downloads-totals">
         {t.included.files} files available now ({formatSize(t.included.bytes)}), {t.listed.files} published with the
         release ({formatSize(t.listed.bytes)}), {t.pending.files} pending.
       </p>
-      <div className="downloads-howto">
+      ) : (
+      <p className="downloads-totals">
+        {t.included.files + t.listed.files} files ({formatSize(t.included.bytes + t.listed.bytes)}) published with the paper, {t.pending.files} pending.
+      </p>
+      )}
+      {DOWNLOADS_AVAILABLE && <div className="downloads-howto">
         <div>Download one file and check it:</div>
         <pre>{`wget -c ${base}/interactions/Osteoblast.element_gene.tsv.gz\nmd5sum interactions/Osteoblast.element_gene.tsv.gz   # compare with MD5SUMS`}</pre>
         <div>Download every available file:</div>
         <pre>{`wget -c -x -nH --cut-dirs=3 -B ${base}/ -i ${base}/files.txt\nmd5sum -c MD5SUMS`}</pre>
         <div>Variant annotation files are bgzip-compressed with a tabix index, so a region can be read without downloading the file:</div>
         <pre>{`tabix -h ${base}/variant_annotation/chr11.tsv.gz 11:68300000-68310000`}</pre>
-      </div>
+      </div>}
       {groups.map(([category, files]) => (
         <section key={category} className="downloads-section">
           <h2>{category}</h2>
@@ -84,7 +95,7 @@ const Downloads = () => {
               {files.map((f) => (
                 <tr key={f.path} className={`downloads-${f.status}`}>
                   <td className="downloads-file">
-                    {f.status === "included" ? <a href={`${base}/${f.path}`}>{f.path}</a> : <span>{f.path}</span>}
+                    {DOWNLOADS_AVAILABLE && f.status === "included" ? <a href={`${base}/${f.path}`}>{f.path}</a> : <span>{f.path}</span>}
                   </td>
                   <td>
                     {f.description}
