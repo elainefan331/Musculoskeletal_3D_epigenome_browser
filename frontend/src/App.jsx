@@ -8,6 +8,8 @@ import Team from "./pages/contact/team.jsx";
 import PhenotypeList from "./pages/phenotypes/phenotypeList.jsx";
 import Phenotype from "./pages/phenotypes/phenotype.jsx";
 import Locus from "./pages/phenotypes/locus.jsx";
+import Downloads from "./pages/downloads/downloads.jsx";
+import ApiDocs from "./pages/api/apiDocs.jsx";
 
 function App() {
   return (
@@ -21,6 +23,8 @@ function App() {
       <Route path="/phenotypes" element={<PhenotypeList />} />
       <Route path="/phenotypes/:Id" element={<Phenotype />} />
       <Route path="/loci/:Id" element={<Locus />} />
+      <Route path="/downloads" element={<Downloads />} />
+      <Route path="/api" element={<ApiDocs />} />
       <Route path="/about" element={<About />} />
       <Route path="/team" element={<Team />} />
     </Routes>

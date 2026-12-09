@@ -1,0 +1,2071 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "MSK 3D Epigenome Atlas API",
+  "version": "1.0.0",
+  "description": "Read-only JSON API of the MSK 3D Epigenome Atlas. GRCh38; GENCODE v29 protein-coding genes. Element and bin starts are 0-based (end exclusive), variant and TSS positions 1-based. List endpoints are paginated with limit (max 1000) and offset. Limit: 120 requests per minute per address; for bulk access use the download files. Data licence: CC BY 4.0.",
+  "license": {
+   "name": "CC BY 4.0 (data)",
+   "url": "https://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://3dgenome-api.hsl.harvard.edu"
+  }
+ ],
+ "paths": {
+  "/v1/version": {
+   "get": {
+    "summary": "API and data versions",
+    "description": "Version of the API, the data release, genome build and gene annotation.",
+    "parameters": [],
+    "x-example-request": "/v1/version",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "api": "1.0.0",
+         "data_release": "atlas_v1.0",
+         "genome": "GRCh38",
+         "gene_annotation": "GENCODE v29 protein-coding",
+         "cells": [
+          "hMSC",
+          "Osteoblast"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  },
+  "/v1/cells": {
+   "get": {
+    "summary": "Cell types",
+    "description": "The five cell types and the names used by the `cell` parameter.",
+    "parameters": [],
+    "x-example-request": "/v1/cells",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "data": [
+          {
+           "cell": "hMSC",
+           "name": "Human mesenchymal stem cells"
+          },
+          {
+           "cell": "Osteoblast",
+           "name": "Osteoblasts (differentiated from hMSC)"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  },
+  "/v1/phenotypes": {
+   "get": {
+    "summary": "Phenotypes",
+    "description": "The fine-mapped phenotypes (paginated).",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 100
+      },
+      "description": "items per page"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      },
+      "description": "items to skip"
+     }
+    ],
+    "x-example-request": "/v1/phenotypes?limit=2",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "total": 11,
+         "limit": 2,
+         "offset": 0,
+         "data": [
+          {
+           "phenotype_id": "eBMD",
+           "name": "Heel bone mineral density (eBMD)",
+           "synonyms": "eBMD|Bone mineral density (heel, eBMD)|Estimated bone mineral density (eBMD)",
+           "category": "Bone mineral density",
+           "tier": 1,
+           "mskkp_phenotype": "eBMD",
+           "efo": "EFO_0009270",
+           "finemapping": "UKB fine-mapping release 1.1 (Kanai 2021; Weissbrod 2020), SuSiE, in-sample LD",
+           "finemapping_n": 326159,
+           "locus_plot_sumstats": "Morris et al. 2019 (N = 426,824)",
+           "ranking": "combined",
+           "n_loci": 425,
+           "n_credible_sets": 875,
+           "__v": 0
+          },
+          {
+           "phenotype_id": "LSBMD",
+           "name": "Lumbar spine bone mineral density (LSBMD)",
+           "synonyms": "LSBMD|Lumbar spine BMD|Spine bone mineral density (DXA)",
+           "category": "Bone mineral density",
+           "tier": 1,
+           "mskkp_phenotype": "LSBMD",
+           "efo": "EFO_0007701",
+           "finemapping": "SuSiE-RSS with UK Biobank LD (337k British; Weissbrod 2020), this study",
+           "finemapping_n": 30449,
+           "locus_plot_sumstats": "Qian et al. 2025, UK Biobank DXA (N = 30,449)",
+           "ranking": "combined",
+           "n_loci": 29,
+           "n_credible_sets": 41,
+           "__v": 0
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  },
+  "/v1/phenotypes/{id}": {
+   "get": {
+    "summary": "One phenotype and its loci",
+    "description": "The phenotype and its loci, each with its top-ranked gene per cell type and its candidate genes.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "phenotype identifier, e.g. eBMD",
+      "example": "eBMD"
+     }
+    ],
+    "x-example-request": "/v1/phenotypes/eBMD",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "phenotype": {
+          "phenotype_id": "eBMD",
+          "name": "Heel bone mineral density (eBMD)",
+          "synonyms": "eBMD|Bone mineral density (heel, eBMD)|Estimated bone mineral density (eBMD)",
+          "category": "Bone mineral density",
+          "tier": 1,
+          "mskkp_phenotype": "eBMD",
+          "efo": "EFO_0009270",
+          "finemapping": "UKB fine-mapping release 1.1 (Kanai 2021; Weissbrod 2020), SuSiE, in-sample LD",
+          "finemapping_n": 326159,
+          "locus_plot_sumstats": "Morris et al. 2019 (N = 426,824)",
+          "ranking": "combined",
+          "n_loci": 425,
+          "n_credible_sets": 875,
+          "__v": 0
+         },
+         "loci": [
+          {
+           "phenotype_id": "eBMD",
+           "locus_id": "eBMD_L0356",
+           "chrom": "chr6",
+           "start": 127088737,
+           "end": 127483840,
+           "n_credible_sets": 3,
+           "region": "chr6:125968274-128968274",
+           "lead_variant_hg38": "6-127147129-A-C",
+           "lead_rsid": "rs7741021",
+           "lead_chisq_marginal": 1345.09,
+           "top_log_pvalue": 314.174,
+           "__v": 0,
+           "top_genes": {
+            "hMSC": {
+             "gene": "RSPO3",
+             "score": 0.64045115
+            },
+            "myoblast": {
+             "gene": "RSPO3",
+             "score": 0.77136967
+            },
+            "myotube": {
+             "gene": "RSPO3",
+             "score": 0.62912342
+            },
+            "osteoblast": {
+             "gene": "RSPO3",
+             "score": 0.75292983
+            },
+            "osteocyte": {
+             "gene": "RSPO3",
+             "score": 0.23266302
+            }
+           },
+           "candidate_genes": [
+            "AL096711.2",
+            "KIAA0408"
+           ]
+          },
+          {
+           "phenotype_id": "eBMD",
+           "locus_id": "eBMD_L0362",
+           "chrom": "chr6",
+           "start": 151572811,
+           "end": 152155817,
+           "n_credible_sets": 9,
+           "region": "chr6:150401409-153401409",
+           "lead_variant_hg38": "6-151586823-T-C",
+           "lead_rsid": "rs4869743",
+           "lead_chisq_marginal": 1271.79,
+           "top_log_pvalue": 313.509,
+           "__v": 0,
+           "top_genes": {
+            "hMSC": {
+             "gene": "ESR1",
+             "score": 0.84954302
+            },
+            "myoblast": {
+             "gene": "ESR1",
+             "score": 0.61455503
+            },
+            "myotube": {
+             "gene": "ESR1",
+             "score": 0.65203551
+            },
+            "osteoblast": {
+             "gene": "ESR1",
+             "score": 0.81712365
+            },
+            "osteocyte": {
+             "gene": "ESR1",
+             "score": 0.74504068
+            }
+           },
+           "candidate_genes": [
+            "CCDC170",
+            "ESR1"
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  },
+  "/v1/loci/{id}": {
+   "get": {
+    "summary": "One locus",
+    "description": "The locus, its phenotype, the credible-set variants with PIP, and the Hi-C evidence of each credible set. Candidate genes: /loci/{id}/genes.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "locus identifier, e.g. eBMD_L0356",
+      "example": "eBMD_L0356"
+     }
+    ],
+    "x-example-request": "/v1/loci/eBMD_L0356",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "phenotype": {
+          "phenotype_id": "eBMD",
+          "name": "Heel bone mineral density (eBMD)",
+          "synonyms": "eBMD|Bone mineral density (heel, eBMD)|Estimated bone mineral density (eBMD)",
+          "category": "Bone mineral density",
+          "tier": 1,
+          "mskkp_phenotype": "eBMD",
+          "efo": "EFO_0009270",
+          "finemapping": "UKB fine-mapping release 1.1 (Kanai 2021; Weissbrod 2020), SuSiE, in-sample LD",
+          "finemapping_n": 326159,
+          "locus_plot_sumstats": "Morris et al. 2019 (N = 426,824)",
+          "ranking": "combined",
+          "n_loci": 425,
+          "n_credible_sets": 875,
+          "__v": 0
+         },
+         "locus": {
+          "phenotype_id": "eBMD",
+          "locus_id": "eBMD_L0356",
+          "chrom": "chr6",
+          "start": 127088737,
+          "end": 127483840,
+          "n_credible_sets": 3,
+          "region": "chr6:125968274-128968274",
+          "lead_variant_hg38": "6-127147129-A-C",
+          "lead_rsid": "rs7741021",
+          "lead_chisq_marginal": 1345.09,
+          "top_log_pvalue": 314.174,
+          "credible_sets": [
+           {
+            "cs_uid": "eBMD|chr6:125968274-128968274|4",
+            "chrom": "chr6",
+            "n_variants": 2,
+            "max_pip": 0.61327851628886,
+            "pip_sum": 0.998569282529461,
+            "span_kb": 11.287,
+            "low_conf": false,
+            "lead_variant_hg38": "6-127088737-C-T",
+            "lead_rsid": "rs4580892",
+            "lead_pos38": 127088737,
+            "lead_pos19": 127409882,
+            "lead_chisq_marginal": 410.245,
+            "region": "chr6:125968274-128968274",
+            "locus_id": "eBMD_L0356",
+            "nearest_gene": "RSPO3"
+           },
+           {
+            "cs_uid": "eBMD|chr6:125968274-128968274|1",
+            "chrom": "chr6",
+            "n_variants": 2,
+            "max_pip": 0.555096041770699,
+            "pip_sum": 1.000050171003171,
+            "span_kb": 8.722,
+            "low_conf": false,
+            "lead_variant_hg38": "6-127147129-A-C",
+            "lead_rsid": "rs7741021",
+            "lead_pos38": 127147129,
+            "lead_pos19": 127468274,
+            "lead_chisq_marginal": 1345.09,
+            "region": "chr6:125968274-128968274",
+            "locus_id": "eBMD_L0356",
+            "nearest_gene": "RSPO3"
+           }
+          ],
+          "__v": 0
+         },
+         "variants": [
+          {
+           "locus_id": "eBMD_L0356",
+           "variant_hg38": "6-127088737-C-T",
+           "cs_uid": "eBMD|chr6:125968274-128968274|4",
+           "region": "chr6:125968274-128968274",
+           "cs_id": 4,
+           "variant": "chr6:127409882:C:T",
+           "rsid": "rs4580892",
+           "chr38": "chr6",
+           "pos38": 127088737,
+           "pos19": 127409882,
+           "allele1": "C",
+           "allele2": "T",
+           "maf": 0.280852,
+           "beta_marginal": 0.0483918,
+           "se_marginal": 0.00238919,
+           "chisq_marginal": 410.245,
+           "pip": 0.61327851628886,
+           "pip_finemap": 0.0742124,
+           "beta_posterior": 0.00992799,
+           "LD_HWE": false,
+           "LD_SV": false,
+           "phenotype_id": "eBMD",
+           "__v": 0
+          },
+          {
+           "locus_id": "eBMD_L0356",
+           "variant_hg38": "6-127147129-A-C",
+           "cs_uid": "eBMD|chr6:125968274-128968274|1",
+           "region": "chr6:125968274-128968274",
+           "cs_id": 1,
+           "variant": "chr6:127468274:A:C",
+           "rsid": "rs7741021",
+           "chr38": "chr6",
+           "pos38": 127147129,
+           "pos19": 127468274,
+           "allele1": "A",
+           "allele2": "C",
+           "maf": 0.480205,
+           "beta_marginal": 0.0782529,
+           "se_marginal": 0.00213366,
+           "chisq_marginal": 1345.09,
+           "pip": 0.555096041770699,
+           "pip_finemap": 0.608728,
+           "beta_posterior": 0.0405989,
+           "LD_HWE": false,
+           "LD_SV": false,
+           "phenotype_id": "eBMD",
+           "__v": 0
+          }
+         ],
+         "hic": [
+          {
+           "gene": "RNF146",
+           "class": "distal",
+           "hic_ratio": 2.206,
+           "q": 0.004643,
+           "confidence": "standard",
+           "level": "element",
+           "cs_uid": "eBMD|chr6:125968274-128968274|1",
+           "variant": "rs7741021",
+           "pip": 0.555096041770699,
+           "cell": "hMSC"
+          },
+          {
+           "gene": "AL096711.2",
+           "class": "distal",
+           "hic_ratio": 2.53,
+           "q": 2.928e-08,
+           "confidence": "standard",
+           "level": "element",
+           "cs_uid": "eBMD|chr6:125968274-128968274|2",
+           "variant": "rs910536",
+           "pip": 0.081767834119321,
+           "cell": "hMSC"
+          }
+         ],
+         "n_candidate_gene_rows": 60
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  },
+  "/v1/loci/{id}/assoc": {
+   "get": {
+    "summary": "Association statistics of a locus",
+    "description": "Positions, P values, LD r\u00b2 to the reference variant and PIP of the variants drawn in the regional plot.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "locus identifier",
+      "example": "eBMD_L0356"
+     }
+    ],
+    "x-example-request": "/v1/loci/eBMD_L0356/assoc",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "locus_id": "eBMD_L0356",
+         "phenotype_id": "eBMD",
+         "chrom": "6",
+         "start": 126838737,
+         "end": 127733840,
+         "lead_pos": 127147129,
+         "ld_ref_pos": 127147129,
+         "pos": [
+          126838837,
+          126838893,
+          126838900,
+          126839001,
+          126839051
+         ],
+         "rsid": [
+          "rs9401913",
+          "rs7769410"
+         ],
+         "ea": [
+          "G",
+          "A"
+         ],
+         "nea": [
+          "A",
+          "C"
+         ],
+         "log_pvalue": [
+          18,
+          37.523,
+          37.469,
+          0.678,
+          37.409
+         ],
+         "r2": [
+          null,
+          null
+         ],
+         "pip": [
+          null,
+          null
+         ],
+         "__v": 0
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  },
+  "/v1/loci/{id}/genes": {
+   "get": {
+    "summary": "Candidate genes of a locus",
+    "description": "Candidate genes of each credible set with CisLink-Base, PoPS and the website ranking (paginated).",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "locus identifier",
+      "example": "eBMD_L0356"
+     },
+     {
+      "name": "cell",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "hMSC",
+        "Osteoblast",
+        "Osteocyte",
+        "Myoblast",
+        "Myotube"
+       ]
+      },
+      "description": "cell type (optional filter)"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 100
+      },
+      "description": "items per page"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      },
+      "description": "items to skip"
+     }
+    ],
+    "x-example-request": "/v1/loci/eBMD_L0356/genes?cell=Osteoblast&limit=2",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "total": 12,
+         "limit": 2,
+         "offset": 0,
+         "data": [
+          {
+           "locus_id": "eBMD_L0356",
+           "gene": "RSPO3",
+           "driver_variant": "6-127147129-A-C",
+           "score": 0.75292983,
+           "tss": 127119827,
+           "distance": 27302,
+           "cs_uid": "eBMD|chr6:125968274-128968274|1",
+           "driver_pip": 0.555096041770699,
+           "cislink_pip": 0.5622555622907051,
+           "cell": "osteoblast",
+           "used_all_variants": false,
+           "pops": 0.6948530591964511,
+           "pops_z": 1.6682556326557265,
+           "combined": 10.103056165124142,
+           "rank_cislink": 1,
+           "rank_combined": 1,
+           "rank_pops": 2,
+           "agree_top2": true,
+           "rank": 1,
+           "is_nearest": true,
+           "above_70pct_recall": true,
+           "above_50pct_recall": true,
+           "phenotype_id": "eBMD",
+           "__v": 0
+          },
+          {
+           "locus_id": "eBMD_L0356",
+           "gene": "AL096711.2",
+           "driver_variant": "6-127483840-C-G",
+           "score": 0.46762695,
+           "tss": 127476064,
+           "distance": 7776,
+           "cs_uid": "eBMD|chr6:125968274-128968274|2",
+           "driver_pip": 0.10365876700768,
+           "cislink_pip": 0.04847363305656202,
+           "cell": "osteoblast",
+           "used_all_variants": false,
+           "pops": -0.3448862139051926,
+           "pops_z": -1.003187416637505,
+           "combined": 0.033389564089011295,
+           "rank_cislink": 1,
+           "rank_combined": 1,
+           "rank_pops": 6,
+           "agree_top2": false,
+           "rank": 1,
+           "is_nearest": true,
+           "above_70pct_recall": true,
+           "above_50pct_recall": false,
+           "phenotype_id": "eBMD",
+           "__v": 0
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  },
+  "/v1/genes/{id}": {
+   "get": {
+    "summary": "One gene",
+    "description": "Gene record, coding variants (final variant annotation), GWAS Catalog associations naming the gene, and the loci where it is a candidate.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "gene symbol or Ensembl gene ID",
+      "example": "LRP5"
+     }
+    ],
+    "x-example-request": "/v1/genes/LRP5",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "gene": {
+          "Chr": 11,
+          "Start": 68312591,
+          "End": 68449275,
+          "Len": 136685,
+          "Strand": "+",
+          "ID": "ENSG00000162337",
+          "Gene_Name": "LRP5",
+          "Gene_Type": "Protein Coding"
+         },
+         "coding_variants": [],
+         "gwas_catalog": [
+          {
+           "#Chr": 11,
+           "Start": 68332154,
+           "End": 68332154,
+           "Ref": "G",
+           "Alt": "A",
+           "RSID": "rs61887821",
+           "AF": "1000Genomes:0.002196|ALSPAC:0.006487|GENOME_DK:0.025|GnomAD:0.002612|GoNL:0.001002|KOREAN:0.0006854|NorthernSweden:0.008333|Qatari:0.01389|TOPMED:0.003201|TWINSUK:0.005394|dbGaP_PopFreq:0.003656",
+           "Risk_allele": "G",
+           "Risk_allele_AF": 0.994426,
+           "Pubmed": 30598549,
+           "Disease_trait": "Heel bone mineral density",
+           "Reported_gene": "LRP5",
+           "P-value": 2e-73,
+           "OR-Beta": 0.222758,
+           "CI95": "[0.2-0.25] unit increase",
+           "MAPPED_TRAIT": "heel bone mineral density",
+           "MAPPED_TRAIT_URI": "http://www.ebi.ac.uk/efo/EFO_0009270",
+           "STUDY_ACCESSION": "GCST006979",
+           "Region_Ensembl": "intronic;intronic;intronic;intronic",
+           "GeneName_ID_Ensembl": "LRP5",
+           "GeneInfo_DistNG_Ensembl": "NA",
+           "ExonicFunc_Ensembl": "NA",
+           "AAChange_Ensembl": "NA",
+           "Promoter_like_region": "NA",
+           "1000g_ALL": 0.00219649,
+           "1000g_EAS": 0,
+           "1000g_AMR": 0.0043,
+           "1000g_AFR": 0.0015,
+           "1000g_EUR": 0.003,
+           "1000g_SAS": 0.0031,
+           "gnomAD_All": 0.00294458,
+           "gnomAD_EAS": 0,
+           "gnomAD_AMR": 0.00235571,
+           "gnomAD_AFR": 0.00132844,
+           "gnomAD_NFE": 0.00464487,
+           "gnomAD_SAS": 0.00310559,
+           "chromHMM_E026_25": "8_TxWk",
+           "OpenChromatin_hMSC": "NA",
+           "ATAC-MBPS_hMSC-Day1": "NA",
+           "SigHiC_hMSC": "RegulatoryBin:11:68332000:68334000;PromoterBin:11:68312000:68314000",
+           "chromHMM_E129_25": "8_TxWk",
+           "OpenChromatin_OB": "NA",
+           "ATAC-MBPS_hMSC-Day15": "NA",
+           "SigHiC_OB13": "NA",
+           "SigHiC_OC": "NA",
+           "_seed": "LRP5"
+          },
+          {
+           "#Chr": 11,
+           "Start": 68450822,
+           "End": 68450822,
+           "Ref": "C",
+           "Alt": "T",
+           "RSID": "rs11228240",
+           "AF": "1000Genomes:0.1869|ALSPAC:0.275|Estonian:0.1886|GENOME_DK:0.225|GnomAD:0.2067|GoNL:0.2615|KOREAN:0.2478|Korea1K:0.2582|NorthernSweden:0.2767|Qatari:0.338|SGDP_PRJ:0.5971|Siberian:0.5|TOPMED:0.2303|TWINSUK:0.2818|dbGaP_PopFreq:0.2719",
+           "Risk_allele": "C",
+           "Risk_allele_AF": 0.725559,
+           "Pubmed": 30598549,
+           "Disease_trait": "Heel bone mineral density",
+           "Reported_gene": "LRP5",
+           "P-value": 2e-54,
+           "OR-Beta": 0.0344699,
+           "CI95": "[0.03-0.039] unit increase",
+           "MAPPED_TRAIT": "heel bone mineral density",
+           "MAPPED_TRAIT_URI": "http://www.ebi.ac.uk/efo/EFO_0009270",
+           "STUDY_ACCESSION": "GCST006979",
+           "Region_Ensembl": "intergenic;intergenic;intergenic;intergenic;intergenic;intergenic;intergenic",
+           "GeneName_ID_Ensembl": "LRP5,PPP6R3",
+           "GeneInfo_DistNG_Ensembl": "dist=1547;dist=9909",
+           "ExonicFunc_Ensembl": "NA",
+           "AAChange_Ensembl": "NA",
+           "Promoter_like_region": "NA",
+           "1000g_ALL": 0.186901,
+           "1000g_EAS": 0.2242,
+           "1000g_AMR": 0.2046,
+           "1000g_AFR": 0.1172,
+           "1000g_EUR": 0.2684,
+           "1000g_SAS": 0.1462,
+           "gnomAD_All": 0.218232,
+           "gnomAD_EAS": 0.229296,
+           "gnomAD_AMR": 0.251018,
+           "gnomAD_AFR": 0.139976,
+           "gnomAD_NFE": 0.264483,
+           "gnomAD_SAS": 0.174293,
+           "chromHMM_E026_25": "25_Quies",
+           "OpenChromatin_hMSC": "NA",
+           "ATAC-MBPS_hMSC-Day1": "NA",
+           "SigHiC_hMSC": "RegulatoryBin:11:68450000:68452000;PromoterBin:11:68408000:68410000,11:68438000:68440000,11:68440000:68442000,11:68446000:68448000,11:68460000:68462000",
+           "chromHMM_E129_25": "25_Quies",
+           "OpenChromatin_OB": "NA",
+           "ATAC-MBPS_hMSC-Day15": "NA",
+           "SigHiC_OB13": "NA",
+           "SigHiC_OC": "RegulatoryBin:11:68450000:68452000;PromoterBin:11:68404000:68406000,11:68440000:68442000,11:68446000:68448000,11:68460000:68462000",
+           "_seed": "LRP5"
+          }
+         ],
+         "candidate_loci": {
+          "rows": [
+           {
+            "locus_id": "eBMD_L0075",
+            "gene": "LRP5",
+            "driver_variant": "11-68406721-G-A",
+            "score": 0.57206265,
+            "tss": 68403977,
+            "distance": 2744,
+            "cs_uid": "eBMD|chr11:63890803-69718290|5",
+            "driver_pip": 0.999999999999868,
+            "cislink_pip": 0.5720626499999245,
+            "cell": "hMSC",
+            "used_all_variants": false,
+            "pops": 1.9634042109218328,
+            "pops_z": 4.927594050103774,
+            "combined": 184.53991048789126,
+            "rank_cislink": 1,
+            "rank_combined": 1,
+            "rank_pops": 1,
+            "agree_top2": true,
+            "rank": 1,
+            "is_nearest": true,
+            "above_70pct_recall": true,
+            "above_50pct_recall": true,
+            "phenotype_id": "eBMD",
+            "__v": 0
+           },
+           {
+            "locus_id": "eBMD_L0075",
+            "gene": "LRP5",
+            "driver_variant": "11-68332154-G-A",
+            "score": 0.25157411,
+            "tss": 68312609,
+            "distance": 19470,
+            "cs_uid": "eBMD|chr11:63890803-69718290|2",
+            "driver_pip": 0.996654437891922,
+            "cislink_pip": 0.2507324531902106,
+            "cell": "hMSC",
+            "used_all_variants": false,
+            "pops": 1.9634042109218328,
+            "pops_z": 4.927594050103774,
+            "combined": 46.2475416757203,
+            "rank_cislink": 1,
+            "rank_combined": 1,
+            "rank_pops": 1,
+            "agree_top2": true,
+            "rank": 1,
+            "is_nearest": true,
+            "above_70pct_recall": true,
+            "above_50pct_recall": false,
+            "phenotype_id": "eBMD",
+            "__v": 0
+           }
+          ],
+          "phenotypes": [
+           {
+            "phenotype_id": "Ap-LM",
+            "name": "Appendicular lean mass (Ap-LM)",
+            "tier": 1,
+            "default_cell": "myotube",
+            "ranking": "combined"
+           },
+           {
+            "phenotype_id": "Fracture",
+            "name": "Bone fracture (Fracture)",
+            "tier": 2,
+            "ranking": "combined"
+           }
+          ],
+          "loci": [
+           {
+            "locus_id": "Ap-LM_L0115",
+            "chrom": "chr11",
+            "start": 68624263,
+            "end": 70174780,
+            "lead_rsid": "rs2510382",
+            "top_log_pvalue": 52.137
+           },
+           {
+            "locus_id": "Fracture_L0003",
+            "chrom": "chr11",
+            "start": 68354405,
+            "end": 68354405,
+            "lead_rsid": "rs61887825",
+            "top_log_pvalue": 8.444
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  },
+  "/v1/genes/{id}/elements": {
+   "get": {
+    "summary": "Cis-regulatory elements of a gene",
+    "description": "Promoter, proximal and distal (significant Hi-C interaction) elements of the gene in a cell type, with fine-mapped variants inside them; loops in the gene's window (paginated elements).",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "gene symbol or Ensembl gene ID",
+      "example": "LRP5"
+     },
+     {
+      "name": "cell",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "hMSC",
+        "Osteoblast",
+        "Osteocyte",
+        "Myoblast",
+        "Myotube"
+       ]
+      },
+      "description": "cell type"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 100
+      },
+      "description": "items per page"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      },
+      "description": "items to skip"
+     }
+    ],
+    "x-example-request": "/v1/genes/LRP5/elements?cell=Osteoblast&limit=2",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "gene": "LRP5",
+         "cell": "Osteoblast",
+         "counts": {
+          "promoter": 8,
+          "proximal": 4,
+          "distal": 19,
+          "high": 7
+         },
+         "n_tss": 7,
+         "n_promoter_bins": 5,
+         "loops": [
+          {
+           "chr": "chr11",
+           "x1": 68115000,
+           "y1": 68205000,
+           "x2": 68120000,
+           "y2": 68210000,
+           "resolution": 5000,
+           "observed": 43
+          },
+          {
+           "chr": "chr11",
+           "x1": 68255000,
+           "y1": 68380000,
+           "x2": 68260000,
+           "y2": 68385000,
+           "resolution": 5000,
+           "observed": 77
+          }
+         ],
+         "total": 31,
+         "limit": 2,
+         "offset": 0,
+         "data": [
+          {
+           "chr": "chr11",
+           "el_start": 68312393,
+           "class": "promoter",
+           "tss": 68312609,
+           "el_end": 68312727,
+           "el_signal": 25.61,
+           "distance": 49,
+           "cislink_extended": 0.985814,
+           "extended_percentile": 99.7543,
+           "extended_rank_in_gene": 1,
+           "n_elements_of_gene": 222
+          },
+          {
+           "chr": "chr11",
+           "el_start": 68447154,
+           "class": "promoter",
+           "tss": 68446981,
+           "el_end": 68447205,
+           "el_signal": 15.04,
+           "distance": 198,
+           "cislink_extended": 0.606646,
+           "extended_percentile": 96.9243,
+           "extended_rank_in_gene": 19,
+           "n_elements_of_gene": 222
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  },
+  "/v1/genes/{id}/expression": {
+   "get": {
+    "summary": "Expression of a gene",
+    "description": "TPM and within-cell percentile in the five cell types (TPM is not comparable between cell types).",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "gene symbol or Ensembl gene ID",
+      "example": "LRP5"
+     }
+    ],
+    "x-example-request": "/v1/genes/LRP5/expression",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "gene": "LRP5",
+         "cells": [
+          "hMSC",
+          "Osteoblast"
+         ],
+         "tpm": [
+          40.35,
+          29.27,
+          64.49,
+          2.91,
+          1.42
+         ],
+         "percentile": [
+          84,
+          78,
+          95,
+          71,
+          62
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  },
+  "/v1/variants/{id}": {
+   "get": {
+    "summary": "One variant",
+    "description": "Annotation of the variant (all alleles), the credible sets that contain it, its candidate element, the genes linked to it in the cell type (element pairs, bin-level contacts, CisLink) and loops with an anchor at it.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "rsID or chr-pos-ref-alt",
+      "example": "rs2298684"
+     },
+     {
+      "name": "cell",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "hMSC",
+        "Osteoblast",
+        "Osteocyte",
+        "Myoblast",
+        "Myotube"
+       ]
+      },
+      "description": "cell type"
+     }
+    ],
+    "x-example-request": "/v1/variants/rs2298684?cell=Myoblast",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "cell": "Myoblast",
+         "variant": [
+          {
+           "variantID": "21-37072795-G-A",
+           "rsid": "rs2298684",
+           "chr": "21",
+           "pos": 37072795,
+           "ref": "G",
+           "alt": "A",
+           "region": "intronic",
+           "genes": [
+            "PIGP"
+           ],
+           "kg": {
+            "all": 0.38758,
+            "eas": 0.381,
+            "amr": 0.3559,
+            "afr": 0.3298,
+            "eur": 0.496,
+            "sas": 0.3834
+           },
+           "gnomad": {
+            "all": 0.427004,
+            "eas": 0.408967,
+            "amr": 0.392965,
+            "afr": 0.326551,
+            "nfe": 0.489787,
+            "sas": 0.406263
+           },
+           "state": {
+            "hMSC": "3_PromD1",
+            "OB": "1_TssA",
+            "OC": "1_TssA",
+            "MB": "1_TssA",
+            "MT": "1_TssA"
+           },
+           "element": {
+            "hMSC": [
+             37072543,
+             37073758
+            ],
+            "OB": [
+             37072538,
+             37074051
+            ],
+            "OC": [
+             37072303,
+             37073755
+            ],
+            "MB": [
+             37072495,
+             37073343
+            ],
+            "MT": [
+             37072489,
+             37074013
+            ]
+           }
+          },
+          {
+           "variantID": "21-37072795-G-C",
+           "rsid": "rs2298684",
+           "chr": "21",
+           "pos": 37072795,
+           "ref": "G",
+           "alt": "C",
+           "region": "intronic",
+           "genes": [
+            "PIGP"
+           ],
+           "state": {
+            "hMSC": "3_PromD1",
+            "OB": "1_TssA",
+            "OC": "1_TssA",
+            "MB": "1_TssA",
+            "MT": "1_TssA"
+           },
+           "element": {
+            "hMSC": [
+             37072543,
+             37073758
+            ],
+            "OB": [
+             37072538,
+             37074051
+            ],
+            "OC": [
+             37072303,
+             37073755
+            ],
+            "MB": [
+             37072495,
+             37073343
+            ],
+            "MT": [
+             37072489,
+             37074013
+            ]
+           }
+          }
+         ],
+         "chr": "chr21",
+         "pos": 37072795,
+         "credibleSets": [
+          {
+           "locus_id": "Ap-LM_L0376",
+           "variant_hg38": "21-37072795-G-A",
+           "cs_id": 4,
+           "rsid": "rs2298684",
+           "pip": 0.0324303127036121,
+           "phenotype_id": "Ap-LM"
+          }
+         ],
+         "element": {
+          "chr": "chr21",
+          "el_start": 37072495,
+          "el_end": 37073343,
+          "el_signal": 52.66,
+          "linked": true
+         },
+         "genes": [
+          {
+           "gene": "TTC3",
+           "chr": "chr21",
+           "el_start": 37072495,
+           "class": "promoter",
+           "tss": 37073226,
+           "el_end": 37073343,
+           "el_signal": 52.66,
+           "distance": 307,
+           "n_tss": 21,
+           "n_promoter_bins": 9,
+           "cislink_extended": 0.9475,
+           "extended_percentile": 99.0641,
+           "extended_rank_in_gene": 3,
+           "n_elements_of_gene": 130,
+           "tier": "element",
+           "cislink": {
+            "score": 0.79363841,
+            "rank": 2,
+            "locus_id": "Ap-LM_L0376",
+            "phenotype_id": "Ap-LM"
+           },
+           "variant_distance": 431
+          },
+          {
+           "gene": "PIGP",
+           "chr": "chr21",
+           "el_start": 37072495,
+           "class": "promoter",
+           "tss": 37072811,
+           "el_end": 37073343,
+           "el_signal": 52.66,
+           "distance": 19,
+           "n_tss": 8,
+           "n_promoter_bins": 1,
+           "cislink_extended": 0.99886,
+           "extended_percentile": 99.9086,
+           "extended_rank_in_gene": 1,
+           "n_elements_of_gene": 125,
+           "tier": "element",
+           "variant_distance": 16
+          }
+         ],
+         "loops": []
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  },
+  "/v1/regions/{region}/elements": {
+   "get": {
+    "summary": "Element-gene pairs in a region",
+    "description": "Pairs whose candidate element overlaps the region (0-based element starts) in a cell type (paginated).",
+    "parameters": [
+     {
+      "name": "region",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb (100 kb for variants)",
+      "example": "chr11:68300000-68500000"
+     },
+     {
+      "name": "cell",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "hMSC",
+        "Osteoblast",
+        "Osteocyte",
+        "Myoblast",
+        "Myotube"
+       ]
+      },
+      "description": "cell type"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 100
+      },
+      "description": "items per page"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      },
+      "description": "items to skip"
+     }
+    ],
+    "x-example-request": "/v1/regions/chr11:68300000-68500000/elements?cell=Osteoblast&limit=2",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "region": "chr11:68300000-68500000",
+         "cell": "Osteoblast",
+         "total": 41,
+         "limit": 2,
+         "offset": 0,
+         "data": [
+          {
+           "gene": "LRP5",
+           "chr": "chr11",
+           "el_start": 68312393,
+           "class": "promoter",
+           "tss": 68312609,
+           "el_end": 68312727,
+           "el_signal": 25.61,
+           "distance": 49,
+           "n_tss": 7,
+           "n_promoter_bins": 5,
+           "cislink_extended": 0.985814,
+           "extended_percentile": 99.7543,
+           "extended_rank_in_gene": 1,
+           "n_elements_of_gene": 222
+          },
+          {
+           "gene": "LRP5",
+           "chr": "chr11",
+           "el_start": 68312905,
+           "class": "promoter",
+           "tss": 68312684,
+           "el_end": 68312986,
+           "el_signal": 19.65,
+           "distance": 261,
+           "n_tss": 7,
+           "n_promoter_bins": 5,
+           "cislink_extended": 0.964167,
+           "extended_percentile": 99.5296,
+           "extended_rank_in_gene": 2,
+           "n_elements_of_gene": 222
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  },
+  "/v1/regions/{region}/interactions": {
+   "get": {
+    "summary": "Promoter contacts in a region",
+    "description": "Significant promoter contacts at 5-kb resolution whose bin overlaps the region, including bins without a candidate element (paginated).",
+    "parameters": [
+     {
+      "name": "region",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb (100 kb for variants)",
+      "example": "chr11:68300000-68500000"
+     },
+     {
+      "name": "cell",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "hMSC",
+        "Osteoblast",
+        "Osteocyte",
+        "Myoblast",
+        "Myotube"
+       ]
+      },
+      "description": "cell type"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 100
+      },
+      "description": "items per page"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      },
+      "description": "items to skip"
+     }
+    ],
+    "x-example-request": "/v1/regions/chr11:68300000-68500000/interactions?cell=Osteoblast&limit=2",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "region": "chr11:68300000-68500000",
+         "cell": "Osteoblast",
+         "total": 68,
+         "limit": 2,
+         "offset": 0,
+         "data": [
+          {
+           "gene": "C11orf24",
+           "chr": "chr11",
+           "bin_start": 68295000,
+           "bin_end": 68300000,
+           "tss": 68272001,
+           "distance": 25499,
+           "hic_count": 71,
+           "hic_ratio": 2.071,
+           "q": 5.259e-06,
+           "loop": false,
+           "has_element": true,
+           "other_promoter": false,
+           "same_gene_promoter": false
+          },
+          {
+           "gene": "LRP5",
+           "chr": "chr11",
+           "bin_start": 68295000,
+           "bin_end": 68300000,
+           "tss": 68446981,
+           "distance": 149481,
+           "hic_count": 14,
+           "hic_ratio": 3.784,
+           "q": 0.002419,
+           "loop": false,
+           "has_element": true,
+           "other_promoter": false,
+           "same_gene_promoter": false
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  },
+  "/v1/regions/{region}/loops": {
+   "get": {
+    "summary": "Loops in a region",
+    "description": "HiCCUPS loops with an anchor overlapping the region (paginated).",
+    "parameters": [
+     {
+      "name": "region",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb (100 kb for variants)",
+      "example": "chr11:68300000-68500000"
+     },
+     {
+      "name": "cell",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "hMSC",
+        "Osteoblast",
+        "Osteocyte",
+        "Myoblast",
+        "Myotube"
+       ]
+      },
+      "description": "cell type"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 100
+      },
+      "description": "items per page"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      },
+      "description": "items to skip"
+     }
+    ],
+    "x-example-request": "/v1/regions/chr11:68300000-68500000/loops?cell=Osteoblast&limit=2",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "region": "chr11:68300000-68500000",
+         "cell": "Osteoblast",
+         "total": 6,
+         "limit": 2,
+         "offset": 0,
+         "data": [
+          {
+           "chr": "chr11",
+           "x1": 68000000,
+           "y1": 68450000,
+           "x2": 68010000,
+           "y2": 68460000,
+           "resolution": 10000,
+           "observed": 28
+          },
+          {
+           "chr": "chr11",
+           "x1": 68255000,
+           "y1": 68295000,
+           "x2": 68260000,
+           "y2": 68300000,
+           "resolution": 5000,
+           "observed": 94
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  },
+  "/v1/regions/{region}/variants": {
+   "get": {
+    "summary": "Variants in a region",
+    "description": "Annotated dbSNP 157 variants in a region of at most 100 kb (paginated). Available once the final variant annotation is loaded (503 before).",
+    "parameters": [
+     {
+      "name": "region",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb (100 kb for variants)",
+      "example": "chr11:68300000-68500000"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 100
+      },
+      "description": "items per page"
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      },
+      "description": "items to skip"
+     }
+    ],
+    "x-example-request": "/v1/regions/chr21:37070000-37075000/variants?limit=2",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "example": {
+         "region": "chr21:37070000-37075000",
+         "total": 3324,
+         "limit": 2,
+         "offset": 0,
+         "data": [
+          {
+           "variantID": "21-37070002-T-C",
+           "rsid": "rs1435235926",
+           "chr": "21",
+           "pos": 37070002,
+           "ref": "T",
+           "alt": "C",
+           "region": "intronic",
+           "genes": [
+            "PIGP"
+           ],
+           "gnomad": {
+            "all": 2.62912e-05,
+            "eas": 0,
+            "amr": 0,
+            "afr": 9.65391e-05,
+            "nfe": 0,
+            "sas": 0
+           },
+           "state": {
+            "hMSC": "8_TxWk",
+            "OB": "8_TxWk",
+            "OC": "17_EnhW2",
+            "MB": "8_TxWk",
+            "MT": "7_Tx3'"
+           }
+          },
+          {
+           "variantID": "21-37070003-T-C",
+           "rsid": "rs1411096448",
+           "chr": "21",
+           "pos": 37070003,
+           "ref": "T",
+           "alt": "C",
+           "region": "intronic",
+           "genes": [
+            "PIGP"
+           ],
+           "gnomad": {
+            "all": 6.57289e-06,
+            "eas": 0,
+            "amr": 0,
+            "afr": 2.41278e-05,
+            "nfe": 0,
+            "sas": 0
+           },
+           "state": {
+            "hMSC": "8_TxWk",
+            "OB": "8_TxWk",
+            "OC": "17_EnhW2",
+            "MB": "8_TxWk",
+            "MT": "7_Tx3'"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter (the message lists allowed values where relevant)",
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "status": 400,
+          "message": "Unknown cell 'Bone'",
+          "allowed": [
+           "hMSC",
+           "Osteoblast",
+           "Osteocyte",
+           "Myoblast",
+           "Myotube"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "429": {
+      "description": "Rate limit exceeded (120 requests per minute per address)"
+     }
+    }
+   }
+  }
+ }
+}

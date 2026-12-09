@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import variantRouter from "./routes/variants.js";
 import geneRouter from "./routes/genes.js";
 import phenotypeRouter from "./routes/phenotypes.js";
+import v1Router from "./routes/v1.js";
 import cors from "cors";
 import Api_category from "./models/api_category.js";
 import geneModel from "./models/gene.js";
@@ -18,6 +19,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const app = express();
+
+// Public read-only API: open CORS and its own rate limit, so it is mounted before the site's CORS settings
+app.use("/v1", v1Router);
 
 app.use(
   cors({
