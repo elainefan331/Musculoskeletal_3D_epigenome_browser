@@ -62,11 +62,9 @@ app.use("/phenotypes", phenotypeRouter);
 //     .catch((error) => {
 //         console.log(error);
 //     });
+// The MongoDB driver (7.x, with mongoose 9) rejects the old useNewUrlParser/useUnifiedTopology options.
 mongoose
-  .connect(db_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  })
+  .connect(db_URI)
   .then(() => {
     console.log("App connected to database");
 
