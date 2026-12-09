@@ -14,20 +14,21 @@ const LocusPlotPanel = ({ assoc, genes, csVariants, credibleSets, tracks, cellLa
 
     const setOf = useMemo(() => {
         const m = new Map();
-        for (const v of csVariants || []) m.set(v.pos38, v.cs_id);
+        for (const v of csVariants || []) m.set(v.variant_hg38, v.cs_id);
         return m;
     }, [csVariants]);
 
     const variants = useMemo(() => assoc.pos.map((p, i) => ({
         pos: p,
-        id: `${assoc.chrom}:${p}_${assoc.nea[i]}/${assoc.ea[i]}`,
+        // the normalised variantID, the same as in the credible sets and the variant annotation
+        id: assoc.variant ? assoc.variant[i] : `${assoc.chrom}:${p}_${assoc.nea[i]}/${assoc.ea[i]}`,
         label: String(assoc.rsid[i]).startsWith("rs") ? assoc.rsid[i] : undefined,
         logP: assoc.log_pvalue[i],
         r2: assoc.r2[i],
         pip: assoc.pip[i],
         ref: p === assoc.ld_ref_pos,
         // set membership is drawn for variants that have a PIP in the plotted data
-        cs: assoc.pip[i] !== null && setOf.has(p) ? setOf.get(p) : undefined,
+        cs: assoc.pip[i] !== null && assoc.variant && setOf.has(assoc.variant[i]) ? setOf.get(assoc.variant[i]) : undefined,
     })), [assoc, setOf]);
 
     const sets = useMemo(() => (credibleSets || []).map((c) => {
@@ -86,7 +87,7 @@ const LocusPlotPanel = ({ assoc, genes, csVariants, credibleSets, tracks, cellLa
                 tracks={plotTracks} highlightGenes={topGenes}
                 exportButtons fileName={fileName}
                 // variants without an rsID cannot be looked up from the plot (their ref/alt order is not known here)
-                onVariantClick={onVariantClick ? (v) => { if (v.label) onVariantClick(v.label); } : undefined}
+                onVariantClick={onVariantClick ? (v) => onVariantClick(v.label || (assoc.variant ? v.id : null)) : undefined}
                 onGeneClick={onGeneClick ? (g) => onGeneClick(g.name) : undefined}
             />
             {tracks ? (
