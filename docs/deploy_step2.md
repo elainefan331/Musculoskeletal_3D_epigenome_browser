@@ -25,7 +25,7 @@ switch is one short restart. The new code does need the new tables: it matches v
 | c | data imports: phenotypes, A31 scores, predicted links | live, old code | about 5 min |
 | (c') | `variant_v2`: 24 chromosomes with the fixed importer, then `--indexes` | live, old code | hours (running separately) |
 | d | code switch, `VARIANT_COLLECTION=variant_v2`, restart | about 10 s down | 1 min |
-| e | frontend publish | live | 2 min |
+| e | frontend publish; release set copied to the backend host (e2, 695 MB) | live | 2 min + copy |
 | f | checks | live | 15 min |
 | g | old `variant` collection removed | only after user approval | |
 
@@ -177,13 +177,35 @@ ssh msk-frontend 'cp /var/www/react-app/index.html ~/react-app-index.html.before
 
 Never `rsync --delete` into `/var/www/react-app` (it holds the 12 GB `igv/` folder).
 
-**Downloads (decision needed):** the Downloads page lists 57 files as "included" and links them under
-`https://3dgenome-api.hsl.harvard.edu/public/downloads/atlas_v1.0/`. Those links work only if the 695 MB set
-(`MSK_browser/data/release/atlas_v1.0/`) is copied to `frontend/public/downloads/atlas_v1.0/` on msk-backend. The
-release README plans that copy for submission. Either copy it now (the tables become public), or deploy as is and
-accept 404 links on the Downloads page until then. Either way, the local set was built before the exports of
-2026-12-09; rebuild its tables (`build_release.py --stages tables,cislink_cs,docs`) and copy the new
-`manifest.json` into `frontend/public/downloads/` before the frontend build.
+### e2. Downloads (data release set)
+
+Recommended: copy the release set, so the Downloads page has no dead links. The page links each "included" file at
+`https://3dgenome-api.hsl.harvard.edu/public/downloads/atlas_v1.0/<path>`, i.e. the files are served by the **backend
+host** from the checkout's `frontend/public/downloads/` (the `/public` static route), not by the frontend nginx.
+`frontend/public/downloads/atlas_v*` is git-ignored; `manifest.json` next to it is tracked and comes with the code.
+
+- Source: workstation2 `MSK_browser/data/release/atlas_v1.0/`, rebuilt 2026-12-09 from the exports of that day
+  (`build_release.py --stages tables,cislink_cs,docs`). 57 included files plus README, LICENSE, CHANGELOG,
+  sources.tsv, MD5SUMS, files.txt, manifest.json; **695 MB**. The 175 "listed" files (variant annotation, tracks)
+  and 5 "pending" ones are not in it and are shown without links.
+- Copy (after step d, from workstation2; `.entries.json` is the builder's working file and is not published):
+
+```
+rsync -a --exclude .entries.json MSK_browser/data/release/atlas_v1.0/ \
+  msk-backend:/home/3dgenome/msk_atlas/Musculoskeletal_3D_epigenome_browser/frontend/public/downloads/atlas_v1.0/
+```
+
+- Check on msk-backend (every file present in the set must match MD5SUMS; expect 57 lines "OK" and no FAILED):
+
+```
+cd /home/3dgenome/msk_atlas/Musculoskeletal_3D_epigenome_browser/frontend/public/downloads/atlas_v1.0
+awk '{print $2}' MD5SUMS | while read f; do [ -f "$f" ] && grep -F "  $f" MD5SUMS; done | md5sum -c | grep -c ': OK$'
+du -sh .                                                     # 695M
+grep -m2 -E '"(release|generated)"' manifest.json ../manifest.json   # same release and date in the set and in the site's copy
+```
+
+- Then open `/downloads` on the site and download two files (a TSV and `MD5SUMS`); their MD5 must match.
+- Rollback: delete the `atlas_v1.0/` directory on the server (the page then shows dead links again).
 
 ## f. Checks (production)
 
