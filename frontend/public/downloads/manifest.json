@@ -8,7 +8,7 @@
  "totals": {
   "included": {
    "files": 57,
-   "bytes": 727267323
+   "bytes": 727395508
   },
   "listed": {
    "files": 175,
@@ -156,7 +156,7 @@
    "licence": "CC BY 4.0",
    "status": "included",
    "size": 2538844,
-   "md5": "b8f941a35db5b17669e8e51d0130cf07",
+   "md5": "66cdf8090d12a4f6560c5f6b19f327d0",
    "date": "2026-12-09",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -243,7 +243,7 @@
    "licence": "CC BY 4.0",
    "status": "included",
    "size": 2284824,
-   "md5": "c69243c00f5faacf00c2cfa59b63e8d9",
+   "md5": "2977444a738c63119ab766015596d652",
    "date": "2026-12-09",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -330,7 +330,7 @@
    "licence": "CC BY 4.0",
    "status": "included",
    "size": 3188584,
-   "md5": "1d186045ae83d2dcfdaabf8c0815cd97",
+   "md5": "d68b02af289b0888908a606b5232da70",
    "date": "2026-12-09",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -417,7 +417,7 @@
    "licence": "CC BY 4.0",
    "status": "included",
    "size": 1838717,
-   "md5": "6091c51e032c56303e8f6ae62218347d",
+   "md5": "0133bb7c3f3a5989211afb0d2d261140",
    "date": "2026-12-09",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -504,7 +504,7 @@
    "licence": "CC BY 4.0",
    "status": "included",
    "size": 4230727,
-   "md5": "3c99a99919373457957a00e815fbb010",
+   "md5": "8d3feef0b0ad970366d69e6266fee2b1",
    "date": "2026-12-09",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -558,8 +558,8 @@
    "analysis": "A8 (CisLink v1.5.0)",
    "licence": "CC BY 4.0",
    "status": "included",
-   "size": 23002499,
-   "md5": "c51e28710925a46c2d061481e2902e53",
+   "size": 23002250,
+   "md5": "eb0725fe024b0d0a09a89b13da564dd4",
    "date": "2026-12-09",
    "columns": [
     "variant_id",
@@ -578,8 +578,8 @@
    "analysis": "A8 (CisLink v1.5.0)",
    "licence": "CC BY 4.0",
    "status": "included",
-   "size": 23066772,
-   "md5": "412d2e29ecc220bad0fa18f583a44218",
+   "size": 23066664,
+   "md5": "5a4d8f2c176433d05d4ecef3ce830a8e",
    "date": "2026-12-09",
    "columns": [
     "variant_id",
@@ -598,8 +598,8 @@
    "analysis": "A8 (CisLink v1.5.0)",
    "licence": "CC BY 4.0",
    "status": "included",
-   "size": 23091329,
-   "md5": "dce7c9be9856496ebde4e8aac5e559eb",
+   "size": 23091066,
+   "md5": "b8147407d2ef916509ee6591521ab4fa",
    "date": "2026-12-09",
    "columns": [
     "variant_id",
@@ -618,8 +618,8 @@
    "analysis": "A8 (CisLink v1.5.0)",
    "licence": "CC BY 4.0",
    "status": "included",
-   "size": 23045411,
-   "md5": "c39a96291425b769a980525a71dbaa44",
+   "size": 23045093,
+   "md5": "8bcda8b006ce7e5f4d1aded217101903",
    "date": "2026-12-09",
    "columns": [
     "variant_id",
@@ -638,8 +638,8 @@
    "analysis": "A8 (CisLink v1.5.0)",
    "licence": "CC BY 4.0",
    "status": "included",
-   "size": 23105974,
-   "md5": "ff79253fc5f8677e81262d4cbcc8053b",
+   "size": 23105690,
+   "md5": "faac78da101c1a2b6412e45a6a875333",
    "date": "2026-12-09",
    "columns": [
     "variant_id",
@@ -939,8 +939,8 @@
    "analysis": "release",
    "licence": "CC BY 4.0",
    "status": "included",
-   "size": 53454,
-   "md5": "0c80111426e9716c2efb6e140c690f51",
+   "size": 53876,
+   "md5": "9d73ba422364a9b4cba34f4fa7e94a90",
    "date": "2026-12-09",
    "columns": []
   },
@@ -1777,8 +1777,8 @@
    "analysis": "A8, A11, A12",
    "licence": "CC BY 4.0",
    "status": "included",
-   "size": 3375447,
-   "md5": "f5c434cece25fa5ac4c6e11091bc14ae",
+   "size": 3391413,
+   "md5": "4a125a09b81cc70670ce079d9adace19",
    "date": "2026-12-09",
    "columns": [
     "phenotype_id",
@@ -1804,7 +1804,8 @@
     "rank",
     "is_nearest",
     "above_70pct_recall",
-    "above_50pct_recall"
+    "above_50pct_recall",
+    "capped_gt1000"
    ]
   },
   {
@@ -1815,8 +1816,8 @@
    "analysis": "A8",
    "licence": "CC BY 4.0",
    "status": "included",
-   "size": 18775004,
-   "md5": "0d2498ea1ad4ef15323775820a99a181",
+   "size": 18866225,
+   "md5": "f0246fea4a65611d2909a025fd2e9d67",
    "date": "2026-12-09",
    "columns": [
     "phenotype_id",
@@ -1842,7 +1843,8 @@
     "rank",
     "is_nearest",
     "above_70pct_recall",
-    "above_50pct_recall"
+    "above_50pct_recall",
+    "capped_gt1000"
    ]
   },
   {
@@ -1853,8 +1855,8 @@
    "analysis": "phenotype search",
    "licence": "CC BY 4.0",
    "status": "included",
-   "size": 556103,
-   "md5": "d8f73c95af5b5a011bd2f1d4d187e1ea",
+   "size": 573610,
+   "md5": "d48020c28a35bd3634d7db956d64443b",
    "date": "2026-12-09",
    "columns": [
     "phenotype_id",
@@ -1872,7 +1874,8 @@
     "lead_chisq_marginal",
     "region",
     "locus_id",
-    "nearest_gene"
+    "nearest_gene",
+    "capped_gt1000"
    ]
   },
   {
@@ -1883,8 +1886,8 @@
    "analysis": "phenotype search; normalisation A22 section 11",
    "licence": "CC BY 4.0",
    "status": "included",
-   "size": 3878068,
-   "md5": "223d1a58dc671e82e76c6f0bcfe5226f",
+   "size": 3882359,
+   "md5": "4f884c247b4b224ed509757340ee9791",
    "date": "2026-12-09",
    "note": "Credible sets: eBMD from the UK Biobank fine-mapping release 1.1 (Kanai et al. 2021; Weissbrod et al. 2020); the other phenotypes fine-mapped by the atlas with SuSiE-RSS and UK Biobank LD. Cite also the original GWAS of each phenotype (phenotypes.tsv) and the Musculoskeletal Knowledge Portal (mskkp.org) for the phenotype list.",
    "columns": [
@@ -1913,7 +1916,8 @@
     "beta_posterior",
     "LD_HWE",
     "LD_SV",
-    "locus_id"
+    "locus_id",
+    "variant_hg38_merged"
    ]
   },
   {
@@ -1925,7 +1929,7 @@
    "licence": "CC BY 4.0",
    "status": "included",
    "size": 148405,
-   "md5": "db84978f8f58c5cf4755428870b27c40",
+   "md5": "a08c3c566d1f91d7f4a7301dc925c39a",
    "date": "2026-12-09",
    "note": "GRCh38; 1-based positions",
    "columns": [
