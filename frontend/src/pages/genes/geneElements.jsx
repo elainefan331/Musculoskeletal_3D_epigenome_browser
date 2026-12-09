@@ -138,7 +138,7 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
                                         <td>{e.extended_rank_in_gene === undefined ? "" : <>{e.extended_rank_in_gene} <span className="gene-elements-muted">of {e.n_elements_of_gene}</span></>}</td>
                                         <td>
                                             {(e.variants || []).map((v, i) => (
-                                                <span key={`${v.variant_hg38}-${v.locus_id}-${v.cs_id}-${i}`}>
+                                                <span key={`${v.variant_hg38}-${v.locus_id}-${v.cs_id}`}>
                                                     {i > 0 ? "; " : ""}
                                                     <Link className="phenotype-link" to={`/loci/${v.locus_id}?celltype=${celltype}`}
                                                         title={`${v.phenotype_id}, credible set ${v.cs_id}, PIP ${v.pip.toFixed(2)}`}>
