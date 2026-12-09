@@ -17,6 +17,12 @@ const Navigation = () => {
         <NavLink className="nav-bar-link" to="/phenotypes">
           Phenotypes
         </NavLink>
+        <NavLink className="nav-bar-link" to="/downloads">
+          Downloads
+        </NavLink>
+        <NavLink className="nav-bar-link" to="/api">
+          API
+        </NavLink>
         <NavLink className="nav-bar-link" to="/about">
           About
         </NavLink>

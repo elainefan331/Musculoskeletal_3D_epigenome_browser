@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Write frontend/public/api/openapi.json, the description of the public /v1 API, with example responses taken from a
+running backend (lists shortened to two items, long arrays to five values).
+
+usage: build_openapi.py <backend base URL, e.g. http://localhost:5555> [output]
+"""
+import json
+import sys
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+BASE = sys.argv[1].rstrip("/")
+OUT = Path(sys.argv[2] if len(sys.argv) > 2 else Path(__file__).resolve().parents[2] / "frontend/public/api/openapi.json")
+CELLS = ["hMSC", "Osteoblast", "Osteocyte", "Myoblast", "Myotube"]
+
+P_CELL = {"name": "cell", "in": "query", "required": True, "schema": {"type": "string", "enum": CELLS}, "description": "cell type"}
+P_CELL_OPT = dict(P_CELL, required=False, description="cell type (optional filter)")
+P_LIMIT = {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 100}, "description": "items per page"}
+P_OFFSET = {"name": "offset", "in": "query", "schema": {"type": "integer", "minimum": 0, "default": 0}, "description": "items to skip"}
+def P_PATH(name, desc, example):
+    return {"name": name, "in": "path", "required": True, "schema": {"type": "string"}, "description": desc, "example": example}
+
+REGION = P_PATH("region", "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb (100 kb for variants)", "chr11:68300000-68500000")
+
+# path, summary, description, parameters, example request (path with query)
+ENDPOINTS = [
+    ("/version", "API and data versions", "Version of the API, the data release, genome build and gene annotation.", [], "/v1/version"),
+    ("/cells", "Cell types", "The five cell types and the names used by the `cell` parameter.", [], "/v1/cells"),
+    ("/phenotypes", "Phenotypes", "The fine-mapped phenotypes (paginated).", [P_LIMIT, P_OFFSET], "/v1/phenotypes?limit=2"),
+    ("/phenotypes/{id}", "One phenotype and its loci", "The phenotype and its loci, each with its top-ranked gene per cell type and its candidate genes.",
+     [P_PATH("id", "phenotype identifier, e.g. eBMD", "eBMD")], "/v1/phenotypes/eBMD"),
+    ("/loci/{id}", "One locus", "The locus, its phenotype, the credible-set variants with PIP, and the Hi-C evidence of each credible set. Candidate genes: /loci/{id}/genes.",
+     [P_PATH("id", "locus identifier, e.g. eBMD_L0356", "eBMD_L0356")], "/v1/loci/eBMD_L0356"),
+    ("/loci/{id}/assoc", "Association statistics of a locus", "Positions, P values, LD r² to the reference variant and PIP of the variants drawn in the regional plot.",
+     [P_PATH("id", "locus identifier", "eBMD_L0356")], "/v1/loci/eBMD_L0356/assoc"),
+    ("/loci/{id}/genes", "Candidate genes of a locus", "Candidate genes of each credible set with CisLink-Base, PoPS and the website ranking (paginated).",
+     [P_PATH("id", "locus identifier", "eBMD_L0356"), P_CELL_OPT, P_LIMIT, P_OFFSET], "/v1/loci/eBMD_L0356/genes?cell=Osteoblast&limit=2"),
+    ("/genes/{id}", "One gene", "Gene record, coding variants (final variant annotation), GWAS Catalog associations naming the gene, and the loci where it is a candidate.",
+     [P_PATH("id", "gene symbol or Ensembl gene ID", "LRP5")], "/v1/genes/LRP5"),
+    ("/genes/{id}/elements", "Cis-regulatory elements of a gene", "Promoter, proximal and distal (significant Hi-C interaction) elements of the gene in a cell type, with fine-mapped variants inside them; loops in the gene's window (paginated elements).",
+     [P_PATH("id", "gene symbol or Ensembl gene ID", "LRP5"), P_CELL, P_LIMIT, P_OFFSET], "/v1/genes/LRP5/elements?cell=Osteoblast&limit=2"),
+    ("/genes/{id}/expression", "Expression of a gene", "TPM and within-cell percentile in the five cell types (TPM is not comparable between cell types).",
+     [P_PATH("id", "gene symbol or Ensembl gene ID", "LRP5")], "/v1/genes/LRP5/expression"),
+    ("/variants/{id}", "One variant", "Annotation of the variant (all alleles), the credible sets that contain it, its candidate element, the genes linked to it in the cell type (element pairs, bin-level contacts, CisLink) and loops with an anchor at it.",
+     [P_PATH("id", "rsID or chr-pos-ref-alt", "rs2298684"), P_CELL], "/v1/variants/rs2298684?cell=Myoblast"),
+    ("/regions/{region}/elements", "Element-gene pairs in a region", "Pairs whose candidate element overlaps the region (0-based element starts) in a cell type (paginated).",
+     [REGION, P_CELL, P_LIMIT, P_OFFSET], "/v1/regions/chr11:68300000-68500000/elements?cell=Osteoblast&limit=2"),
+    ("/regions/{region}/interactions", "Promoter contacts in a region", "Significant promoter contacts at 5-kb resolution whose bin overlaps the region, including bins without a candidate element (paginated).",
+     [REGION, P_CELL, P_LIMIT, P_OFFSET], "/v1/regions/chr11:68300000-68500000/interactions?cell=Osteoblast&limit=2"),
+    ("/regions/{region}/loops", "Loops in a region", "HiCCUPS loops with an anchor overlapping the region (paginated).",
+     [REGION, P_CELL, P_LIMIT, P_OFFSET], "/v1/regions/chr11:68300000-68500000/loops?cell=Osteoblast&limit=2"),
+    ("/regions/{region}/variants", "Variants in a region", "Annotated dbSNP 157 variants in a region of at most 100 kb (paginated). Available once the final variant annotation is loaded (503 before).",
+     [REGION, P_LIMIT, P_OFFSET], "/v1/regions/chr21:37070000-37075000/variants?limit=2"),
+]
+
+
+def shorten(x, depth=0):
+    if isinstance(x, list):
+        if x and all(isinstance(v, (int, float)) for v in x):
+            return x[:5]
+        return [shorten(v, depth + 1) for v in x[:2]]
+    if isinstance(x, dict):
+        return {k: shorten(v, depth + 1) for k, v in x.items()}
+    return x
+
+
+def main():
+    paths = {}
+    for p, summary, desc, params, example in ENDPOINTS:
+        with urllib.request.urlopen(BASE + urllib.parse.quote(example, safe="/?=&:")) as r:
+            body = json.load(r)
+        paths["/v1" + p] = {"get": {
+            "summary": summary, "description": desc, "parameters": params,
+            "x-example-request": example,
+            "responses": {
+                "200": {"description": "OK", "content": {"application/json": {"example": shorten(body)}}},
+                "400": {"description": "Invalid parameter (the message lists allowed values where relevant)", "content": {"application/json": {"example": {"error": {"status": 400, "message": "Unknown cell 'Bone'", "allowed": CELLS}}}}},
+                "404": {"description": "Not found"}, "429": {"description": "Rate limit exceeded (120 requests per minute per address)"},
+            }}}
+    spec = {
+        "openapi": "3.0.3",
+        "info": {"title": "MSK 3D Epigenome Atlas API", "version": "1.0.0",
+                 "description": "Read-only JSON API of the MSK 3D Epigenome Atlas. GRCh38; GENCODE v29 protein-coding genes. "
+                                "Element and bin starts are 0-based (end exclusive), variant and TSS positions 1-based. "
+                                "List endpoints are paginated with limit (max 1000) and offset. Limit: 120 requests per minute per address; "
+                                "for bulk access use the download files. Data licence: CC BY 4.0.",
+                 "license": {"name": "CC BY 4.0 (data)", "url": "https://creativecommons.org/licenses/by/4.0/"}},
+        "servers": [{"url": "https://3dgenome-api.hsl.harvard.edu"}],
+        "paths": paths,
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(spec, indent=1))
+    print(f"wrote {OUT} ({len(paths)} endpoints)")
+
+
+if __name__ == "__main__":
+    main()

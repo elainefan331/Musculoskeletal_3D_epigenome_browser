@@ -1,0 +1,579 @@
+#!/usr/bin/env python
+"""Assemble a versioned download set of the MSK 3D Epigenome Atlas (specification: A33 in the manuscript repository).
+
+The set is written to <out>/atlas_v<version>/ and described by manifest.json, which the website's Downloads page
+reads (a copy goes to frontend/public/downloads/manifest.json). Small and medium tables are written into the set;
+large files (variant annotation, signal tracks, Hi-C maps) are only listed, with their source path, size, MD5 and the
+path they will have in the set, and are copied with --copy-large when the set is released.
+
+Every file has an entry with: path, category, description, format, source analysis and date, size, MD5, licence,
+status ("included", "listed": to be copied at release, "pending": waits for a decision or an analysis) and a data
+dictionary (columns, types, units, coordinate convention).
+
+usage: build_release.py --data <MSK_browser/data> --out <release dir> [--version 1.0] [--server-tracks tsv]
+                        [--stages all|tables,cislink_cs,large,hic,docs] [--copy-large] [--workers 4]
+Needs pandas. Re-running overwrites the files it writes; nothing outside the set is changed.
+"""
+import argparse
+import datetime as dt
+import gzip
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import pandas as pd
+
+CELLS = ["hMSC", "Osteoblast", "Osteocyte", "Myoblast", "Myotube"]
+# names used by the analyses: Hi-C exports, loop calls, CisLink runs, candidate-element sets
+HIC = {"hMSC": "hMSC", "Osteoblast": "OB13", "Osteocyte": "cultOC", "Myoblast": "MB", "Myotube": "MT"}
+CISLINK = {"hMSC": "hMSC", "Osteoblast": "osteoblast", "Osteocyte": "osteocyte", "Myoblast": "myoblast", "Myotube": "myotube"}
+ELEMENT_SET = {"hMSC": "tier1c_hMSC", "Osteoblast": "tier1c_osteoblast", "Osteocyte": "tier1c_osteocyte",
+               "Myoblast": "tier1c_myoblast_gw", "Myotube": "tier1c_myotube_gw"}
+CHROMS = [str(c) for c in range(1, 23)] + ["X", "Y"]
+LICENCE = "CC BY 4.0"
+
+COORD_BED = "GRCh38; 0-based start, end exclusive (BED convention)"
+COORD_1 = "GRCh38; 1-based positions"
+OSTEOCYTE_NOTE = ("Osteocyte = osteocyte-lineage cells: immature, SOST-negative cells (cultured cells for Hi-C; "
+                  "ENCODE H9-derived cells for chromatin tracks)")
+
+# ---------------------------------------------------------------------------------------------------------------
+# data dictionaries: column -> (type, description)
+D = {}
+D["phenotypes"] = {
+    "phenotype_id": ("string", "identifier used by the website"), "name": ("string", "phenotype name"),
+    "synonyms": ("string", "names and abbreviations, separated by |"), "category": ("string", "phenotype group"),
+    "tier": ("integer", "1: passed all inclusion rules; 2: fine-mapped but did not pass the cell-type enrichment rule"),
+    "mskkp_phenotype": ("string", "identifier in the Musculoskeletal Knowledge Portal (mskkp.org)"),
+    "efo": ("string", "Experimental Factor Ontology term"),
+    "finemapping": ("string", "source of the credible sets"), "finemapping_n": ("integer", "GWAS sample size of the fine-mapping"),
+    "locus_plot_sumstats": ("string", "summary statistics drawn on the locus page"),
+    "ranking": ("string", "default gene ranking of the phenotype on the website"),
+    "n_loci": ("integer", "loci"), "n_credible_sets": ("integer", "95% credible sets"),
+}
+D["loci"] = {
+    "phenotype_id": ("string", "phenotype"), "locus_id": ("string", "locus identifier"), "chrom": ("string", "chromosome"),
+    "start": ("integer", "first credible-set lead variant position, 1-based"), "end": ("integer", "last credible-set lead variant position, 1-based"),
+    "n_credible_sets": ("integer", "credible sets merged into the locus (leads within 1 Mb)"),
+    "region": ("string", "fine-mapping region (chr:start-end)"),
+    "lead_variant_hg38": ("string", "lead variant chr-pos-ref-alt as written by the fine-mapping"),
+    "lead_rsid": ("string", "rsID of the lead variant"), "lead_chisq_marginal": ("float", "marginal chi-square of the lead variant"),
+}
+CS_COLS = {
+    "phenotype_id": ("string", "phenotype"), "cs_uid": ("string", "credible-set identifier (phenotype|region|set)"),
+    "region": ("string", "fine-mapping region"), "cs_id": ("integer", "set number within the region"),
+    "variant": ("string", "variant as written by the fine-mapping (GRCh37 for eBMD release)"),
+    "variant_hg38": ("string", "chr-pos-allele1-allele2 as written by the fine-mapping (allele1 is not always the reference)"),
+    "variant_hg38_norm": ("string", "the same variant left-aligned and trimmed against GRCh38 (bcftools norm), with the reference allele first; joins to the variant annotation"),
+    "pos38_norm": ("integer", "position of variant_hg38_norm"), "alleles_swapped": ("boolean", "allele1 was the alternative allele"),
+    "orientation_source": ("string", "how the reference allele was determined"),
+    "rsid": ("string", "rsID"), "chr38": ("string", "chromosome"), "pos38": ("integer", "GRCh38 position, 1-based"),
+    "pos19": ("integer", "GRCh37 position"), "allele1": ("string", "first allele"), "allele2": ("string", "second allele"),
+    "maf": ("float", "minor allele frequency"), "beta_marginal": ("float", "marginal effect"), "se_marginal": ("float", "standard error"),
+    "chisq_marginal": ("float", "marginal chi-square"), "pip": ("float", "posterior inclusion probability (SuSiE)"),
+    "pip_finemap": ("float", "PIP from FINEMAP (eBMD release only)"), "beta_posterior": ("float", "posterior effect"),
+    "LD_HWE": ("boolean", "in LD with a variant failing HWE (eBMD release)"), "LD_SV": ("boolean", "in LD with a structural variant (eBMD release)"),
+    "locus_id": ("string", "locus"),
+}
+D["credible_sets"] = CS_COLS
+D["credible_set_summary"] = {
+    "phenotype_id": ("string", "phenotype"), "cs_uid": ("string", "credible set"), "chrom": ("string", "chromosome"),
+    "n_variants": ("integer", "variants in the 95% set"), "max_pip": ("float", "largest PIP"), "pip_sum": ("float", "sum of PIPs"),
+    "span_kb": ("float", "span of the set in kb"), "low_conf": ("boolean", "set flagged as lower confidence"),
+    "lead_variant_hg38": ("string", "lead variant"), "lead_rsid": ("string", "rsID of the lead"),
+    "lead_pos38": ("integer", "GRCh38 position of the lead"), "lead_pos19": ("integer", "GRCh37 position of the lead"),
+    "lead_chisq_marginal": ("float", "chi-square of the lead"), "region": ("string", "fine-mapping region"),
+    "locus_id": ("string", "locus"), "nearest_gene": ("string", "protein-coding gene nearest to the lead"),
+}
+D["candidate_genes"] = {
+    "phenotype_id": ("string", "phenotype"), "driver_variant": ("string", "variant with the highest PIP-weighted CisLink-Base score for the gene in the set"),
+    "driver_variant_norm": ("string", "driver variant, normalised as variant_hg38_norm"),
+    "gene": ("string", "candidate gene (GENCODE v29 protein-coding, TSS within 1 Mb)"),
+    "score": ("float", "CisLink-Base score of the driver variant for the gene (0-1)"), "tss": ("integer", "TSS used by CisLink"),
+    "distance": ("integer", "distance from the driver variant to the TSS (bp)"), "cs_uid": ("string", "credible set"),
+    "locus_id": ("string", "locus"), "driver_pip": ("float", "PIP of the driver variant"),
+    "cislink_pip": ("float", "PIP-weighted CisLink-Base score of the gene over the set"),
+    "cell": ("string", "cell type of the CisLink run (hMSC, osteoblast, osteocyte, myoblast, myotube)"),
+    "used_all_variants": ("boolean", "the set has no variant with PIP > 0.1, so all variants were used"),
+    "pops": ("float", "PoPS score"), "pops_z": ("float", "PoPS z-score within the phenotype"),
+    "combined": ("float", "combined score (PoPS x CisLink-Base) used for the default ranking"),
+    "rank_cislink": ("integer", "rank by cislink_pip within the set"), "rank_combined": ("integer", "rank by combined"),
+    "rank_pops": ("integer", "rank by PoPS"), "agree_top2": ("boolean", "CisLink and PoPS agree on the top two"),
+    "rank": ("integer", "rank in the phenotype's default ranking (website)"), "is_nearest": ("boolean", "nearest gene to the lead"),
+    "above_70pct_recall": ("boolean", "score above the CisLink 70%-recall threshold"),
+    "above_50pct_recall": ("boolean", "score above the CisLink 50%-recall threshold"),
+}
+D["cislink_cs"] = {
+    "variant_id": ("string", "credible-set variant, normalised (joins to variant_hg38_norm and to the variant annotation)"),
+    "variant_finemap": ("string", "the variant as written by the fine-mapping (variant_hg38)"),
+    "gene": ("string", "protein-coding gene with a TSS within 1 Mb"),
+    "distance": ("integer", "distance from the variant to the nearest scored TSS of the gene (bp)"),
+    "cislink_base": ("float", "CisLink-Base score (highest over the gene's transcripts)"),
+    "cislink_extended": ("float", "CisLink-Extended score (highest over the gene's transcripts); not comparable between cell types"),
+}
+D["loops"] = {
+    "chr1": ("string", "chromosome of anchor 1 (chr-prefixed)"), "x1": ("integer", "anchor 1 start, 0-based"), "x2": ("integer", "anchor 1 end, exclusive"),
+    "chr2": ("string", "chromosome of anchor 2"), "y1": ("integer", "anchor 2 start, 0-based"), "y2": ("integer", "anchor 2 end, exclusive"),
+    "name": ("string", "unused (.)"), "score": ("string", "unused (.)"), "strand1": ("string", "unused"), "strand2": ("string", "unused"),
+    "color": ("string", "Juicer colour"), "observed": ("float", "observed contacts of the peak pixel"),
+    "expectedBL": ("float", "expected, bottom-left donut"), "expectedDonut": ("float", "expected, donut"),
+    "expectedH": ("float", "expected, horizontal"), "expectedV": ("float", "expected, vertical"),
+    "fdrBL": ("float", "FDR, bottom-left"), "fdrDonut": ("float", "FDR, donut"), "fdrH": ("float", "FDR, horizontal"), "fdrV": ("float", "FDR, vertical"),
+    "numCollapsed": ("integer", "pixels merged into the loop"), "centroid1": ("integer", "centroid of anchor 1"),
+    "centroid2": ("integer", "centroid of anchor 2"), "radius": ("integer", "cluster radius (bp)"),
+}
+D["union_loops"] = {
+    "union_id": ("string", "loop identifier in the union of the five cell types"), "chr": ("string", "chromosome"),
+    "x1": ("integer", "anchor 1 start, 0-based"), "x2": ("integer", "anchor 1 end"), "chr2": ("string", "chromosome of anchor 2"),
+    "y1": ("integer", "anchor 2 start"), "y2": ("integer", "anchor 2 end"), "res": ("integer", "resolution of the union loop (bp)"),
+    "called_res_<cell>": ("integer", "resolution at which the cell type called the loop; empty if not called (OB13 = Osteoblast, cultOC = Osteocyte, MB = Myoblast, MT = Myotube)"),
+    "n_cells": ("integer", "cell types calling the loop"),
+    "enr_<cell>": ("float", "peak enrichment (observed/expected donut) at depth-matched coverage"),
+    "class": ("string", "shared / bone lineage / muscle / other, by enrichment (A3)"),
+}
+D["elements"] = {
+    "chr": ("string", "chromosome"), "start": ("integer", "element start, 0-based"), "end": ("integer", "element end, exclusive"),
+    "signal": ("float", "accessibility signal of the element (CisLink candidate-element caller; scale differs between cell types)"),
+}
+EG = {
+    "gene": ("string", "gene (GENCODE v29 protein-coding)"), "chr": ("string", "chromosome"),
+    "tss": ("integer", "TSS of the gene nearest to the element (1-based); every transcript TSS is a promoter, as in CisLink"),
+    "el_start": ("integer", "candidate element start, 0-based"), "el_end": ("integer", "candidate element end, exclusive"),
+    "el_signal": ("float", "accessibility signal of the element"),
+    "class": ("string", "promoter: element within 1 kb of a TSS of the gene; proximal: 1-10 kb from the nearest TSS (no test); distal: significant Hi-C interaction with a promoter bin of the gene, 10 kb - 1 Mb"),
+    "distance": ("integer", "element centre to the nearest TSS (bp)"),
+    "hic_count": ("integer", "Hi-C contacts (5-kb bins for distal, 2-kb bins for proximal)"),
+    "hic_ratio": ("float", "observed / expected contacts for the distance"),
+    "q": ("float", "FitHiC2 q value (Benjamini-Hochberg over all testable promoter pairs); distal pairs, all < 0.05"),
+    "loop": ("boolean", "the pair lies on a HiCCUPS loop"), "tested": ("integer", "1 when the pair was tested by FitHiC2"),
+    "tss_contact": ("integer", "distal pairs: the TSS whose promoter bin is in contact (smallest q)"),
+    "distance_contact": ("integer", "distal pairs: element centre to tss_contact (bp)"),
+    "n_tss": ("integer", "TSSs of the gene"), "n_promoter_bins": ("integer", "5-kb bins holding a TSS of the gene"),
+}
+D["element_gene"] = EG
+D["promoter_contacts"] = {
+    "chr": ("string", "chromosome"), "bin_start": ("integer", "5-kb bin start, 0-based (the end of the pair away from the promoter)"),
+    "bin_end": ("integer", "bin end, exclusive"), "gene": ("string", "gene"),
+    "tss": ("integer", "TSS in the promoter bin in contact (smallest q when several)"), "distance": ("integer", "bin centre to that TSS (bp)"),
+    "hic_count": ("integer", "contacts"), "hic_ratio": ("float", "observed / expected"), "q": ("float", "FitHiC2 q value (< 0.05)"),
+    "loop": ("boolean", "on a HiCCUPS loop"), "has_element": ("boolean", "a candidate element of the cell type touches the bin"),
+    "other_promoter": ("boolean", "the bin itself holds a TSS"), "same_gene_promoter": ("boolean", "the bin holds a TSS of the same gene"),
+}
+D["interactions_bedpe"] = {
+    "chrom1": ("string", "chromosome"), "start1": ("integer", "candidate element start, 0-based"), "end1": ("integer", "element end"),
+    "chrom2": ("string", "chromosome"), "start2": ("integer", "TSS in contact minus 1 (0-based)"), "end2": ("integer", "TSS in contact"),
+    "name": ("string", "gene"), "score": ("float", "observed / expected contacts"),
+    "strand1": ("string", "."), "strand2": ("string", "."), "q": ("float", "FitHiC2 q value"),
+    "confidence": ("string", "high (q < 0.01 and on a loop) or standard"),
+}
+D["element_gene_scores"] = {
+    "chr": ("string", "chromosome"), "el_start": ("integer", "candidate element start, 0-based"), "el_end": ("integer", "end, exclusive"),
+    "gene": ("string", "gene with a TSS within 1 Mb of the element centre"),
+    "distance_nearest_tss": ("integer", "element centre to the gene's nearest TSS (bp)"),
+    "cislink_extended": ("float", "CisLink-Extended (v1.5.0) scored at the element centre; highest over the gene's transcripts; not comparable between cell types"),
+    "cislink_base": ("float", "CisLink-Base, same conventions (downloads only; not shown on the website)"),
+    "extended_percentile": ("float", "percentile (0-100) of cislink_extended among all pairs of the cell type"),
+    "extended_rank_in_gene": ("integer", "rank of the element among the gene's elements by cislink_extended (1 = highest)"),
+    "n_elements_of_gene": ("integer", "elements scored for the gene"),
+}
+D["predicted_links"] = {
+    "chr": ("string", "chromosome"), "el_start": ("integer", "element start, 0-based"), "el_end": ("integer", "end, exclusive"),
+    "gene": ("string", "gene"), "distance_nearest_tss": ("integer", "element centre to the nearest TSS (bp)"),
+    "cislink_extended": ("float", "CisLink-Extended score"), "extended_percentile": ("float", "percentile in the cell type"),
+    "extended_rank_in_gene": ("integer", "rank in the gene"), "n_elements_of_gene": ("integer", "elements of the gene"),
+    "hic_status": ("string", "Hi-C status of the pair: contact_not_significant, no_contact, other"),
+    "top2": ("boolean", "in the top 2% of the cell type: shown on the website as a predicted link"),
+}
+D["expression"] = {
+    "gene": ("string", "protein-coding gene (GENCODE v29)"),
+    "tpm_<cell>": ("float", "transcripts per million in the RNA-seq used as CisLink input; TPM is not comparable between cell types (different RNA-seq sources)"),
+    "percentile_<cell>": ("integer", "percentile (0-100) of the gene's TPM among the protein-coding genes of the cell type (share with TPM <= this value), as on the website"),
+}
+D["variant_annotation"] = {
+    "Chr": ("string", "chromosome (no chr prefix)"), "Start": ("integer", "first base of the reference allele, 1-based"),
+    "End": ("integer", "last base of the reference allele"), "Ref": ("string", "reference allele (left-aligned, trimmed; bcftools norm)"),
+    "Alt": ("string", "alternative allele"), "RSID": ("string", "dbSNP 157 rsIDs of the allele, comma-separated"),
+    "variantID": ("string", "chr-pos-ref-alt"), "Region_Ensembl": ("string", "position relative to GENCODE v29 protein-coding genes (ANNOVAR)"),
+    "GeneName_Ensembl": ("string", "gene(s); for intergenic variants the flanking genes (NONE if none)"),
+    "GeneInfo_DistNG_Ensembl": ("string", "distances to the flanking genes (intergenic) or transcript details"),
+    "ExonicFunc_Ensembl": ("string", "effect of exonic variants"), "AAChange_Ensembl": ("string", "amino-acid change per transcript"),
+    "1000g_<pop>": ("float", "1000 Genomes allele frequency (ALL, EAS, AMR, AFR, EUR, SAS)"),
+    "gnomAD_<pop>": ("float", "gnomAD v3.1 allele frequency (All, EAS, AMR, AFR, NFE, SAS)"),
+    "chromHMM_<cell>": ("string", "25-state chromatin state (hMSC E026, OB E129, MB E120, MT E121 Roadmap; OC predicted from 12 marks)"),
+    "Element_<cell>": ("string", "candidate element (chr:start-end, 0-based start) that contains the variant; NA if none"),
+}
+D["excluded"] = {"(columns)": ("string", "Chr Start End Ref Alt RSID variantID of dbSNP rows left out of the annotation: other_sequences = placements on alternate contigs and patches; ambiguous = alleles with characters other than A, C, G, T; ref_mismatch_ids = rows whose reference allele did not match GRCh38")}
+
+# ---------------------------------------------------------------------------------------------------------------
+
+
+def md5(path, block=1 << 24):
+    h = hashlib.md5()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(block), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def write_tsv(df, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    df.to_csv(tmp, sep="\t", index=False, compression="gzip" if path.suffix == ".gz" else None, float_format="%.6g")
+    os.replace(tmp, path)
+
+
+class Release:
+    def __init__(self, a):
+        self.data = Path(a.data)
+        self.version = a.version
+        self.root = Path(a.out) / f"atlas_v{a.version}"
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.entries_file = self.root / ".entries.json"
+        self.entries = json.loads(self.entries_file.read_text()) if self.entries_file.exists() else {}
+        self.workers = a.workers
+
+    def add(self, rel, category, description, fmt, analysis, dictionary, status="included", source=None, date=None, note=None, size=None, md5sum=None):
+        e = dict(path=rel, category=category, description=description, format=fmt, analysis=analysis, licence=LICENCE,
+                 status=status, dictionary=dictionary)
+        p = self.root / rel
+        if status == "included":
+            e["size"] = p.stat().st_size
+            e["md5"] = md5(p)
+            e["date"] = date or dt.date.fromtimestamp(p.stat().st_mtime).isoformat()
+        else:
+            e["size"] = size
+            e["md5"] = md5sum
+            e["date"] = date
+        if source:
+            e["source"] = str(source)
+        if note:
+            e["note"] = note
+        self.entries[rel] = e
+        self.entries_file.write_text(json.dumps(self.entries, indent=1))
+
+    # -- phenotype search ------------------------------------------------------------------------------------
+    def phenotype_tables(self):
+        sys.path.insert(0, str(self.data / "phenotype_search/scripts"))
+        from trait_config import TRAITS  # noqa: E402
+        ps = self.data / "phenotype_search"
+        missing = [t for t in TRAITS if not (ps / t / "export_norm").is_dir()]
+        if missing:
+            print("normalised exports missing for", missing, "-> phenotype tables pending", file=sys.stderr)
+            for name in ["phenotypes.tsv", "loci.tsv", "credible_sets.tsv.gz", "credible_set_summary.tsv", "candidate_genes.tsv.gz", "candidate_genes_all.tsv.gz"]:
+                self.add(f"phenotypes/{name}", "Phenotypes and loci", name, "TSV", "A22 section 11 (normalised exports)", {}, status="pending",
+                         note="waits for the normalised fine-mapping exports (export_norm) of all 11 phenotypes")
+            return False
+        frames = {k: [] for k in ["phenotypes", "loci", "credible_sets", "credible_set_summary", "locus_genes"]}
+        for t in TRAITS:
+            ex = ps / t / "export_norm"
+            for k in frames:
+                x = pd.read_csv(ex / f"{k}.tsv", sep="\t", low_memory=False)
+                if k != "phenotypes":
+                    x.insert(0, "phenotype_id", t)
+                frames[k].append(x)
+        out = self.root / "phenotypes"
+        cite = ("Credible sets: eBMD from the UK Biobank fine-mapping release 1.1 (Kanai et al. 2021; Weissbrod et al. 2020); "
+                "the other phenotypes fine-mapped by the atlas with SuSiE-RSS and UK Biobank LD. Cite also the original GWAS "
+                "of each phenotype (phenotypes.tsv) and the Musculoskeletal Knowledge Portal (mskkp.org) for the phenotype list.")
+        write_tsv(pd.concat(frames["phenotypes"]), out / "phenotypes.tsv")
+        self.add("phenotypes/phenotypes.tsv", "Phenotypes and loci", "The 11 fine-mapped phenotypes (Tier 1 and the two Tier 2 phenotypes with full fine-mapping)", "TSV", "phenotype search (A8, A11, A12)", D["phenotypes"], note=cite)
+        write_tsv(pd.concat(frames["loci"]), out / "loci.tsv")
+        self.add("phenotypes/loci.tsv", "Phenotypes and loci", "Loci of each phenotype", "TSV", "phenotype search", D["loci"], note=COORD_1)
+        write_tsv(pd.concat(frames["credible_sets"]), out / "credible_sets.tsv.gz")
+        self.add("phenotypes/credible_sets.tsv.gz", "Phenotypes and loci", "95% credible-set variants with PIP", "TSV (gzip)", "phenotype search; normalisation A22 section 11", D["credible_sets"], note=cite)
+        write_tsv(pd.concat(frames["credible_set_summary"]), out / "credible_set_summary.tsv")
+        self.add("phenotypes/credible_set_summary.tsv", "Phenotypes and loci", "One row per credible set", "TSV", "phenotype search", D["credible_set_summary"])
+        write_tsv(pd.concat(frames["locus_genes"]), out / "candidate_genes.tsv.gz")
+        self.add("phenotypes/candidate_genes.tsv.gz", "Phenotypes and loci", "Candidate genes of each credible set and cell type with CisLink-Base, PoPS and the website ranking", "TSV (gzip)", "A8, A11, A12", D["candidate_genes"])
+        allg = []
+        for t in TRAITS:
+            x = pd.read_csv(ps / t / "export_norm/locus_genes_all.tsv.gz", sep="\t", low_memory=False)
+            x.insert(0, "phenotype_id", t)
+            allg.append(x)
+        write_tsv(pd.concat(allg), out / "candidate_genes_all.tsv.gz")
+        self.add("phenotypes/candidate_genes_all.tsv.gz", "Phenotypes and loci", "All candidate genes within 1 Mb of each credible set (not only the top-ranked ones), same columns", "TSV (gzip)", "A8", D["candidate_genes"])
+        return True
+
+    # -- CisLink scores of credible-set variants (A8 feature tables) -----------------------------------------
+    def cislink_cs(self):
+        sys.path.insert(0, str(self.data / "phenotype_search/scripts"))
+        from trait_config import TRAITS  # noqa: E402
+        ps = self.data / "phenotype_search"
+        if any(not (ps / t / "export_norm").is_dir() for t in TRAITS):
+            for c in CELLS:
+                self.add(f"cislink_credible_sets/{c}.variant_gene_scores.tsv.gz", "CisLink", f"CisLink scores of credible-set variants, {c}", "TSV (gzip)", "A8", D["cislink_cs"], status="pending", note="waits for the normalised exports")
+            return
+        cs = pd.concat([pd.read_csv(ps / t / "export_norm/credible_sets.tsv", sep="\t", usecols=["variant_hg38", "variant_hg38_norm"]).assign(prefix=TRAITS[t]["features"]) for t in TRAITS])
+        jobs = []
+        for c in CELLS:
+            for prefix, g in cs.groupby("prefix"):
+                jobs.append((c, prefix, str(ps / "cislink" / f"{prefix}_{CISLINK[c]}_ext.features.tsv"), sorted(set(g.variant_hg38))))
+        with ProcessPoolExecutor(self.workers) as ex:
+            parts = list(ex.map(_score_part, jobs))
+        norm = cs.drop_duplicates("variant_hg38").set_index("variant_hg38").variant_hg38_norm
+        for c in CELLS:
+            x = pd.concat([p for (cc, p) in parts if cc == c])
+            x = x.groupby(["variant_finemap", "gene"], as_index=False).agg(distance=("distance", "min"), cislink_base=("cislink_base", "max"), cislink_extended=("cislink_extended", "max"))
+            x.insert(0, "variant_id", x.variant_finemap.map(norm))
+            x = x.sort_values(["variant_id", "gene"])
+            rel = f"cislink_credible_sets/{c}.variant_gene_scores.tsv.gz"
+            write_tsv(x, self.root / rel)
+            self.add(rel, "CisLink", f"CisLink-Base and CisLink-Extended scores of every credible-set variant (11 phenotypes) for every protein-coding gene within 1 Mb, {c}" + (f". {OSTEOCYTE_NOTE}" if c == "Osteocyte" else ""), "TSV (gzip)", "A8 (CisLink v1.5.0)", D["cislink_cs"])
+
+    # -- Hi-C layers ------------------------------------------------------------------------------------------
+    def hic_tables(self):
+        d = self.data
+        for c in CELLS:
+            h = HIC[c]
+            note = OSTEOCYTE_NOTE if c == "Osteocyte" else None
+            for kind, src, desc, dic in [
+                ("loops", d / f"hic_loops/full/{h}/merged_loops.bedpe", f"HiCCUPS loops (5 and 10 kb, SCALE), full sequencing depth, {c}", "loops"),
+                ("loops_depth_matched", d / f"hic_loops/matched/{h}/merged_loops.bedpe", f"HiCCUPS loops at the depth of the osteoblast map (841 million contacts), {c}", "loops"),
+            ]:
+                x = pd.read_csv(src, sep="\t", comment="#", header=None)
+                cols = ["chr1", "x1", "x2", "chr2", "y1", "y2", "name", "score", "strand1", "strand2", "color", "observed", "expectedBL", "expectedDonut", "expectedH", "expectedV", "fdrBL", "fdrDonut", "fdrH", "fdrV", "numCollapsed", "centroid1", "centroid2", "radius"]
+                x.columns = cols[: x.shape[1]]
+                for k in ("chr1", "chr2"):
+                    x[k] = "chr" + x[k].astype(str)
+                rel = f"loops/{c}.{kind}.bedpe"
+                write_tsv(x, self.root / rel)
+                self.add(rel, "Loops", desc, "BEDPE with header", "A2", D["loops"], source=src, note="; ".join(filter(None, [COORD_BED, note])))
+            el = pd.read_csv(d / f"phenotype_search/cislink/{ELEMENT_SET[c]}.features.tsv.candidates.bed", sep="\t", header=None, names=["chr", "start", "end", "signal"]).drop_duplicates()
+            rel = f"elements/{c}.candidate_elements.bed"
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            el.sort_values(["chr", "start"]).to_csv(self.root / rel, sep="\t", index=False, header=False)
+            self.add(rel, "Candidate elements", f"Candidate regulatory elements (open chromatin) used by CisLink and the Hi-C layer, {c}", "BED (no header)", "CisLink input", D["elements"], note="; ".join(filter(None, [COORD_BED, note])))
+            for kind, desc, dic in [("element_gene", f"Element-gene pairs: promoter, proximal and distal (significant Hi-C interaction) classes, {c}", "element_gene"),
+                                    ("promoter_contacts", f"Significant promoter contacts at 5-kb resolution, including bins without a candidate element, {c}", "promoter_contacts")]:
+                src = d / f"hic_interactions/export_v2/{h}.{kind}.tsv.gz"
+                rel = f"interactions/{c}.{kind}.tsv.gz"
+                (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, self.root / rel)
+                self.add(rel, "Cis-regulatory interactions", desc, "TSV (gzip)", "A29 (second version: promoter at every transcript TSS)", D[dic], source=src, note="; ".join(filter(None, ["GRCh38; element and bin starts 0-based, end exclusive; TSS positions 1-based", note])))
+            eg = pd.read_csv(d / f"hic_interactions/export_v2/{h}.element_gene.tsv.gz", sep="\t", low_memory=False)
+            eg = eg[eg["class"] == "distal"].copy()
+            conf = (eg.q < 0.01) & eg.loop.astype(str).isin(["True", "true", "1"])
+            b = pd.DataFrame({"chrom1": eg.chr, "start1": eg.el_start, "end1": eg.el_end, "chrom2": eg.chr,
+                              "start2": eg.tss_contact.fillna(eg.tss).astype(int) - 1, "end2": eg.tss_contact.fillna(eg.tss).astype(int),
+                              "name": eg.gene, "score": eg.hic_ratio, "strand1": ".", "strand2": ".", "q": eg.q,
+                              "confidence": conf.map({True: "high", False: "standard"})})
+            rel = f"interactions/{c}.interactions.bedpe.gz"
+            write_tsv(b.sort_values(["chrom1", "start1"]), self.root / rel)
+            self.add(rel, "Cis-regulatory interactions", f"Distal element-promoter interactions as BEDPE for genome browsers (anchor 2 = TSS in contact), {c}", "BEDPE with header (gzip)", "A29", D["interactions_bedpe"], note=COORD_BED)
+        src = d / "hic_loops/a3/union_classified.tsv"
+        shutil.copyfile(src, self.root / "loops/union_loops_classified.tsv")
+        self.add("loops/union_loops_classified.tsv", "Loops", "Union of the loops of the five cell types with per-cell calls, enrichment and the sharing class", "TSV", "A3", D["union_loops"], source=src, note="chromosomes without chr prefix; " + COORD_BED)
+
+    # -- CisLink on candidate elements (A31) and expression --------------------------------------------------
+    def element_scores(self):
+        d = self.data
+        src = d / "element_cislink/element_gene_scores.columns.tsv"
+        for c in CELLS:
+            note = OSTEOCYTE_NOTE if c == "Osteocyte" else None
+            for name, desc, dic, srcp in [
+                ("element_gene_scores", f"CisLink-Extended and CisLink-Base scores of every candidate element for every gene within 1 Mb, {c}", "element_gene_scores", d / f"element_cislink/{c}.element_gene_scores.tsv.gz"),
+                ("predicted_links", f"Element-gene pairs without a listed Hi-C pair and with CisLink-Extended in the top 5% of the cell type; top2 marks those the website shows, {c}", "predicted_links", d / f"element_cislink/site/{c}.predicted_links.tsv.gz"),
+            ]:
+                rel = f"cislink_elements/{c}.{name}.tsv.gz"
+                (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(srcp, self.root / rel)
+                self.add(rel, "CisLink", desc, "TSV (gzip)", "A31 (CisLink v1.5.0, element centre)", D[dic], source=srcp, note="; ".join(filter(None, [COORD_BED, note])))
+        j = json.loads((d / "site_tracks/gene_expression_tpm.json").read_text())
+        cells = j["cells"]
+        rows = []
+        cols = list(zip(*j["genes"].values()))
+        sorted_cols = [sorted(v for v in col if v is not None) for col in cols]
+        import bisect
+        for gene, vals in j["genes"].items():
+            r = {"gene": gene}
+            for i, cell in enumerate(cells):
+                r[f"tpm_{cell}"] = vals[i]
+            for i, cell in enumerate(cells):
+                v = vals[i]
+                r[f"percentile_{cell}"] = None if v is None else round(100 * bisect.bisect_right(sorted_cols[i], v) / len(sorted_cols[i]))
+            rows.append(r)
+        x = pd.DataFrame(rows)
+        for cell in cells:
+            x[f"percentile_{cell}"] = x[f"percentile_{cell}"].astype("Int64")
+        write_tsv(x, self.root / "expression/gene_expression.tsv")
+        self.add("expression/gene_expression.tsv", "Expression", "TPM and within-cell percentile of each protein-coding gene in the five cell types", "TSV", "website expression table (CisLink RNA-seq inputs)", D["expression"])
+
+    # -- large files: listed, copied at release --------------------------------------------------------------
+    def large(self, server_tracks=None, copy=False):
+        d = self.data
+        jobs = []
+        va = d / "variant_annotation/norm/out"
+        for c in CHROMS:
+            for suffix, fmt in [(".tsv.gz", "TSV (bgzip)"), (".tsv.gz.tbi", "tabix index")]:
+                jobs.append(("variant_annotation/chr%s%s" % (c, suffix), va / f"chr{c}{suffix}", "Variant annotation",
+                             f"Annotation of dbSNP 157 variants on chromosome {c}" + (" (tabix index)" if suffix.endswith("tbi") else ""),
+                             fmt, "A22 (fourth amendment: normalised before annotation)", "variant_annotation", COORD_1))
+        ex = d / "variant_annotation/norm/excluded"
+        for c in CHROMS:
+            for kind in ["other_sequences.tsv.gz", "ambiguous.tsv.gz", "ref_mismatch_ids.txt.gz"]:
+                p = ex / f"chr{c}.{kind}"
+                if p.exists():
+                    jobs.append((f"variant_annotation/excluded/chr{c}.{kind}", p, "Variant annotation", f"dbSNP rows left out of the annotation ({kind.split('.')[0]}), chromosome {c}", "TSV (gzip)", "A22", "excluded", COORD_1))
+        st = d / "site_tracks"
+        for cell in ["Myoblast", "Myotube", "Osteocyte"]:
+            for p in sorted((st / cell).glob("*")):
+                if p.suffix.lower() in (".bigwig", ".bed", ".bb") and p.is_file():
+                    pred = "predicted" in p.name.lower() or "ChromHMM25" in p.name
+                    jobs.append((f"tracks/{cell}/{p.name}", p, "Signal tracks", f"{cell} track {p.name}" + (" (predicted)" if pred else ""), "bigWig" if p.suffix.lower() == ".bigwig" else "BED", "website tracks", None, "GRCh38"))
+        oc = d / "osteocyte_imputation/oc_predict/browser"
+        for p in sorted(oc.glob("human_osteocyte_*")):
+            if ".ens075." in p.name:
+                continue  # A5: ens075 not released
+            kind = "predicted (ChromImpute)" if ".predicted." in p.name else "observed (ENCODE)"
+            jobs.append((f"tracks/osteocyte_lineage_all_marks/{p.name}", p, "Osteocyte-lineage tracks", f"Osteocyte-lineage chromatin track, {kind}: {p.name}", "bigWig / bigBed", "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)", None, "GRCh38"))
+        for e in jobs:
+            rel, src = e[0], e[1]
+            dst = self.root / rel
+            if copy:
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dst)
+        with ProcessPoolExecutor(self.workers) as exe:
+            sums = list(exe.map(md5, [str(e[1]) for e in jobs]))
+        for (rel, src, cat, desc, fmt, ana, dic, coord), s in zip(jobs, sums):
+            self.add(rel, cat, desc, fmt, ana, D.get(dic, {}) if dic else {}, status="included" if copy else "listed", source=src,
+                     date=dt.date.fromtimestamp(src.stat().st_mtime).isoformat(), size=src.stat().st_size, md5sum=s,
+                     note="; ".join(filter(None, [coord, OSTEOCYTE_NOTE if "Osteocyte" in rel or "osteocyte" in rel else None])))
+        # tracks of hMSC and osteoblasts exist only on the website server
+        if server_tracks:
+            t = pd.read_csv(server_tracks, sep="\t", header=None, names=["size", "path", "md5"])
+            for size, path, s in zip(t["size"], t["path"], t["md5"]):
+                if not path.startswith("bigwig/hMSC/") and not path.startswith("bigwig/Osteoblast/"):
+                    continue
+                name = path.split("/", 1)[1]
+                self.add(f"tracks/{name}", "Signal tracks", f"Track {name} (copied from the website server at release)", "bigWig / BED", "website tracks", {}, status="listed",
+                         source=f"msk-backend:frontend/public/igv/{path}", size=int(size), md5sum=s if isinstance(s, str) and len(s) == 32 else None, note="GRCh38")
+        self.hic_maps()
+
+    def hic_maps(self):
+        # Hi-C maps: release decided together with the GEO submission; <data> is ifar/MSK_browser/data
+        hic_root = self.data.parent.parent / "Hi-C"
+        for c in CELLS:
+            h = HIC[c]
+            p = hic_root / ("OC/cultOC_v2/cultOC.cis.q30.dedup.v2.hic" if h == "cultOC" else "hMSC/hMSC.cis.q30.dedup.v2.hic" if h == "hMSC" else f"v2/{h}.cis.q30.dedup.v2.hic")
+            self.add(f"hic/{c}.hic", "Hi-C maps", f"Hi-C contact map (.hic, SCALE), {c}", ".hic", "Hi-C v2", {}, status="pending", source=p,
+                     size=p.stat().st_size if p.exists() else None, note="release decided together with the GEO submission and donor consent")
+
+    # -- documentation, MD5SUMS, manifest --------------------------------------------------------------------
+    def docs(self, copy_manifest_to=None):
+        r = self.root
+        today = dt.date.today().isoformat()
+        (r / "LICENSE").write_text(
+            "MSK 3D Epigenome Atlas data release v%s\n\nThe data files in this release are licensed under the Creative Commons Attribution 4.0\n"
+            "International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode\n\n"
+            "You may share and adapt the data for any purpose, provided you give appropriate credit (cite the MSK 3D\n"
+            "Epigenome Atlas and the original sources listed in sources.tsv), indicate if changes were made and do not\n"
+            "suggest endorsement. Files derived from third-party data (GWAS summary statistics, the UK Biobank fine-mapping\n"
+            "release, ENCODE and Roadmap tracks, dbSNP, gnomAD, 1000 Genomes) remain subject to the terms of those sources.\n" % self.version)
+        (r / "CHANGELOG.md").write_text(f"# Changelog\n\n## v{self.version} ({today}, draft)\n\nFirst release, accompanying the atlas paper. [TBD: release date at submission]\n")
+        src = pd.DataFrame([
+            ("Hi-C", "hMSC, osteoblasts (day 13), cultured osteocyte-lineage cells, myoblasts, myotubes", "this study / CisLink paper", "[TBD: GEO accession]"),
+            ("ATAC-seq", "hMSC (day 1), osteoblasts (day 15), myoblasts, myotubes", "this study / CisLink paper", "[TBD: GEO accession]"),
+            ("snATAC-seq (pseudo-bulk)", "osteocyte-lineage cells", "ENCODE", "ENCODE portal"),
+            ("Histone marks and DNase-seq", "osteocyte-lineage cells (H9-derived)", "ENCODE", "observed_md5.txt in the tracks folder"),
+            ("Predicted chromatin marks", "osteocyte-lineage cells", "this study (ChromImpute)", "A5, A6"),
+            ("Chromatin states", "hMSC E026, osteoblasts E129, myoblasts E120, myotubes E121", "Roadmap Epigenomics", "Roadmap"),
+            ("RNA-seq", "five cell types", "this study; ENCODE; GSE230047", "CisLink inputs"),
+            ("GWAS summary statistics", "11 phenotypes", "see phenotypes/phenotypes.tsv (locus_plot_sumstats, finemapping)", "original publications"),
+            ("Fine-mapping (eBMD)", "UK Biobank fine-mapping release 1.1", "Kanai et al. 2021; Weissbrod et al. 2020", "Finucane lab release"),
+            ("Phenotype list", "musculoskeletal phenotypes", "Musculoskeletal Knowledge Portal", "mskkp.org"),
+            ("Variants", "dbSNP build 157", "NCBI", "dbSNP"),
+            ("Allele frequencies", "1000 Genomes; gnomAD v3.1", "", ""),
+            ("Gene annotation", "GENCODE v29 protein-coding", "GENCODE", ""),
+        ], columns=["data", "samples", "source", "accession_or_reference"])
+        src.to_csv(r / "sources.tsv", sep="\t", index=False)
+        cats = {}
+        for e in self.entries.values():
+            cats.setdefault(e["category"], []).append(e)
+        lines = [f"# MSK 3D Epigenome Atlas — data release v{self.version}", "",
+                 "Website: https://3dgenome.hsl.harvard.edu. Licence: CC BY 4.0 (LICENSE). Genome build: GRCh38.",
+                 "BED-like files use 0-based starts and exclusive ends; other positions are 1-based (each file's entry in manifest.json states its convention).",
+                 "Cell types: hMSC, Osteoblast, Osteocyte (osteocyte-lineage cells: immature, SOST-negative), Myoblast, Myotube.",
+                 "Predicted data are labelled predicted in file names and descriptions.", "",
+                 "Files: MD5SUMS (check with `md5sum -c MD5SUMS`), files.txt (relative paths, for `wget -i`), manifest.json (all metadata, data dictionaries), sources.tsv (data sources), CHANGELOG.md.", "",
+                 "Cite the atlas paper [TBD] and the sources in sources.tsv; for credible sets, the fine-mapping sources in phenotypes/phenotypes.tsv.", ""]
+        for cat, es in cats.items():
+            lines += [f"## {cat}", "", "| File | Status | Size | Description |", "|---|---|---|---|"]
+            for e in sorted(es, key=lambda e: e["path"]):
+                size = "" if e.get("size") is None else f"{e['size'] / 1e6:,.1f} MB"
+                lines.append(f"| `{e['path']}` | {e['status']} | {size} | {e['description']} |")
+            lines.append("")
+        lines += ["## Data dictionaries", ""]
+        done = set()
+        for e in self.entries.values():
+            key = json.dumps(e["dictionary"], sort_keys=True)
+            if not e["dictionary"] or key in done:
+                continue
+            done.add(key)
+            lines += [f"### {e['category']}: {e['path'].split('/')[-1].split('.')[1] if '.' in e['path'].split('/')[-1] else e['path']}", "", "| Column | Type | Description |", "|---|---|---|"]
+            for col, (t, desc) in e["dictionary"].items():
+                lines.append(f"| `{col}` | {t} | {desc} |")
+            lines.append("")
+        (r / "README.md").write_text("\n".join(lines))
+        for f in ["README.md", "LICENSE", "CHANGELOG.md", "sources.tsv"]:
+            self.add(f, "Documentation", {"README.md": "Overview, file list and data dictionaries", "LICENSE": "CC BY 4.0", "CHANGELOG.md": "Changes between releases", "sources.tsv": "Data sources and accessions"}[f], "text", "release", {})
+        inc = [e for e in self.entries.values() if e["status"] in ("included", "listed") and e.get("md5")]
+        (r / "MD5SUMS").write_text("".join(f"{e['md5']}  {e['path']}\n" for e in sorted(inc, key=lambda e: e["path"])))
+        (r / "files.txt").write_text("".join(f"{e['path']}\n" for e in sorted(inc, key=lambda e: e["path"])) + "MD5SUMS\n")
+        manifest = dict(release=f"atlas_v{self.version}", version=self.version, generated=today, licence=LICENCE, genome="GRCh38",
+                        base_path=f"public/downloads/atlas_v{self.version}",
+                        totals={s: dict(files=sum(1 for e in self.entries.values() if e["status"] == s),
+                                        bytes=sum(e.get("size") or 0 for e in self.entries.values() if e["status"] == s)) for s in ("included", "listed", "pending")},
+                        files=sorted(self.entries.values(), key=lambda e: (e["category"], e["path"])))
+        (r / "manifest.json").write_text(json.dumps(manifest, indent=1))
+        if copy_manifest_to:
+            Path(copy_manifest_to).parent.mkdir(parents=True, exist_ok=True)
+            lite = dict(manifest, files=[{k: v for k, v in e.items() if k not in ("dictionary", "source")} | {"columns": list(e["dictionary"])} for e in manifest["files"]])
+            Path(copy_manifest_to).write_text(json.dumps(lite, indent=1))
+
+
+def _score_part(job):
+    cell, prefix, path, variants = job
+    keep = set(variants)
+    out = []
+    for chunk in pd.read_csv(path, sep="\t", usecols=["SNPID", "gene", "distance", "CisLink-Base", "CisLink-Extended"], chunksize=2_000_000):
+        chunk = chunk[chunk.SNPID.isin(keep)]
+        if len(chunk):
+            out.append(chunk.groupby(["SNPID", "gene"], as_index=False).agg(distance=("distance", lambda x: x.abs().min()),
+                                                                          cislink_base=("CisLink-Base", "max"), cislink_extended=("CisLink-Extended", "max")))
+    x = pd.concat(out).rename(columns={"SNPID": "variant_finemap"})
+    return cell, x
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--version", default="1.0")
+    ap.add_argument("--stages", default="all")
+    ap.add_argument("--server-tracks")
+    ap.add_argument("--copy-large", action="store_true")
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--manifest-copy")
+    a = ap.parse_args()
+    r = Release(a)
+    st = set(a.stages.split(",")) if a.stages != "all" else {"tables", "cislink_cs", "large", "docs"}
+    if "tables" in st:
+        r.phenotype_tables(); r.hic_tables(); r.element_scores()
+    if "cislink_cs" in st:
+        r.cislink_cs()
+    if "large" in st:
+        r.large(a.server_tracks, a.copy_large)
+    if "hic" in st:
+        r.hic_maps()
+    if "docs" in st:
+        r.docs(a.manifest_copy)
+    print(json.dumps({s: sum(1 for e in r.entries.values() if e["status"] == s) for s in ("included", "listed", "pending")}))
+
+
+if __name__ == "__main__":
+    main()
