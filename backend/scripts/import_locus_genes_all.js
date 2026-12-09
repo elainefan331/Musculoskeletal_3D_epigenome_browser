@@ -1,6 +1,9 @@
 // Load every candidate gene of every credible set (locus_genes_all.tsv.gz of each phenotype's export) into
 // `locus_genes_all`, without re-importing the rest of the phenotype.
 // Usage: node scripts/import_locus_genes_all.js <export_dir> [<export_dir> ...]
+// <export_dir> is a phenotype's export_norm/ directory: `driver_variant` is taken from driver_variant_norm, the variant
+// ID the variant annotation and the other phenotype tables use, and the fine-mapping's own ID is kept in
+// driver_variant_orig. A file without driver_variant_norm stops the import.
 // Replaces each phenotype's existing documents, so it can be rerun.
 import fs from "fs";
 import path from "path";
@@ -38,9 +41,11 @@ for (const dir of dirs) {
         const f = line.split("\t");
         if (!header) {
             header = f;
+            if (!header.includes("driver_variant_norm")) throw new Error(`${file}: no driver_variant_norm column; give the export_norm/ directory`);
             continue;
         }
-        batch.push({ ...Object.fromEntries(header.map((h, i) => [h, value(f[i] ?? "")])), phenotype_id: id });
+        const { driver_variant_norm: norm, ...row } = Object.fromEntries(header.map((h, i) => [h, value(f[i] ?? "")]));
+        batch.push({ ...row, ...(norm === null ? {} : { driver_variant: norm, driver_variant_orig: row.driver_variant }), phenotype_id: id });
         if (batch.length === 5000) {
             await LocusGeneAll.insertMany(batch, { ordered: false });
             n += batch.length;
