@@ -51,7 +51,7 @@ router.use((req, res, next) => {
   res.set("X-RateLimit-Remaining", String(Math.max(0, RATE_LIMIT - count)));
   if (count > RATE_LIMIT) {
     res.set("Retry-After", String(60 - Math.floor((now % 60000) / 1000)));
-    return error(res, 429, "Too many requests; for bulk access use the download files (/downloads)");
+    return error(res, 429, "Too many requests; for bulk access see the download page (/downloads)");
   }
   next();
 });

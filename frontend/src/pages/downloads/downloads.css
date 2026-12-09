@@ -113,3 +113,11 @@
   text-align: left;
   vertical-align: top;
 }
+
+/* data files not yet published (VITE_DOWNLOADS_AVAILABLE unset) */
+.downloads-unpublished {
+  padding: 10px 14px;
+  border-left: 4px solid #8a5a00;
+  background: #fff7e6;
+  font-weight: 600;
+}
