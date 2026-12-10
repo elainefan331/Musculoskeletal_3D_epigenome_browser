@@ -159,6 +159,25 @@ Before step d, check:
 - `db.variant_v2.getIndexes()` lists `_id`, `chr_1_pos_1`, `rsid_1`, `genes_1_region_1`;
 - no element holds a non-number: `db.variant_v2.countDocuments({"element.MB": {$elemMatch: {$elemMatch: {$not: {$type: "number"}}}}})` is 0 (same for hMSC, OB, OC, MT; use a small chromosome with `chr: "21"` to keep it quick).
 
+## Pre-flight before any backend restart
+
+Added after the step-2 deployment (2026-12-10): at the restart in step d, an old pm2 daemon under another account
+(`pm2-techelainefan.service`, running an old checkout in `/home/techelainefan/`) took port 5555 in the second it
+was free. It had been restarted by an unattended upgrade on 2026-12-09 and was crash-looping on EADDRINUSE until
+then. The site served the old code (variant pages 500) for about 30 minutes until the user stopped and disabled that
+service with sudo. Before every restart:
+
+```
+ps -eo pid,user,lstart,args | grep -E "node index.js|God Daemon" | grep -v grep   # only techmingjutsai's pm2 and its one backend
+systemctl list-unit-files 'pm2*' --no-pager                                       # only pm2-techmingjutsai enabled
+ss -ltn | grep ':5555 '                                                           # one listener
+grep -q '"pm_cwd"' ~/.pm2/dump.pm2 && pm2 save                                     # saved list = what runs now
+```
+
+Right after the restart, check the API (`/phenotypes`, a gene page, a variant page, `/v1/version`) and the error
+log; if any is not 200, look at `ps`/`ss` for another listener before rolling back. pm2 starts at boot through
+`pm2-techmingjutsai.service` (`pm2 startup`, set up 2026-12-10); run `pm2 save` after any change to the process list.
+
 ## d. Code switch
 
 ```
