@@ -46,8 +46,8 @@ const Phenotype = () => {
                     View in the Musculoskeletal Knowledge Portal</a>
             </p>
             <p className="phenotype-note">
-                Each cell shows the top-ranked target gene of the locus in that cell type
-                ({phenotype.ranking === "combined" ? "CisLink × PoPS" : "CisLink-Base, weighted by PIP"}; colour =
+                Each cell shows the top-ranked target gene of the locus in that cell type, ranked by{" "}
+                <strong>{phenotype.ranking === "combined" ? "CisLink × PoPS" : "CisLink × PIP"}</strong> (colour =
                 CisLink score of the driving variant, bold = above the 70%-recall threshold). Scores rank candidate
                 genes; they are not probabilities in these cells.
                 {phenotype.tier === 2 && phenotype.tier_note ? ` Tier 2: ${phenotype.tier_note}.` : ""}
