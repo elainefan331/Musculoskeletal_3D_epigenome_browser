@@ -1,34 +1,68 @@
+import { Link } from "react-router-dom";
 import "./about.css";
 
+// Facts here follow the atlas manuscript (MANUSCRIPT.md, Construction and content); update both together.
 const About = () => {
   return (
-    <div>
+    <div className="about-page">
       <h1 className="about-header">
         About the Musculoskeletal (MSK) 3D Epigenome Atlas
       </h1>
       <p className="about-content">
-        The Musculoskeletal (MSK) 3D Epigenome Atlas is a comprehensive platform
-        designed to empower researchers in the exploration of gene regulation,
-        single nucleotide polymorphisms (SNPs), and traits within
-        cell-type-specific omics data relevant to the musculoskeletal system.
-        This intuitive tool integrates multiple high-quality datasets, enabling
-        in-depth analysis of the genome-wide regulatory landscape across
-        critical MSK cell types. In this study, we conducted extensive profiling
-        using ATAC-seq and RNA-seq on human primary mesenchymal stem cells,
-        osteoblasts, osteocytes, skeletal myoblasts, and myotubes, all derived
-        from bone and skeletal muscle biopsies. To further enrich the data, we
-        incorporated DNase-seq and ChIP-seq data from the ENCODE and Roadmap
-        Epigenomics projects. Additionally, we generated high-resolution (2kb)
-        MSK-specific Hi-C data to construct comprehensive maps of regulatory
-        elements and 3D chromatin looping structures in MSK-related primary cell
-        types. By combining these robust datasets, the MSK 3D Epigenome Atlas
-        provides a unique and powerful resource for advancing our understanding
-        of gene regulatory mechanisms in human musculoskeletal biology.
-        Researchers can utilize this atlas to gain insights that may inform the
-        development of novel therapeutic strategies targeting musculoskeletal
-        diseases and disorders.
+        Most genetic associations with bone and muscle traits lie in noncoding DNA. The MSK 3D Epigenome Atlas
+        integrates Hi-C, chromatin accessibility, histone modifications and gene expression for five human
+        musculoskeletal cell types, processed with one pipeline, and links fine-mapped association signals for bone
+        and muscle phenotypes to candidate target genes in each cell type. It can be explored from a phenotype to a
+        locus, a variant and a gene, down to the 3D chromatin contacts behind each link.
       </p>
-      {/* <h1 className="about-header">How It Works</h1> */}
+
+      <h2 className="about-subheader">Cell types and data</h2>
+      <ul className="about-list">
+        <li><strong>Mesenchymal stem cells (hMSC):</strong> Hi-C; ATAC-seq and RNA-seq over osteogenic differentiation
+          (days 1, 4, 7 and 10); histone marks and CTCF from ENCODE.</li>
+        <li><strong>Osteoblasts</strong> (differentiated from hMSC): Hi-C, ATAC-seq and RNA-seq; histone marks and CTCF
+          from ENCODE.</li>
+        <li><strong>Osteocyte-lineage cells:</strong> Hi-C of cultured cells; ENCODE H9-derived cells for histone marks,
+          CTCF, DNase-seq, single-nucleus ATAC-seq and RNA-seq; five further histone marks imputed and marked as
+          predicted. These cells do not express the mature osteocyte markers SOST, DMP1 or FGF23, hence
+          &ldquo;osteocyte-lineage&rdquo;.</li>
+        <li><strong>Skeletal myoblasts and myotubes:</strong> Hi-C and ATAC-seq; histone marks, CTCF and RNA-seq from
+          public data.</li>
+      </ul>
+      <p className="about-content">
+        Hi-C maps are analysed at 5-kb resolution: chromatin loops, and significant contacts between promoters (at the
+        start of every transcript of protein-coding genes) and candidate regulatory elements. Genome build GRCh38;
+        genes from GENCODE v29 (protein-coding).
+      </p>
+
+      <h2 className="about-subheader">What you can do</h2>
+      <ul className="about-list">
+        <li><strong>Phenotypes:</strong> bone and muscle phenotypes with fine-mapped 95% credible sets,
+          and the candidate target genes of each locus in all five cell types.</li>
+        <li><strong>Loci:</strong> regional association plot, credible sets, candidate genes ranked by CisLink × PoPS
+          (CisLink-Base evidence from the credible set&apos;s variants, weighted by the gene&apos;s polygenic priority
+          score), and the measured Hi-C evidence for each gene.</li>
+        <li><strong>Variants:</strong> all dbSNP 157 variants on the primary chromosomes (about 1.39 billion), with
+          chromatin states, candidate elements and the genes they are linked to in each cell type.</li>
+        <li><strong>Genes:</strong> cis-regulatory elements, interactions, loops and CisLink-Extended predictions per cell
+          type, with genome-browser tracks.</li>
+        <li><strong>Programmatic access</strong> through a read-only API (<Link to="/api">API</Link>); data files will be
+          available on publication (<Link to="/downloads">Downloads</Link>).</li>
+      </ul>
+
+      <h2 className="about-subheader">Interpreting the results</h2>
+      <p className="about-content">
+        CisLink scores rank candidate genes; they are not probabilities of regulation in these cells. A Hi-C contact is
+        a measured association between two regions, not evidence that one regulates the other. Osteocyte-lineage cells
+        are immature, and several of their tracks are predicted. Credible sets of more than 1,000 variants are shown
+        without a gene ranking.
+      </p>
+
+      <h2 className="about-subheader">Citation</h2>
+      <p className="about-content">
+        The atlas paper is in preparation; until then, please cite the website (https://3dgenome.hsl.harvard.edu).
+        Locus plots are drawn with locusplot (doi:10.5281/zenodo.24987404).
+      </p>
     </div>
   );
 };

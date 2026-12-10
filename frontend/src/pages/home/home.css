@@ -467,3 +467,18 @@ body {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.home-example-link {
+  color: #1a5fb4;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-example-link:hover {
+  text-decoration: underline;
+}
+
+.home-example-note {
+  color: #5a6b7d;
+  font-size: 0.9em;
+}
