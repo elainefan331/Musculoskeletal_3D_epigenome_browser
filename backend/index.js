@@ -1,5 +1,5 @@
 import express from "express";
-import { PORT, db_URI, NODE_ENV, FRONTEND_URL } from "./config.js";
+import { PORT, HOST, db_URI, NODE_ENV, FRONTEND_URL } from "./config.js";
 import mongoose from "mongoose";
 import variantRouter from "./routes/variants.js";
 import geneRouter from "./routes/genes.js";
@@ -79,8 +79,8 @@ mongoose
     console.log("Indexes ensured");
 
     // Start the app
-    app.listen(PORT, () => {
-      console.log(`APP is listening to port: ${PORT}`);
+    app.listen(PORT, HOST, () => {
+      console.log(`APP is listening to port: ${PORT} on ${HOST}`);
     });
     //    const sslOptions = {
     //	key: fs.readFileSync('/home/techelainefan/ssl/hsl_wildcard.key'),
