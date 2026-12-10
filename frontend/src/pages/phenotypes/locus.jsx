@@ -158,6 +158,10 @@ const Locus = () => {
         .filter((s) => s.capped_gt1000 && (csFilter === "all" || s.cs_uid === csFilter));
     const nShown = csFilter === "all" ? locus.credible_sets.length : 1;
     const showRanking = cappedShown.length < nShown;
+    // under the plot: the Hi-C contacts of a capped set are measured data, drawn as for any set
+    const plotCaption = cappedShown.length === 0 ? null
+        : nShown === 1 || cappedShown.length === nShown ? "Hi-C contacts are shown as measured data; genes are not ranked for this set."
+            : `Hi-C contacts are shown as measured data; genes are not ranked for credible set${cappedShown.length === 1 ? "" : "s"} ${cappedShown.map((s) => `#${s.n}`).join(", ")}.`;
     const cappedNotes = cappedShown.map((s) => (nShown === 1 ? `${CAPPED_TEXT}.` : `Credible set #${s.n} (${s.n_variants.toLocaleString()} variants): ${CAPPED_TEXT.charAt(0).toLowerCase()}${CAPPED_TEXT.slice(1)}.`));
     const pad = 50000;
     const view = { start: Math.max(1, locus.start - pad), end: locus.end + pad };
@@ -188,7 +192,7 @@ const Locus = () => {
                 <LocusPlotPanel
                     assoc={assoc} window={plotWindow} genes={plotGenes} csVariants={variants} credibleSets={locus.credible_sets}
                     tracks={plotTracks} cellLabel={cell.label} topGenes={topGenes} fileName={`${locus.locus_id}_${cell.igv}`}
-                    selectedSet={csFilter}
+                    selectedSet={csFilter} caption={plotCaption}
                     exportTitle={`${phenotype.name}, ${locus.locus_id}, ${cell.label}${csFilter === "all" ? "" : `, credible set #${locus.credible_sets.findIndex((c) => c.cs_uid === csFilter) + 1}`}`}
                     onVariantClick={toVariant} onGeneClick={(g) => navigate(`/genes/${g}?celltype=${cell.igv}`)}
                 />
