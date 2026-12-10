@@ -177,6 +177,9 @@ grep -q '"pm_cwd"' ~/.pm2/dump.pm2 && pm2 save                                  
 Right after the restart, check the API (`/phenotypes`, a gene page, a variant page, `/v1/version`) and the error
 log; if any is not 200, look at `ps`/`ss` for another listener before rolling back. pm2 starts at boot through
 `pm2-techmingjutsai.service` (`pm2 startup`, set up 2026-12-10); run `pm2 save` after any change to the process list.
+The earlier boot mechanism (crontab `@reboot /home/3dgenome/msk_atlas/start_on_boot.sh`) was removed the same day so
+that only one resurrect runs at boot (old crontab saved as `/home/3dgenome/msk_atlas/crontab.bak-20261210`). The
+systemd unit does not wait for MongoDB; the app's backoff restarts cover that.
 
 ## d. Code switch
 
