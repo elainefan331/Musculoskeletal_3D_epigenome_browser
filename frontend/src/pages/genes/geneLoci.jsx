@@ -57,7 +57,7 @@ const GeneLoci = ({ gene, celltype }) => {
                                     {CELLS.map((c) => (
                                         <th key={c.key} className={c.key === current ? "gene-current-cell" : undefined}>{c.label}</th>
                                     ))}
-                                    <th>PoPS z</th>
+                                    <th title="Polygenic Priority Score of the gene for the phenotype as a z-score among the phenotype's candidate genes. Below 0 means less like the genes associated with the phenotype, not an effect in the other direction. The default ranking is CisLink × PoPS">PoPS z</th>
                                 </tr>
                             </thead>
                             <tbody>
