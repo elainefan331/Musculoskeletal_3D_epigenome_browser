@@ -91,3 +91,9 @@
 .variant-gene-cislink td:nth-child(2) {
     color: #555;
 }
+
+/* CisLink-predicted links (no significant Hi-C interaction) are set apart from measured pairs */
+.variant-gene-predicted td {
+    font-style: italic;
+    background-color: #f6f6f9;
+}

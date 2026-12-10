@@ -2,6 +2,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs";
 import ElementGene from "../models/elementGene.js";
+import PredictedLink from "../models/predictedLink.js";
 import { PromoterContact, Loop } from "../models/hicTables.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -20,6 +21,13 @@ const FIELDS = { _id: 0, __v: 0, cell: 0 };
 export const elementPairsAt = async (cell, chr, pos) => {
     const rows = await ElementGene.find({ chr, cell, el_start: { $gt: pos - 1 - MAX_ELEMENT, $lt: pos } }, FIELDS).lean();
     return rows.filter((e) => e.el_end >= pos);
+};
+
+// CisLink-predicted links (top 2% of CisLink-Extended, no significant Hi-C interaction) of the candidate elements
+// that contain the position
+export const predictedAt = async (cell, chr, pos) => {
+    const rows = await PredictedLink.find({ chr, cell, el_start: { $gt: pos - 1 - MAX_ELEMENT, $lt: pos } }, { ...FIELDS, cislink_extended: 0 }).lean();
+    return rows.filter((e) => e.el_end >= pos).map((e) => ({ ...e, class: "predicted" }));
 };
 
 // significant promoter contacts of the 5-kb bin that contains the position

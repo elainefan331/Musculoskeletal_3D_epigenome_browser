@@ -2,3 +2,6 @@ node_modules
 *.env
 backend/ecosystem.config.cjs
 .DS_Store
+
+# data release files (deployed copies of the release directory; manifest.json is tracked)
+frontend/public/downloads/atlas_v*

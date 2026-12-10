@@ -1,7 +1,8 @@
 import express from "express";
-import { Phenotype, Locus, CredibleSetVariant, LocusGene, LocusAssoc } from "../models/phenotypeSearch.js";
+import { Phenotype, Locus, CredibleSetVariant, LocusGene, LocusGeneAll, LocusAssoc } from "../models/phenotypeSearch.js";
 import ElementGene from "../models/elementGene.js";
 import { PromoterContact } from "../models/hicTables.js";
+import PredictedLink from "../models/predictedLink.js";
 import fs from "fs";
 import path from "path";
 import zlib from "zlib";
@@ -40,7 +41,7 @@ const loadGenes = async () => {
 //   GET /phenotypes/loci/:locusId  -> one locus: credible sets, credible-set variants, candidate genes x cell types,
 //                                     and the Hi-C evidence between each credible set's variants and its candidate genes
 //   GET /phenotypes/loci/:locusId/assoc -> association data for the locus plot (p-values, r2, PIP)
-//   GET /phenotypes/loci/:locusId/genes -> protein-coding genes in the plotted window, with exons
+//   GET /phenotypes/loci/:locusId/genes -> protein-coding genes in the plotted window (?start=&end= to widen it), with exons
 //   GET /phenotypes/genes/:gene     -> credible sets in which the gene is a listed candidate, all phenotypes
 
 const router = express.Router();
@@ -109,18 +110,35 @@ router.get("/loci/:locusId", async (req, res) => {
         if (!locus) {
             return res.status(404).send("Locus not found");
         }
-        const [phenotype, variants, genes] = await Promise.all([
+        const [phenotype, variants, genes, all] = await Promise.all([
             Phenotype.findOne({ phenotype_id: locus.phenotype_id }, { _id: 0 }).lean(),
             CredibleSetVariant.find({ locus_id: locusId }, { _id: 0 }).sort({ pip: -1 }).lean(),
-            LocusGene.find({ locus_id: locusId }, { _id: 0 }).sort({ rank: 1, score: -1 }).lean(),
+            LocusGene.find({ locus_id: locusId }, { _id: 0, __v: 0 }).sort({ rank: 1, score: -1 }).lean(),
+            LocusGeneAll.find({ locus_id: locusId }, { _id: 0, __v: 0 }).sort({ rank: 1, score: -1 }).lean(),
         ]);
-        const hic = await locusHic(variants, genes);
-        return res.status(200).json({ phenotype, locus, variants, genes, hic });
+        // candidate genes below the first four or five of their credible set and cell type; a set of more than 1,000
+        // variants (capped_gt1000) has no ranked genes, so none of its rows are sent
+        const listed = new Set(genes.map((g) => `${g.cs_uid}|${g.cell}|${g.gene}`));
+        const more_genes = all.filter((g) => !g.capped_gt1000 && !listed.has(`${g.cs_uid}|${g.cell}|${g.gene}`));
+        const hic = await locusHic(variants, [...genes, ...more_genes]);
+        return res.status(200).json({ phenotype, locus, variants, genes, more_genes, hic });
     } catch (error) {
         console.error(error);
         return res.status(500).send("Server error");
     }
 });
+
+// The plotted window: the locus's association window, widened by ?start=&end= to show the genes the evidence points
+// to, within 1 Mb of the association window and at most MAX_WINDOW in all.
+const MAX_WINDOW = 2_000_000;
+const plotWindow = (assoc, q) => {
+    let start = Number(q.start) || assoc.start;
+    let end = Number(q.end) || assoc.end;
+    start = Math.max(Math.min(start, assoc.start), assoc.start - 1_000_000, 1);
+    end = Math.min(Math.max(end, assoc.end), assoc.end + 1_000_000);
+    if (end - start > MAX_WINDOW) return { start: assoc.start, end: assoc.end };
+    return { start, end };
+};
 
 router.get("/loci/:locusId/genes", async (req, res) => {
     try {
@@ -128,16 +146,18 @@ router.get("/loci/:locusId/genes", async (req, res) => {
         if (!assoc) {
             return res.status(404).send("Locus not found");
         }
+        const w = plotWindow(assoc, req.query);
         const genes = (await loadGenes())[String(assoc.chrom)] || [];
-        return res.status(200).json(genes.filter((g) => g.end >= assoc.start && g.start <= assoc.end));
+        return res.status(200).json(genes.filter((g) => g.end >= w.start && g.start <= w.end));
     } catch (error) {
         console.error(error);
         return res.status(500).send("Server error");
     }
 });
 
-// Candidate elements with a gene link in the plotted window of a locus, and their distal interactions, in one cell
-// type; drawn as tracks under the regional plot.
+// Candidate elements with a gene link in the plotted window of a locus, their distal interactions, and the
+// CisLink-predicted links (top 2% of CisLink-Extended, no significant Hi-C interaction), in one cell type; drawn as
+// tracks under the regional plot. `elements` lists the elements with a measured pair (promoter, proximal, distal).
 router.get("/loci/:locusId/elements", async (req, res) => {
     try {
         const assoc = await LocusAssoc.findOne({ locus_id: req.params.locusId }, { _id: 0, chrom: 1, start: 1, end: 1 }).lean();
@@ -145,10 +165,16 @@ router.get("/loci/:locusId/elements", async (req, res) => {
             return res.status(404).send("Locus not found");
         }
         const cell = String(req.query.celltype || "");
-        const rows = await ElementGene.find(
-            { chr: `chr${assoc.chrom}`, cell, el_start: { $gte: assoc.start - 5000, $lte: assoc.end } },
-            { _id: 0, gene: 1, tss: 1, tss_contact: 1, el_start: 1, el_end: 1, class: 1, hic_ratio: 1, q: 1, loop: 1, confidence: 1 },
-        ).lean();
+        const w = plotWindow(assoc, req.query);
+        const window = { chr: `chr${assoc.chrom}`, cell, el_start: { $gte: w.start - 5000, $lte: w.end } };
+        const [rows, predictedRows] = await Promise.all([
+            ElementGene.find(window,
+                { _id: 0, gene: 1, tss: 1, tss_contact: 1, el_start: 1, el_end: 1, class: 1, hic_ratio: 1, q: 1, loop: 1, confidence: 1 }).lean(),
+            PredictedLink.find(window,
+                { _id: 0, gene: 1, tss: 1, el_start: 1, el_end: 1, extended_percentile: 1, extended_rank_in_gene: 1, n_elements_of_gene: 1, hic_status: 1 }).lean(),
+        ]);
+        const predicted = predictedRows.map((r) => ({ gene: r.gene, tss: r.tss, start: r.el_start, end: r.el_end,
+            extended_percentile: r.extended_percentile, extended_rank_in_gene: r.extended_rank_in_gene, n_elements_of_gene: r.n_elements_of_gene, hic_status: r.hic_status }));
         const elements = {};
         const interactions = [];
         for (const r of rows) {
@@ -157,7 +183,7 @@ router.get("/loci/:locusId/elements", async (req, res) => {
                 interactions.push({ gene: r.gene, tss: r.tss_contact ?? r.tss, start: r.el_start, end: r.el_end, hic_ratio: r.hic_ratio, q: r.q, confidence: r.confidence });
             }
         }
-        return res.status(200).json({ cell, elements: Object.values(elements).sort((a, b) => a.start - b.start), interactions });
+        return res.status(200).json({ cell, elements: Object.values(elements).sort((a, b) => a.start - b.start), interactions, predicted });
     } catch (error) {
         console.error(error);
         return res.status(500).send("Server error");
@@ -200,8 +226,8 @@ router.get("/:id", async (req, res) => {
         if (!phenotype) {
             return res.status(404).send("Phenotype not found");
         }
-        const loci = await Locus.find({ phenotype_id: id }, { _id: 0, credible_sets: 0 })
-            .sort({ top_log_pvalue: -1 }).lean();
+        // credible sets are read only for their size flag and left out of the answer
+        const loci = await Locus.find({ phenotype_id: id }, { _id: 0 }).sort({ top_log_pvalue: -1 }).lean();
         // top-ranked gene of each locus in each cell type: the first-ranked gene of its credible sets (default
         // ranking of the phenotype); with several credible sets, the one with the strongest evidence
         const top = await LocusGene.aggregate([
@@ -219,6 +245,9 @@ router.get("/:id", async (req, res) => {
             (byLocus[t._id.locus_id] ??= {})[t._id.cell] = { gene: t.gene, score: t.score };
         }
         for (const l of loci) {
+            // credible sets of more than 1,000 variants have no gene ranking
+            l.capped_sets = (l.credible_sets || []).filter((s) => s.capped_gt1000).length;
+            delete l.credible_sets;
             l.top_genes = byLocus[l.locus_id] || {};
             l.candidate_genes = genesByLocus[l.locus_id] || [];
         }

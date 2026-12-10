@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import IgvVariant from "../../components/IgvVariant";
-import { CELLS } from "../phenotypes/phenotypeShared";
+import { CELLS, CAPPED_TEXT } from "../phenotypes/phenotypeShared";
 import "./variants.css";
 import "../phenotypes/phenotypes.css";
 
@@ -10,7 +10,8 @@ const na = (value) => value ?? "NA";
 
 // key of the per-cell annotation fields of a variant (`state`, `element`)
 const FIELD = { hMSC: "hMSC", Osteoblast: "OB", Osteocyte: "OC", Myoblast: "MB", Myotube: "MT" };
-const CLASS_LABEL = { promoter: "Promoter", proximal: "Proximal", distal: "Distal" };
+const CLASS_LABEL = { promoter: "Promoter", proximal: "Proximal", distal: "Distal", predicted: "Predicted (CisLink)" };
+const fmtPercentile = (p) => (p >= 99.95 ? ">99.9" : p.toFixed(1));
 
 const fmtInt = (x) => Number(x).toLocaleString("en-US");
 const fmtDistance = (d) => (d >= 1000 ? `${(d / 1000).toFixed(d >= 100000 ? 0 : 1)} kb` : `${d} bp`);
@@ -18,7 +19,7 @@ const fmtQ = (q) => (q < 0.001 ? q.toExponential(1) : q.toFixed(3));
 
 // how a gene row is supported; `unlinked`: the variant lies in a candidate element that has no pair with a gene
 const evidence = (g, unlinked) => {
-  if (g.tier === "element") return "Candidate element";
+  if (g.tier === "element") return g.class === "predicted" ? "Candidate element, CisLink prediction (no significant Hi-C interaction)" : "Candidate element";
   if (g.tier !== "bin") return "CisLink only";
   if (g.same_gene_promoter) {
     return unlinked ? "Hi-C contact between two promoters of the gene (the variant's 5-kb bin)"
@@ -80,17 +81,21 @@ const Variants = () => {
   const genes = data?.genes || [];
   const tier = genes.some((g) => g.tier === "element") ? "element" : genes.some((g) => g.tier === "bin") ? "bin" : null;
   const hasCislink = genes.some((g) => g.cislink);
-  const unlinked = data?.element?.linked === false;
+  const hasExtended = genes.some((g) => g.extended_percentile !== undefined);
+  // the variant lies in a candidate element that has no measured pair with a gene (none at all, or only predictions)
+  const unlinked = data?.element?.linked === false || data?.element?.measured === false;
 
   const downloadCSV = () => {
     const headers = ["gene", "evidence", "class", "distance_variant_to_nearest_tss", "contact_tss", "distance_variant_to_contact_tss",
       "hic_contacts", "observed_over_expected", "q_value",
-      "on_loop", "confidence", "cislink_base_score", "cislink_locus"];
+      "on_loop", "confidence", "element_cislink_extended_percentile_in_cell", "element_cislink_extended_rank_in_gene",
+      "elements_scored_for_gene", "cislink_base_score", "cislink_locus"];
     const lines = genes.map((g) => [
       g.gene, `"${evidence(g, unlinked)}"`, g.class ?? (g.tier === "bin" ? "distal" : ""), g.variant_distance,
       g.class === "distal" || g.tier === "bin" ? g.tss_contact ?? "" : "", g.class === "distal" || g.tier === "bin" ? g.variant_distance_contact ?? "" : "",
       g.hic_count ?? "", g.hic_ratio ?? "",
-      g.q ?? "", g.loop === undefined ? "" : g.loop ? "yes" : "no", g.confidence ?? "", g.cislink?.score ?? "", g.cislink?.locus_id ?? "",
+      g.q ?? "", g.loop === undefined ? "" : g.loop ? "yes" : "no", g.confidence ?? "",
+      g.extended_percentile ?? "", g.extended_rank_in_gene ?? "", g.n_elements_of_gene ?? "", g.cislink?.score ?? "", g.cislink?.locus_id ?? "",
     ].join(","));
     const url = URL.createObjectURL(new Blob([[headers.join(","), ...lines].join("\n")], { type: "text/csv" }));
     const a = document.createElement("a");
@@ -202,14 +207,15 @@ const Variants = () => {
                 <span key={`${c.locus_id}-${c.cs_id}-${c.variant_hg38}`}>
                   {i > 0 ? "; " : ""}
                   <Link className="phenotype-link" to={`/loci/${c.locus_id}?celltype=${celltype}`}>{c.locus_id}</Link>{" "}
-                  <span className="variant-muted">({c.phenotype_id}, credible set {c.cs_id}, PIP {c.pip.toFixed(2)})</span>
+                  <span className="variant-muted">({c.phenotype_id}, credible set {c.cs_id}, PIP {c.pip.toFixed(2)}{c.capped_gt1000 ? `; ${CAPPED_TEXT.toLowerCase()}` : ""})</span>
                 </span>
               ))}
             </li>
             <li>
               <strong>Candidate element:</strong>{" "}
               {data.element?.linked
-                ? `${data.chr}:${fmtInt(data.element.el_start + 1)}-${fmtInt(data.element.el_end)} (open chromatin in ${cellLabel}, assigned to the genes below)`
+                ? `${data.chr}:${fmtInt(data.element.el_start + 1)}-${fmtInt(data.element.el_end)} (open chromatin in ${cellLabel}, ${data.element.measured === false
+                  ? "with no measured pair with a gene; linked to the genes below by CisLink-Extended predictions only" : "assigned to the genes below"})`
                 : unlinked
                 ? `${data.chr}:${fmtInt(data.element.el_start + 1)}-${fmtInt(data.element.el_end)} (open chromatin in ${cellLabel}); the element has no pair with a gene${tier === "bin" ? ", and the genes below are the promoters in contact with the variant's 5-kb bin" : ""}`
                 : tier === "bin"
@@ -235,6 +241,10 @@ const Variants = () => {
                 {unlinked ? "the variant's candidate element has no pair with a gene" : "the variant is outside the candidate elements"}, and its
                 5-kb bin has a significant contact with a promoter of the gene. All variants of an element or of a bin share these
                 values. <strong>Contact TSS</strong>: the TSS whose promoter is in contact, when it is not the nearest one.
+                {hasExtended && <> <strong>CisLink-Extended (element)</strong>: the link score of the variant&apos;s candidate element with the gene,
+                  scored at the element centre (element-level, not at the variant), as a percentile among all element-gene pairs of {cellLabel},
+                  and the element&apos;s rank among the elements scored for the gene. <strong>Predicted</strong> rows are links in the top 2% of
+                  CisLink-Extended without a significant Hi-C interaction.</>}
                 {hasCislink && <> <strong>CisLink-Base</strong>: score of the gene where this variant is the driving variant of its credible set.</>}
               </p>
               <button onClick={downloadCSV} className="csv-download-button">
@@ -255,6 +265,7 @@ const Variants = () => {
                       <th>q value</th>
                       <th title="The pair lies on a chromatin loop (HiCCUPS)">Loop</th>
                       <th>Confidence</th>
+                      {hasExtended && <th title="CisLink-Extended score of the variant's candidate element with the gene, scored at the element centre: percentile in the cell type (rank of the element among the gene's elements)">CisLink-Extended, element-level (percentile in cell)</th>}
                       {hasCislink && <th title="CisLink-Base score of the gene where this variant is the driving variant of its credible set">CisLink-Base</th>}
                     </tr>
                   </thead>
@@ -263,7 +274,7 @@ const Variants = () => {
                       const cls = g.class || (g.tier === "bin" ? "distal" : null);
                       const tested = cls === "distal" && g.q !== undefined;
                       return (
-                        <tr key={g.gene} className={`variant-gene-${g.tier}`}>
+                        <tr key={g.gene} className={`variant-gene-${g.tier}${g.class === "predicted" ? " variant-gene-predicted" : ""}`}>
                           <td><Link className="phenotype-link" to={`/genes/${g.gene}?celltype=${celltype}`}>{g.gene}</Link></td>
                           <td>{evidence(g, unlinked)}</td>
                           <td>{cls ? CLASS_LABEL[cls] : ""}</td>
@@ -278,6 +289,12 @@ const Variants = () => {
                           <td>{tested ? fmtQ(g.q) : cls === "proximal" ? <span className="variant-muted">not tested</span> : ""}</td>
                           <td>{tested ? (g.loop ? "yes" : "—") : ""}</td>
                           <td>{g.confidence === "high" ? <span className="variant-high">High confidence</span> : g.confidence === "standard" ? "Standard" : ""}</td>
+                          {hasExtended && (
+                            <td>
+                              {g.extended_percentile === undefined ? "" : <>{fmtPercentile(g.extended_percentile)}{" "}
+                                <span className="variant-muted">(rank {g.extended_rank_in_gene} of {g.n_elements_of_gene})</span></>}
+                            </td>
+                          )}
                           {hasCislink && (
                             <td>
                               {g.cislink ? (

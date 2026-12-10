@@ -1,38 +1,38 @@
 import express from "express";
 import VariantModel, { variantShape, toApiVariant, VARIANT_FIELDS, VARIANT_CELL } from "../models/variant.js";
 import Api_category from "../models/api_category.js";
-import { CredibleSetVariant, LocusGene, Phenotype } from "../models/phenotypeSearch.js";
-import { CELLTYPES, elementPairsAt, binContactsAt, loopsIn, nearestTss } from "./hic.js";
+import { CredibleSetVariant, LocusGene, Locus, Phenotype } from "../models/phenotypeSearch.js";
+import { CELLTYPES, elementPairsAt, predictedAt, binContactsAt, loopsIn, nearestTss } from "./hic.js";
 
 const router = express.Router();
 
 // cell type name of the site -> name in the phenotype-search collections
 const PHENOTYPE_CELL = { hMSC: "hMSC", Osteoblast: "osteoblast", Osteocyte: "osteocyte", Myoblast: "myoblast", Myotube: "myotube" };
-const CLASS_ORDER = { promoter: 0, proximal: 1, distal: 2 };
+const CLASS_ORDER = { promoter: 0, proximal: 1, distal: 2, predicted: 3 };
 
 // Genes linked to a position in one cell type, one row per gene, from the strongest evidence available:
 //   tier "element": the position lies in a candidate element, and the row is that element's pair with the gene
-//                   (promoter, proximal, or distal with a significant Hi-C interaction);
+//                   (promoter, proximal, distal with a significant Hi-C interaction, or "predicted": a link in the
+//                   top 2% of CisLink-Extended without a significant interaction). Element rows carry the element's
+//                   CisLink-Extended percentile in the cell type and rank among the gene's elements (element-level:
+//                   scored at the element centre, not at the variant);
 //   tier "bin":     otherwise, the significant promoter contacts of the position's 5-kb bin.
 // A gene has a promoter at the TSS of every transcript. `variant_distance` is from the position to the nearest TSS of
 // the gene; rows with a Hi-C interaction also carry the TSS in contact (`tss_contact`, `variant_distance_contact`).
 // Rows of fine-mapped variants also carry the CisLink-Base score of the genes for which the variant is the driving
 // variant of its credible set (tier "cislink" when the gene has no Hi-C row).
-// The fine-mapping results name a variant chr-pos-allele1-allele2, and allele1 is not always the reference allele
-// (rs143384 is 20-35437976-G-A in dbSNP and 20-35437976-A-G in its credible set), so both orders are looked up.
-const bothAlleleOrders = (variantIDs) => [...new Set(variantIDs.flatMap((id) => {
-  const [c, p, a, b] = id.split("-");
-  return [id, `${c}-${p}-${b}-${a}`];
-}))];
-
+// Variants are named by one ID everywhere: the variant annotation and the phenotype tables use the same normalised
+// representation (A22 section 11: left-aligned on GRCh38, shared bases trimmed), so a look-up is an exact match.
 const linkedGenes = async (celltype, chr, pos, variantIDs) => {
-  const [pairs, cislink] = await Promise.all([
+  const [measured, predicted, cislink] = await Promise.all([
     elementPairsAt(celltype, chr, pos),
+    predictedAt(celltype, chr, pos),
     LocusGene.find(
-      { driver_variant: { $in: bothAlleleOrders(variantIDs) }, cell: PHENOTYPE_CELL[celltype] },
+      { driver_variant: { $in: variantIDs }, cell: PHENOTYPE_CELL[celltype] },
       { _id: 0, gene: 1, tss: 1, score: 1, rank: 1, locus_id: 1, phenotype_id: 1 }
     ).lean(),
   ]);
+  const pairs = [...measured, ...predicted];
   const rows = new Map();
   for (const e of pairs) {
     const old = rows.get(e.gene);
@@ -41,10 +41,11 @@ const linkedGenes = async (celltype, chr, pos, variantIDs) => {
       rows.set(e.gene, { ...e, tier: "element" });
     }
   }
-  if (rows.size === 0) {
+  // bin-level contacts when the position has no measured element pair (CisLink-predicted links do not count)
+  if (measured.length === 0) {
     for (const c of await binContactsAt(celltype, chr, pos)) {
       // the TSS of a bin-level row is the one in the promoter bin in contact
-      rows.set(c.gene, { ...c, tss_contact: c.tss, tier: "bin" });
+      if (!rows.has(c.gene)) rows.set(c.gene, { ...c, tss_contact: c.tss, tier: "bin" });
     }
   }
   for (const g of cislink.sort((a, b) => b.score - a.score)) {
@@ -284,6 +285,16 @@ router.get("/autocomplete", async (req, res) => {
   }
 });
 
+// The allele with this variantID, accepted as chr-pos-ref-alt or chr7:121337680:G>A; exact match on the index.
+const findByVariantID = async (fields, text) => {
+  const id = text.toUpperCase().replace(/^CHR/, "").replace(/[:_>/]/g, "-");
+  const parts = id.split("-");
+  if (parts.length !== 4 || !/^([0-9]{1,2}|X|Y|MT?)$/.test(parts[0]) || !/^\d+$/.test(parts[1]) || !/^[ACGT]+$/.test(parts[2] + parts[3])) {
+    return [];
+  }
+  return VariantModel.find({ [fields.variantID]: id }).lean();
+};
+
 // One variant (all alleles of an rsID, or one variantID) with, for the chosen cell type: the credible sets it belongs
 // to, the candidate element it lies in, the genes linked to it (see linkedGenes), the loops anchored at its position,
 // and the window of the genome view with the loops inside it.
@@ -296,7 +307,9 @@ router.get("/:id", async (req, res) => {
 
   try {
     const fields = VARIANT_FIELDS[await variantShape()];
-    const found = await VariantModel.find({ [id.startsWith("rs") ? fields.rsid : fields.variantID]: id }).lean();
+    const found = id.startsWith("rs")
+      ? await VariantModel.find({ [fields.rsid]: id }).lean()
+      : await findByVariantID(fields, id);
     if (found.length === 0) {
       return res.status(404).send("Variant not found");
     }
@@ -307,17 +320,26 @@ router.get("/:id", async (req, res) => {
     const [genes, credibleSets, loops] = await Promise.all([
       linkedGenes(celltype, chr, pos, variantIDs),
       CredibleSetVariant.find(
-        { variant_hg38: { $in: bothAlleleOrders(variantIDs) } },
-        { _id: 0, phenotype_id: 1, locus_id: 1, cs_id: 1, pip: 1, rsid: 1, variant_hg38: 1 }
+        { variant_hg38: { $in: variantIDs } },
+        { _id: 0, phenotype_id: 1, locus_id: 1, cs_uid: 1, cs_id: 1, pip: 1, rsid: 1, variant_hg38: 1 }
       ).sort({ pip: -1 }).lean(),
       loopsIn(celltype, chr, pos - 1, pos),
     ]);
+    // credible sets of more than 1,000 variants have no gene ranking (`capped_gt1000`, on the locus's set list)
+    if (credibleSets.length > 0) {
+      const loci = await Locus.find({ locus_id: { $in: [...new Set(credibleSets.map((c) => c.locus_id))] } },
+        { _id: 0, "credible_sets.cs_uid": 1, "credible_sets.capped_gt1000": 1 }).lean();
+      const capped = new Set(loci.flatMap((l) => l.credible_sets || []).filter((s) => s.capped_gt1000).map((s) => s.cs_uid));
+      for (const c of credibleSets) if (capped.has(c.cs_uid)) c.capped_gt1000 = true;
+    }
     // the candidate element of the variant: the one its gene rows come from, or else the element recorded in the
     // variant's annotation, which then has no pair with a gene (`linked: false`)
     const el = genes.find((g) => g.tier === "element");
     const own = variant.map((v) => v.element?.[VARIANT_CELL[celltype]]).find(Boolean);
     const element = el
-      ? { chr, el_start: el.el_start, el_end: el.el_end, el_signal: el.el_signal, linked: true }
+      ? { chr, el_start: el.el_start, el_end: el.el_end, el_signal: el.el_signal, linked: true,
+        // false when the element's only links are CisLink predictions (no measured pair)
+        measured: genes.some((g) => g.tier === "element" && g.class !== "predicted") }
       : own ? { chr, el_start: own[0], el_end: own[1], linked: false } : null;
     // window of the genome view: the variant, the nearest and the contacted TSS of its genes and its loops, with
     // 10 kb on each side

@@ -24,3 +24,7 @@ export const scoreColor = (s) => {
 export const textColor = (s) => (s !== undefined && s !== null && s > 0.55 ? "white" : "black");
 
 export const fmtScore = (s) => (s === undefined || s === null ? "" : s.toFixed(2));
+
+// credible sets of more than 1,000 variants (`capped_gt1000`) are exported with their variants and PIPs but without a
+// gene ranking (A35 plan, section 9; both tiers)
+export const CAPPED_TEXT = "Credible set too large (> 1,000 variants); candidate genes not ranked";

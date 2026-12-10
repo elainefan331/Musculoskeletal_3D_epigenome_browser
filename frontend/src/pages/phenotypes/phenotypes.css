@@ -117,3 +117,29 @@
     color: #555;
     margin: 2px 0 0 56px;
 }
+
+.unlisted-gene {
+    color: #777;
+    font-size: 0.85em;
+}
+
+.locus-plot-download {
+    margin: 0 0 4px;
+    font-size: 0.9em;
+    color: #555;
+}
+
+.locus-plot-download button {
+    font-size: 0.95em;
+    padding: 1px 8px;
+}
+
+.locus-plot-download-note {
+    color: #777;
+}
+
+/* credible sets of more than 1,000 variants: no gene ranking */
+.capped-set-note {
+    font-style: italic;
+    color: #8a5a00;
+}
