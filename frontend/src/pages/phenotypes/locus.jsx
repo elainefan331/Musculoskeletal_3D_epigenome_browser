@@ -166,6 +166,10 @@ const Locus = () => {
     // number (#1, #2, ...) and lead of each credible set, for the gene table's set column
     const setNo = Object.fromEntries(locus.credible_sets.map((s, i) => [s.cs_uid, { n: i + 1, lead: s.lead_rsid }]));
     const allSets = csFilter === "all" && locus.credible_sets.length > 1;
+    const rankName = combined ? "CisLink × PoPS" : "CisLink × PIP";
+    // the column the rows are ordered by: shaded, so the order can be read off the table
+    const sortCol = sortKey === "rank" ? (combined ? "combined" : "cislink") : sortKey;
+    const sc = (col) => (col === sortCol ? "sort-col" : undefined);
     const pad = 50000;
     const view = { start: Math.max(1, locus.start - pad), end: locus.end + pad };
     // a variantID (or an rsID for exports without normalised IDs)
@@ -239,16 +243,30 @@ const Locus = () => {
                 </label>
             </div>
             {cappedNotes.map((n) => <p key={n} className="phenotype-note capped-set-note">{n}</p>)}
+            {showRanking && (
+                <div className="ranking-caption">
+                    Genes are ranked by <strong>{rankName}</strong>: {combined
+                        ? "the CisLink-Base evidence from the credible set's variants, weighted by the gene's PoPS"
+                        : "the CisLink-Base score of the credible set's variants, weighted by their PIP (no PoPS scores for this phenotype)"}
+                    {" "}in {cell.label}.
+                    <details>
+                        <summary>How it is computed</summary>
+                        {combined
+                            ? "CisLink × PoPS = exp(PoPS z) × Σ PIP × s / (1 − s), where s is the CisLink-Base score of a variant for the gene, used as odds so that high scores weigh more, and the sum is over the set's variants with PIP above 0.1. exp(PoPS z) raises genes with a PoPS z above 0 and lowers those below 0 (z = 2.45 multiplies by 11.6, z = −0.44 by 0.65). PoPS z: the gene's Polygenic Priority Score as a z-score among the phenotype's candidate genes, the same in every cell type; a negative value means less like the genes associated with the phenotype, not an effect in the other direction."
+                            : "CisLink × PIP = Σ PIP × s over the set's variants with PIP above 0.1, where s is the CisLink-Base score of a variant for the gene."}
+                    </details>
+                </div>
+            )}
             {showRanking && <div className="table-wrapper phenotype-table-wrapper">
                 <table className="table phenotype-table">
                     <thead>
                         <tr>
-                            <th title={combined ? "Rank of the gene among the credible set's candidates by CisLink × PoPS" : "Rank by CisLink weighted by PIP"}>RANK</th>
+                            <th title={combined ? "Rank of the gene among the credible set's candidates by CisLink × PoPS" : "Rank by CisLink weighted by PIP"}>RANK<br /><span className="th-sub">({rankName})</span></th>
                             <th>GENE</th>
                             {allSets && <th title="The credible set this row is from: with all credible sets shown, each gene takes the set in which it ranks best, and ranks are within that set">CREDIBLE SET</th>}
-                            {combined && <th title="The score the genes are ranked by: exp(PoPS z) × Σ PIP × s / (1 − s), with s the CisLink-Base score of a variant of the set for the gene in the chosen cell type">CISLINK × PoPS</th>}
-                            <th title="Sum over the credible set's variants of PIP × CisLink-Base score, in the chosen cell type (CisLink × PoPS uses each score as odds, s / (1 − s))">CISLINK × PIP</th>
-                            {combined && <th title="Polygenic Priority Score of the gene for this phenotype as a z-score among the phenotype's candidate genes (the same in every cell type). Above 0: more like the genes associated with the phenotype; below 0: less; not a direction of effect">PoPS z</th>}
+                            {combined && <th className={sc("combined")} title="The score the genes are ranked by: exp(PoPS z) × Σ PIP × s / (1 − s), with s the CisLink-Base score of a variant of the set for the gene in the chosen cell type">CISLINK × PoPS</th>}
+                            <th className={sc("cislink")} title="Sum over the credible set's variants of PIP × CisLink-Base score, in the chosen cell type (CisLink × PoPS uses each score as odds, s / (1 − s))">CISLINK × PIP</th>
+                            {combined && <th className={sc("pops")} title="Polygenic Priority Score of the gene for this phenotype as a z-score among the phenotype's candidate genes (the same in every cell type). Above 0: more like the genes associated with the phenotype; below 0: less; not a direction of effect">PoPS z</th>}
                             {CELLS.map((c) => <th key={c.key}>{c.label.toUpperCase()}</th>)}
                             <th title={`Strongest Hi-C evidence in ${cell.label} between a variant of the credible set shown in the row and the gene; observed / expected contacts`}>HI-C</th>
                             <th>DRIVING VARIANT</th>
@@ -271,9 +289,9 @@ const Locus = () => {
                                         : ""}
                                 </td>
                                 {allSets && <td title={setNo[r.sel.cs_uid] ? `lead ${setNo[r.sel.cs_uid].lead}` : ""}>{setNo[r.sel.cs_uid] ? `#${setNo[r.sel.cs_uid].n}` : ""}</td>}
-                                {combined && <td>{r.sel.combined?.toPrecision(3)}</td>}
-                                <td>{(r.sel.cislink_pip ?? r.sel.score)?.toFixed(3)}</td>
-                                {combined && <td title={r.sel.pops !== undefined ? `PoPS score ${r.sel.pops?.toFixed(3)}` : ""}>{r.sel.pops_z?.toFixed(2)}</td>}
+                                {combined && <td className={sc("combined")}>{r.sel.combined?.toPrecision(3)}</td>}
+                                <td className={sc("cislink")}>{(r.sel.cislink_pip ?? r.sel.score)?.toFixed(3)}</td>
+                                {combined && <td className={sc("pops")} title={r.sel.pops !== undefined ? `PoPS score ${r.sel.pops?.toFixed(3)}` : ""}>{r.sel.pops_z?.toFixed(2)}</td>}
                                 {CELLS.map((c) => {
                                     const s = r.cells[c.key]?.score;
                                     return (
@@ -297,10 +315,7 @@ const Locus = () => {
                 Genes are ranked within a credible set, in the chosen cell type, from the set's variants with PIP above
                 0.1; with all credible sets shown, each gene is listed once, in the set where it ranks best (column Credible set),
                 so two genes can both be first, in different sets.{" "}
-                {combined
-                    ? "Rank: CisLink × PoPS = exp(PoPS z) × Σ PIP × s / (1 − s), where s is the CisLink-Base score of a variant for the gene, used as odds so that high scores weigh more; exp(PoPS z) raises genes with a PoPS z above 0 and lowers those below 0 (z = 2.45 multiplies by 11.6, z = −0.44 by 0.65). PoPS z: the gene's Polygenic Priority Score as a z-score among the phenotype's candidate genes, the same in every cell type; a negative value means less like the genes associated with the phenotype, not an effect in the other direction. ✓ in the top two by both CisLink and PoPS."
-                    : "Rank: Σ PIP × CisLink-Base score (PoPS scores are not available for this phenotype yet)."}
-                {" "}† the credible set has no variant with PIP above 0.1, so all its variants are used.
+                See “How it is computed” above for the ranking.{" "}{" "}† the credible set has no variant with PIP above 0.1, so all its variants are used.
                 Each credible set lists its first four or five genes in each cell type; a gene ranked lower is added,
                 marked (Hi-C), when a variant of the set has Hi-C evidence with it, and all candidates are listed
                 with “Show all candidate genes”.

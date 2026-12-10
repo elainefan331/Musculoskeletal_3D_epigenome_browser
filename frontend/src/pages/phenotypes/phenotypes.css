@@ -150,3 +150,33 @@
     color: #8a5a00;
     margin: 4px 0 0;
 }
+
+/* the column the gene table is ordered by */
+.phenotype-table th.sort-col,
+.phenotype-table td.sort-col {
+    background: #eef3fb;
+    font-weight: bold;
+}
+
+.phenotype-table .th-sub {
+    white-space: nowrap;
+    font-weight: normal;
+    font-size: 11px;
+    text-transform: none;
+}
+
+.ranking-caption {
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.ranking-caption details {
+    margin-top: 4px;
+    font-size: 13px;
+    color: #444;
+}
+
+.ranking-caption summary {
+    cursor: pointer;
+    color: #1a5fb4;
+}
