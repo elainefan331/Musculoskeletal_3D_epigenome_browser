@@ -70,7 +70,8 @@ const IgvLocus = ({ chrom, start, end, variants, genes, cell }) => {
         };
     }, [chrom, start, end, variants, genes, cell]);
 
-    return <div ref={igvDiv} style={{ width: "100%" }} />;
+    // overflowX: on a narrow screen igv.js (its own shadow DOM) scrolls inside this box instead of widening the page
+    return <div ref={igvDiv} style={{ width: "100%", overflowX: "auto" }} />;
 };
 
 export default IgvLocus;

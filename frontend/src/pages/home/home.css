@@ -258,7 +258,7 @@ body {
 }
 
 .home-page-container {
-  margin: -5vh -5vw 0;
+  margin: -5vh calc(-1 * var(--page-side)) 0;   /* spans the body's side margin (index.css) */
   /* margin: 0; */
   padding: 60px 20px 100px;
   /* padding: 0 20px 100px; */
@@ -267,7 +267,7 @@ body {
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   min-height: 100vh;
   /* width: 100%; */
-  width: calc(100% + 10vw);
+  width: calc(100% + 2 * var(--page-side));
   box-sizing: border-box;
 }
 
@@ -313,6 +313,7 @@ body {
   margin-bottom: 30px;
   width: 100%;
   max-width: 800px;
+  box-sizing: border-box;
 }
 
 .home-page-search-container {
@@ -434,7 +435,8 @@ body {
   }
 
   .dna-img {
-    width: 350px;
+    width: 100%;
+    max-width: 350px;
   }
 
   .home-search-example-container {

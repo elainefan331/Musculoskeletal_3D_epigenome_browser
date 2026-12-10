@@ -80,7 +80,8 @@ const IgvVariant = ({ variant, celltype, cellLabel, data }) => {
         };
     }, [variant, celltype, cellLabel, data]);
 
-    return <div ref={igvDiv} style={{ width: "100%", marginBottom: "40px" }}></div>;
+    // overflowX: on a narrow screen igv.js (its own shadow DOM) scrolls inside this box instead of widening the page
+    return <div ref={igvDiv} style={{ width: "100%", marginBottom: "40px", overflowX: "auto" }}></div>;
 };
 
 export default IgvVariant;

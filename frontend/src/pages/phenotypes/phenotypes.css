@@ -39,6 +39,7 @@
 
 .phenotype-toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 16px;
     margin: 10px 0;
@@ -46,6 +47,7 @@
 
 .phenotype-toolbar select,
 .phenotype-filter {
+    max-width: 100%;
     padding: 6px 8px;
     border: 1px #ddd solid;
     border-radius: 5px;
@@ -179,4 +181,18 @@
 .ranking-caption summary {
     cursor: pointer;
     color: #1a5fb4;
+}
+
+/* labels with a select: the select shrinks to the screen instead of widening the page */
+.phenotype-toolbar > label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.phenotype-toolbar > label > select {
+    min-width: 0;
+    flex: 1 1 auto;
 }
