@@ -40,6 +40,38 @@ const annotatedDistance = (v) => {
 };
 const fmtFreq = (x) => (x === undefined || x === null ? "NA" : x === 0 ? "0" : x < 0.001 ? x.toExponential(2) : x.toFixed(4));
 
+// The alleles found, by position: an rsID can have several alternate alleles at one position, and a few alleles sit
+// at the same position of X and Y (pseudoautosomal regions). The position-level annotation (region, genes, chromatin
+// state, element) is shown once per position; what differs between alleles is in the allele table.
+const byPosition = (variants) => {
+  const groups = [];
+  for (const v of variants) {
+    const key = `${v.chr}:${v.pos}`;
+    let g = groups.find((x) => x.key === key);
+    if (!g) groups.push((g = { key, chr: v.chr, pos: v.pos, alleles: [] }));
+    g.alleles.push(v);
+  }
+  return groups;
+};
+const allFreq = (v) => v.gnomad?.all ?? v.kg?.all;
+const hasFreq = (v) => v.kg?.all !== undefined || v.gnomad?.all !== undefined;
+const uniq = (xs) => [...new Set(xs)];
+// what the allele changes: protein changes for coding alleles, else the cDNA change; `full` lists every transcript
+const consequence = (v) => {
+  const aa = Array.isArray(v.aa) ? v.aa : [];
+  if (aa.length) {
+    const p = uniq(aa.map((x) => x.split(":").pop()).filter((x) => x.startsWith("p.")));
+    return { text: [v.func, ...p].filter(Boolean).join(", "), full: aa.join("\n") };
+  }
+  if (v.detail) {
+    const parts = String(v.detail).split(",");
+    return { text: uniq(parts.map((x) => x.split(":").pop())).join(", "), full: parts.join("\n") };
+  }
+  return { text: v.func || "", full: "" };
+};
+const shortAllele = (x) => (x.length > 12 ? `${x.slice(0, 10)}…` : x);
+const POPULATIONS = [["All", "all", "all"], ["AFR", "afr", "afr"], ["AMR", "amr", "amr"], ["EAS", "eas", "eas"], ["EUR (gnomAD: NFE)", "eur", "nfe"], ["SAS", "sas", "sas"]];
+
 const Variants = () => {
   const { Id } = useParams();
   const location = useLocation();
@@ -67,7 +99,9 @@ const Variants = () => {
           return;
         }
         setData(result);
-        setShowallele(result.variant[0]);
+        const fine = new Set((result.credibleSets || []).map((c) => c.variant_hg38));
+        setShowallele(result.variant.find((v) => fine.has(v.variantID))
+          || [...result.variant].sort((a, b) => (allFreq(b) ?? -1) - (allFreq(a) ?? -1))[0]);
       })
       .catch(() => {
         if (!cancelled) setNotFound(true);
@@ -126,74 +160,110 @@ const Variants = () => {
           <h3>
             {Id} in {cellLabel}
           </h3>
-          <table className="table">
-            <thead>
-              <tr>
-                {variantdata.length > 1 && (
-                  <th>Select to show Allele Frequency</th>
+          {byPosition(variantdata).map((g) => {
+            const v0 = g.alleles[0];
+            const rsids = uniq(g.alleles.flatMap((v) => v.rsids || [v.rsid]).filter(Boolean));
+            const fineBy = {};
+            for (const c of data.credibleSets) (fineBy[c.variant_hg38] ??= []).push(c);
+            const alleles = [...g.alleles].sort((a, b) =>
+              (fineBy[b.variantID] ? 1 : 0) - (fineBy[a.variantID] ? 1 : 0) || (allFreq(b) ?? -1) - (allFreq(a) ?? -1));
+            const withFreq = alleles.filter(hasFreq);
+            const el = v0.element?.[FIELD[celltype]];
+            return (
+              <div key={g.key} className="variant-position">
+                <ul className="variant-position-summary">
+                  <li>
+                    {rsids.map((rsid, i) => (
+                      <span key={rsid}>
+                        {i > 0 ? ", " : ""}
+                        <a href={`https://www.ncbi.nlm.nih.gov/snp/${rsid}/`} target="_blank" rel="noreferrer" className="variant-external-links">{rsid}</a>
+                      </span>
+                    ))}
+                    {rsids.length > 0 ? " · " : ""}chr{g.chr}:{fmtInt(g.pos)} (GRCh38)
+                  </li>
+                  <li><strong>Region:</strong> {na(v0.region)}{v0.genes || v0.nearest ? <> · <strong>Gene:</strong> {annotatedGenes(v0)}</> : null}
+                    {v0.region === "intergenic" || v0.region?.startsWith("upstream") || v0.region?.startsWith("downstream") ? <> · <strong>Distance:</strong> {annotatedDistance(v0)}</> : null}</li>
+                  <li>
+                    <strong title={celltype === "Osteocyte" ? "25-state model; predicted for osteocyte-lineage cells" : "25-state model"}>
+                      Chromatin state{celltype === "Osteocyte" ? " (predicted)" : ""}:
+                    </strong>{" "}{na(v0.state?.[FIELD[celltype]])}
+                    {" "}· <strong title={`Open-chromatin region of ${cellLabel} that the variant overlaps (the candidate elements used by CisLink and for the Hi-C interactions)`}>Candidate element:</strong>{" "}
+                    {v0.legacy ? "NA" : el ? `chr${g.chr}:${fmtInt(el[0] + 1)}-${fmtInt(el[1])}` : "not in a candidate element"}
+                  </li>
+                </ul>
+                <table className="table variant-allele-table">
+                  <thead>
+                    <tr>
+                      <th>Allele</th>
+                      <th className="variant-id-col">Variant ID</th>
+                      <th>Change</th>
+                      <th title="Alternate-allele frequency in 1000 Genomes Phase 3, all samples">1000G AF</th>
+                      <th title="Alternate-allele frequency in gnomAD, all samples">gnomAD AF</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {alleles.map((v) => {
+                      const c = consequence(v);
+                      const fine = fineBy[v.variantID] || [];
+                      return (
+                        <tr key={v.variantID} className={fine.length ? "variant-allele-fine" : undefined}
+                          title={fine.length ? "In a credible set (fine-mapping below)" : undefined}>
+                          <td title={`${v.ref} > ${v.alt}`}>{shortAllele(v.ref)} &gt; <span className="variant-alt">{shortAllele(v.alt)}</span></td>
+                          <td className="variant-id-col">{v.variantID}</td>
+                          <td title={c.full}>{c.text}{v.region !== v0.region ? ` (${v.region})` : ""}</td>
+                          <td title={v.kg?.all === undefined ? "not observed in 1000 Genomes" : ""}>{v.kg?.all === undefined ? "—" : fmtFreq(v.kg.all)}</td>
+                          <td title={v.gnomad?.all === undefined ? "not observed in gnomAD" : ""}>{v.gnomad?.all === undefined ? "—" : fmtFreq(v.gnomad.all)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                {alleles.filter((v) => fineBy[v.variantID]).map((v) => (
+                  <p key={v.variantID} className="variant-fine-line">
+                    <strong>Fine-mapped allele {shortAllele(v.ref)} &gt; {shortAllele(v.alt)}:</strong>{" "}
+                    {fineBy[v.variantID].map((cs, i) => (
+                      <span key={`${cs.locus_id}-${cs.cs_id}`}>
+                        {i > 0 ? "; " : ""}
+                        <Link className="phenotype-link" to={`/loci/${cs.locus_id}?celltype=${celltype}`}>{cs.phenotype_id}</Link>
+                        {" "}<span className="variant-muted">({cs.locus_id}, credible set {cs.cs_id}, PIP {cs.pip.toFixed(2)})</span>
+                      </span>
+                    ))}
+                  </p>
+                ))}
+                {withFreq.length > 0 && (
+                  <details className="variant-pop-freq" open={withFreq.length === 1 && alleles.length === 1}>
+                    <summary>Population frequencies{withFreq.length < alleles.length ? ` (alleles observed in 1000 Genomes or gnomAD)` : ""}</summary>
+                    <table className="table variant-allele-table">
+                      <thead>
+                        <tr>
+                          <th rowSpan={2}>Population</th>
+                          {withFreq.map((v) => <th key={v.variantID} colSpan={2}>{shortAllele(v.ref)} &gt; {shortAllele(v.alt)}</th>)}
+                        </tr>
+                        <tr>
+                          {withFreq.map((v) => [<th key={`${v.variantID}-kg`}>1000G</th>, <th key={`${v.variantID}-gn`}>gnomAD</th>])}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {POPULATIONS.map(([label, kg, gnomad]) => (
+                          <tr key={label}>
+                            <td>{label}</td>
+                            {withFreq.map((v) => [
+                              <td key={`${v.variantID}-kg`}>{v.kg ? fmtFreq(v.kg[kg]) : "—"}</td>,
+                              <td key={`${v.variantID}-gn`}>{v.gnomad ? fmtFreq(v.gnomad[gnomad]) : "—"}</td>,
+                            ])}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </details>
                 )}
-                <th className="narrow-column">RSID</th>
-                <th>VariantID</th>
-                <th className="narrow-column">Region</th>
-                <th className="narrow-column">Gene</th>
-                <th>Distance with gene</th>
-                <th className="narrow-column" title={celltype === "Osteocyte" ? "25-state model; predicted for osteocyte-lineage cells" : "25-state model"}>
-                  Chromatin state{celltype === "Osteocyte" ? " (predicted)" : ""}
-                </th>
-                <th title={`Open-chromatin region of ${cellLabel} that the variant overlaps (the candidate elements used by CisLink and for the Hi-C interactions)`}>
-                  Candidate element
-                </th>
-              </tr>
-            </thead>
-            {variantdata.map((variant) => {
-              return (
-                <tbody key={variant.variantID}>
-                  <tr>
-                    {variantdata.length > 1 && (
-                      <td>
-                        <input
-                          type="radio"
-                          name="selectVariant"
-                          checked={showallele === variant}
-                          onChange={() => setShowallele(variant)}
-                        />
-                      </td>
-                    )}
-                    <td className="narrow-column">
-                      {/* dbSNP lists some alleles under several rsIDs */}
-                      {(variant.rsids || [variant.rsid]).map((rsid, i) => (
-                        <span key={rsid}>
-                          {i > 0 ? ", " : ""}
-                          <a
-                            href={`https://www.ncbi.nlm.nih.gov/snp/${rsid}/`}
-                            target="_blank"
-                            className="variant-external-links"
-                          >
-                            {rsid}
-                          </a>
-                        </span>
-                      ))}
-                    </td>
-                    <td>
-                      {`Chr${variant.chr}:${variant.pos}:${variant.ref}:`}
-                      <span style={{ color: "red" }}>{variant.alt}</span>
-                    </td>
-                    <td className="narrow-column">{na(variant.region)}</td>
-                    <td className="narrow-column">{annotatedGenes(variant)}</td>
-                    <td>{annotatedDistance(variant)}</td>
-                    <td className="narrow-column">{na(variant.state?.[FIELD[celltype]])}</td>
-                    <td>
-                      {variant.legacy
-                        ? "NA"
-                        : variant.element?.[FIELD[celltype]]
-                        ? `chr${variant.chr}:${fmtInt(variant.element[FIELD[celltype]][0] + 1)}-${fmtInt(variant.element[FIELD[celltype]][1])}`
-                        : "not in a candidate element"}
-                    </td>
-                  </tr>
-                </tbody>
-              );
-            })}
-          </table>
+              </div>
+            );
+          })}
+          <p className="phenotype-note variant-allele-note">
+            Alleles at this position; frequencies are of the alternate allele (— not observed in 1000 Genomes or gnomAD).
+            A shaded row is an allele in a credible set of the atlas phenotypes; the genes below are linked to the position in {cellLabel}.
+          </p>
         </div>
       )}
 
@@ -313,30 +383,6 @@ const Variants = () => {
               </div>
             </>
           )}
-        </div>
-      )}
-
-      {showallele && (
-        <div className="table-wrapper">
-          <h3>{`Allele Frequency (variantID: ${showallele.variantID})`}</h3>
-          <table className="table">
-            <thead>
-              <tr>
-                <th> </th>
-                <th>1000 Genomes</th>
-                <th>gnomAD</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[["ALL", "ALL", "All"], ["AFR", "AFR", "AFR"], ["AMR", "AMR", "AMR"], ["EAS", "EAS", "EAS"], ["EUR", "EUR", "NFE"], ["SAS", "SAS", "SAS"]].map(([label, kg, gnomad]) => (
-                <tr key={label}>
-                  <td>{label}</td>
-                  <td>{fmtFreq(showallele.kg?.[kg.toLowerCase()])}</td>
-                  <td>{fmtFreq(showallele.gnomad?.[gnomad.toLowerCase()])}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       )}
 

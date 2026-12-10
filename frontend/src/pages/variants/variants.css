@@ -117,3 +117,53 @@
     word-wrap: normal;
   }
 }
+
+/* position summary and allele table (one block per position) */
+.variant-position {
+  padding: 10px 12px 4px;
+}
+
+.variant-position + .variant-position {
+  border-top: 1px solid lightgray;
+}
+
+.variant-position-summary {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 10px;
+  line-height: 1.7;
+}
+
+.variant-alt {
+  color: red;
+  font-weight: bold;
+}
+
+.variant-allele-fine td {
+  background: #eef3fb;
+}
+
+.variant-pop-freq {
+  margin: 10px 0 6px;
+}
+
+.variant-pop-freq summary {
+  cursor: pointer;
+  color: #1a5fb4;
+  margin-bottom: 6px;
+}
+
+.variant-allele-note {
+  padding: 0 12px 6px;
+}
+
+@media (max-width: 600px) {
+  .variant-id-col {
+    display: none;
+  }
+}
+
+.variant-fine-line {
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
