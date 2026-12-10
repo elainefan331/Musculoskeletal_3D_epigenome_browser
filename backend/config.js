@@ -4,6 +4,9 @@ import "dotenv/config";
 export const NODE_ENV = process.env.NODE_ENV || "development";
 // Server Configuration
 export const PORT = process.env.PORT || 5555;
+// Address to listen on. nginx proxies to 127.0.0.1:5555, so the backend is not reachable from the network directly
+// (otherwise it would bypass nginx's TLS and rate limiting). Set HOST=0.0.0.0 only for a local test without nginx.
+export const HOST = process.env.HOST || "127.0.0.1";
 
 // Database Configuration
 const db_ip = process.env.MONGO_IP;
