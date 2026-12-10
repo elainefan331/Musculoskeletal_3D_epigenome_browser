@@ -12,7 +12,7 @@ import { LocusPlot } from "locusplot";
 const BIN = 5000;   // resolution of the Hi-C interaction calls
 const PRINT = { widthMm: 170 };   // downloads: 170 mm wide (journal full width), white background; PNG at 300 dpi
 
-const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, selectedSet = "all", tracks, cellLabel, topGenes, fileName, exportTitle, onVariantClick, onGeneClick }) => {
+const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, selectedSet = "all", tracks, cellLabel, topGenes, fileName, exportTitle, caption, onVariantClick, onGeneClick }) => {
     const [allArcs, setAllArcs] = useState(false);
     // a download is drawn with a title and arc labels (both left out on screen, where tooltips give the values):
     // `exporting` re-renders with them, the file is written after the next paint, then the screen view comes back
@@ -139,6 +139,8 @@ const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, s
                 onVariantClick={onVariantClick ? (v) => onVariantClick(assoc.variant ? v.id : v.label) : undefined}
                 onGeneClick={onGeneClick ? (g) => onGeneClick(g.name) : undefined}
             />
+            {/* a note on what the plot shows (on the page only: locusplot's downloads have a title but no caption) */}
+            {caption ? <p className="locus-plot-caption">{caption}</p> : null}
             {tracks ? (
                 <p className="locus-plot-options">
                     <label>

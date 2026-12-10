@@ -124,21 +124,22 @@ const findPhenotypeSuggestions = async (query) => {
 const findVariantSuggestions = async (query) => {
   const p = variantPrefix(query);
   if (!p) return [];
-  const field = VARIANT_FIELDS[await variantShape()][p.field];
+  const shape = await variantShape();
+  const field = VARIANT_FIELDS[shape][p.field];
   const escaped = p.prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  // read a few extra rows: one rsID can have several alleles, listed once below
-  const docs = await VariantModel.find(
-    { [field]: { $regex: `^${escaped}` } },
-    { [field]: 1 }
-  )
-    .sort({ [field]: 1 })
-    .limit(VARIANT_SUGGESTION_LIMIT * 3)
-    .lean();
-  // an allele with several rsIDs has them as an array; keep the ones that match
-  const names = [...new Set(docs.flatMap((d) => d[field]).filter((x) => String(x).startsWith(p.prefix)))].slice(
-    0,
-    VARIANT_SUGGESTION_LIMIT
-  );
+  // Read a few extra rows (one rsID can have several alleles) in the order of the field's index, and sort the matching
+  // names here. `rsid` holds an array for an allele with several rsIDs, which makes its index multikey; a .sort() on
+  // it then became an in-memory sort of every match (rs229: about 4,800 documents, 2-3 s in production). Without
+  // .sort(), the hinted index scan stops after the first rows, which hold the smallest matching keys, so the sorted
+  // first names are the same.
+  let cursor = VariantModel.find({ [field]: { $regex: `^${escaped}` } }, { [field]: 1 });
+  // the final collection has indexes on rsid and _id (scripts/import_variants.js); the January test load is sorted
+  cursor = shape === "v2" ? cursor.hint({ [field]: 1 }) : cursor.sort({ [field]: 1 });
+  const docs = await cursor.limit(VARIANT_SUGGESTION_LIMIT * 3).lean();
+  // an allele with several rsIDs has them as an array; keep the ones that match, once each
+  const names = [...new Set(docs.flatMap((d) => d[field]).map(String).filter((x) => x.startsWith(p.prefix)))]
+    .sort()
+    .slice(0, VARIANT_SUGGESTION_LIMIT);
   return names.map((name) => ({ _id: `variant:${name}`, name, category: "variant" }));
 };
 
