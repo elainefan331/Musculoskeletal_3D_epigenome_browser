@@ -121,11 +121,47 @@ const findPhenotypeSuggestions = async (query) => {
   return hits.map(({ rank, tier, ...s }) => s);
 };
 
+// rsIDs that are the typed prefix followed by up to RSID_SHORT_EXTRA_DIGITS more digits, shortest first and then by
+// number (rs229, rs2290, rs2291, ...), so the short, usually better-known rsIDs come first. Each length is a list of
+// exact values (at most 1,000) looked up in the rsid index, not a range, because in the index's string order the
+// longer IDs sit between them (rs2290, rs22900, ..., rs2291).
+const RSID_SHORT_EXTRA_DIGITS = 3;
+
+const shortRsidSuggestions = async (prefix, field) => {
+  const names = [];
+  for (let extra = 0; extra <= RSID_SHORT_EXTRA_DIGITS && names.length < VARIANT_SUGGESTION_LIMIT; extra++) {
+    const n = 10 ** extra;
+    const candidates = Array.from({ length: n }, (_, i) => prefix + (extra ? String(i).padStart(extra, "0") : ""));
+    const wanted = new Set(candidates);
+    const docs = await VariantModel.find({ [field]: { $in: candidates } }, { [field]: 1 }).hint({ [field]: 1 }).lean();
+    // an allele with several rsIDs has them as an array; keep the ones of this length, once each
+    const found = [...new Set(docs.flatMap((d) => d[field]).map(String).filter((x) => wanted.has(x)))]
+      .sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)));
+    names.push(...found);
+  }
+  return names.slice(0, VARIANT_SUGGESTION_LIMIT);
+};
+
 const findVariantSuggestions = async (query) => {
   const p = variantPrefix(query);
   if (!p) return [];
   const shape = await variantShape();
   const field = VARIANT_FIELDS[shape][p.field];
+  if (shape === "v2" && p.field === "rsid") {
+    const short = await shortRsidSuggestions(p.prefix, field);
+    if (short.length >= VARIANT_SUGGESTION_LIMIT) {
+      return short.map((name) => ({ _id: `variant:${name}`, name, category: "variant" }));
+    }
+    // fewer than 10 short ones: fill with the longer rsIDs in index order (below), after the short ones
+    const rest = await prefixSuggestions(p, field, shape);
+    const names = [...new Set([...short, ...rest])].slice(0, VARIANT_SUGGESTION_LIMIT);
+    return names.map((name) => ({ _id: `variant:${name}`, name, category: "variant" }));
+  }
+  const names = await prefixSuggestions(p, field, shape);
+  return names.map((name) => ({ _id: `variant:${name}`, name, category: "variant" }));
+};
+
+const prefixSuggestions = async (p, field, shape) => {
   const escaped = p.prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   // Read a few extra rows (one rsID can have several alleles) in the order of the field's index, and sort the matching
   // names here. `rsid` holds an array for an allele with several rsIDs, which makes its index multikey; a .sort() on
@@ -137,10 +173,9 @@ const findVariantSuggestions = async (query) => {
   cursor = shape === "v2" ? cursor.hint({ [field]: 1 }) : cursor.sort({ [field]: 1 });
   const docs = await cursor.limit(VARIANT_SUGGESTION_LIMIT * 3).lean();
   // an allele with several rsIDs has them as an array; keep the ones that match, once each
-  const names = [...new Set(docs.flatMap((d) => d[field]).map(String).filter((x) => x.startsWith(p.prefix)))]
+  return [...new Set(docs.flatMap((d) => d[field]).map(String).filter((x) => x.startsWith(p.prefix)))]
     .sort()
     .slice(0, VARIANT_SUGGESTION_LIMIT);
-  return names.map((name) => ({ _id: `variant:${name}`, name, category: "variant" }));
 };
 
 router.get("/autocomplete", async (req, res) => {
