@@ -2,8 +2,24 @@
 /* @tailwind components; */
 /* @tailwind utilities; */
 
+:root {
+  /* side margin of every page; the navigation bar and the home page background span it */
+  --page-side: 5vh;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --page-side: 12px;
+  }
+
+  .phenotype-page {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
 body {
-  margin: 0 5vh 5vw;
+  margin: 0 var(--page-side) 5vw;
   background-color: rgb(249, 251, 251);
 }
 

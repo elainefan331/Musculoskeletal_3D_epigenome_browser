@@ -1,7 +1,17 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Autocomplete from "../autocomplete";
 import "./home.css";
+
+// Examples from the atlas paper's use cases (Fig. 6); each opens the page it names.
+const EXAMPLES = [
+  { label: "Phenotype", text: "Heel bone mineral density (eBMD)", to: "/phenotypes/eBMD", note: "425 loci, candidate genes in five cell types" },
+  { label: "Phenotype", text: "Appendicular lean mass (Ap-LM)", to: "/phenotypes/Ap-LM", note: "muscle-mass loci" },
+  { label: "Locus", text: "eBMD_L0046", to: "/loci/eBMD_L0046?celltype=hMSC", note: "rs1159798 contacts DKK1 338 kb away in hMSC" },
+  { label: "Variant", text: "10-52652733-A-C", to: "/variants/10-52652733-A-C?celltype=hMSC", note: "rs1159798, fine-mapped for eBMD (PIP 1.00)" },
+  { label: "RSID", text: "rs143384", to: "/variants/rs143384?celltype=hMSC", note: "in a promoter element of GDF5" },
+  { label: "Gene", text: "RUNX2", to: "/genes/RUNX2?celltype=Osteoblast", note: "cis-regulatory elements and interactions in osteoblasts" },
+];
 
 const Home = () => {
   const [text, setText] = useState("");
@@ -147,10 +157,13 @@ const Home = () => {
           </div>
           <div className="home-examples-container">
             <h3>Examples</h3>
-            <p>Variant: 7-121337680-G-A</p>
-            <p>RSID: rs534962220</p>
-            <p>Gene: SUN1</p>
-            <p>Phenotype: Heel bone mineral density (eBMD)</p>
+            {EXAMPLES.map((e) => (
+              <p key={e.label}>
+                {e.label}:{" "}
+                <Link className="home-example-link" to={e.to}>{e.text}</Link>
+                <span className="home-example-note"> · {e.note}</span>
+              </p>
+            ))}
           </div>
         </div>
       </section>

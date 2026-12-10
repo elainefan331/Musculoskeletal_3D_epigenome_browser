@@ -101,6 +101,9 @@
 }
 
 .api-params {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
   border-collapse: collapse;
   font-size: 0.88rem;
   margin: 6px 0 10px;

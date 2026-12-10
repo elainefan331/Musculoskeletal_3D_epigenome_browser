@@ -90,7 +90,7 @@ const IgvGene = ({gene, celltype, cellLabel, Igvrange, elements, loops}) => {
     }, [gene, celltype, cellLabel, Igvrange, elements, loops]);
 
     return (
-        <div ref={igvDiv} style={{ width: '100%', marginBottom: '40px' }}></div>
+        <div ref={igvDiv} style={{ width: '100%', marginBottom: '40px', overflowX: 'auto' }}></div>
     )
 }
 
