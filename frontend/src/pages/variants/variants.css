@@ -97,3 +97,23 @@
     font-style: italic;
     background-color: #f6f6f9;
 }
+
+/* narrow screens: columns take the width of their words (no letter-by-letter wrapping) and a
+   wide table scrolls inside its box */
+@media (max-width: 768px) {
+  .table-wrapper {
+    overflow-x: auto;
+  }
+
+  .table {
+    table-layout: auto;
+    width: auto;
+    min-width: 100%;
+  }
+
+  .table th,
+  .table td {
+    overflow-wrap: normal;
+    word-wrap: normal;
+  }
+}
