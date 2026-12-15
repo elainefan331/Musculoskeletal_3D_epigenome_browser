@@ -32,8 +32,29 @@ const About = () => {
           from ENCODE; RNA-seq from public data.</li>
       </ul>
       <p className="about-content">
-        The histone-mark tracks shown in the genome views are the files CisLink-Extended uses for each cell type.
+        Genome-view tracks of each cell type. Track names say whether a track is observed (measured) or predicted;
+        click a track name for its source. The histone marks shown are the files CisLink-Extended uses.
       </p>
+      <div className="about-table-wrapper">
+        <table className="about-table">
+          <thead>
+            <tr><th>Cell type</th><th>ATAC-seq (observed; CisLink&apos;s accessibility)</th><th>H3K27ac, H3K4me1, H3K4me3</th>
+              <th>Chromatin states (predicted)</th><th>DNase (observed; not a CisLink input)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>hMSC</td><td>this study, day 1</td><td>predicted: Roadmap Epigenomics (ChromImpute), bone-marrow MSC (E026)</td>
+              <td>Roadmap Epigenomics, E026</td><td>none</td></tr>
+            <tr><td>Osteoblast</td><td>this study, day 15</td><td>observed: ENCODE osteoblasts (ENCFF251FJD, ENCFF718SXV, ENCFF836TBC)</td>
+              <td>Roadmap Epigenomics, E129</td><td>ENCODE (ENCFF300IKA)</td></tr>
+            <tr><td>Osteocyte-lineage</td><td>ENCODE snATAC-seq pseudo-bulk (ENCSR146VJA; made by this study)</td>
+              <td>observed: ENCODE H9-derived cells (ENCFF008DGZ, ENCFF764AIS, ENCFF025HQN)</td><td>ChromImpute, this study</td><td>ENCODE (ENCFF226FAT)</td></tr>
+            <tr><td>Myoblast</td><td>this study</td><td>observed: ENCODE (ENCFF446DQZ, ENCFF232NCT, ENCFF885ESG)</td>
+              <td>Roadmap Epigenomics, E120</td><td>none</td></tr>
+            <tr><td>Myotube</td><td>this study</td><td>observed: ENCODE (ENCFF505UBN, ENCFF784XXX, ENCFF611IFX)</td>
+              <td>Roadmap Epigenomics, E121</td><td>none</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p className="about-content">
         Hi-C maps are analysed at 5-kb resolution: chromatin loops, and significant contacts between promoters (at the
         start of every transcript of protein-coding genes) and candidate regulatory elements. Genome build GRCh38;
