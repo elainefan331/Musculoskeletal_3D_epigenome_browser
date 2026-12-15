@@ -134,7 +134,7 @@ router.get("/cells", (req, res) => {
     data: [
       { cell: "hMSC", name: "Human mesenchymal stem cells" },
       { cell: "Osteoblast", name: "Osteoblasts (differentiated from hMSC)" },
-      { cell: "Osteocyte", name: "Osteocyte-lineage cells", note: "immature, SOST-negative; chromatin tracks partly predicted" },
+      { cell: "Osteocyte", name: "Osteocyte-lineage cells", note: "immature, SOST-negative; chromatin tracks partly predicted (ChromImpute)" },
       { cell: "Myoblast", name: "Myoblasts" },
       { cell: "Myotube", name: "Myotubes" },
     ],

@@ -93,12 +93,12 @@ const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, s
                 type: "arcs", id: "predicted", height: 50,
                 title: allArcs ? `CisLink-predicted links, top 2%, no significant Hi-C interaction (${cellLabel})`
                     : `CisLink-predicted links of fine-mapped elements, top 2%, no significant Hi-C interaction (${cellLabel})`,
-                colors: { "CisLink prediction": "#9a9a9a" },
+                colors: { "CisLink-predicted link": "#9a9a9a" },
                 arcs: tracks.predicted.filter((a) => allArcs || near(a)).map((a) => ({
-                    from: a.tss, to: [a.start, a.end], gene: a.gene, group: "CisLink prediction",
+                    from: a.tss, to: [a.start, a.end], gene: a.gene, group: "CisLink-predicted link",
                     percentile: a.extended_percentile, rank: a.extended_rank_in_gene, n: a.n_elements_of_gene,
                 })),
-                renderTooltip: (a) => <><strong>{a.gene}</strong> – element (CisLink prediction)<br />CisLink-Extended percentile {a.percentile?.toFixed(1)}<br />rank {a.rank} of {a.n} elements of the gene<br />no significant Hi-C interaction</>,
+                renderTooltip: (a) => <><strong>{a.gene}</strong> – element (CisLink-predicted link)<br />CisLink-Extended percentile {a.percentile?.toFixed(1)}<br />rank {a.rank} of {a.n} elements of the gene<br />no significant Hi-C interaction</>,
                 onClick: onGeneClick ? (a) => onGeneClick(a.gene) : undefined,
             }]),
         ];
