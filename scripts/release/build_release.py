@@ -215,6 +215,33 @@ D["excluded"] = {"(columns)": ("string", "Chr Start End Ref Alt RSID variantID o
 # ---------------------------------------------------------------------------------------------------------------
 
 
+# Whether a track is measured or predicted, and its source, for the release descriptions. Decided per file name, not
+# by a word in it: ChromHMM18.observed6marks is a segmentation of observed marks, ChromHMM25.predicted12marks and the
+# Roadmap "imputed12marks" files are segmentations of marks predicted by ChromImpute. The osteocyte-lineage signal
+# tracks served by the website are the ENCODE files; the release names the identical file by md5.
+ROADMAP = {"hMSC": "E026", "Osteoblast": "E129", "Myoblast": "E120", "Myotube": "E121"}
+
+
+def track_kind(cell, name):
+    n = name.lower()
+    if "imputed12marks" in n:
+        lift = ", lifted to GRCh38" if "hg38lift" in n else ""
+        return f"predicted (ChromImpute): Roadmap Epigenomics {ROADMAP[cell]} 25-state chromatin states of 12 imputed marks{lift}"
+    if "chromhmm25" in n and "predicted12marks" in n:
+        return "predicted (ChromImpute): 25-state chromatin states of 12 marks predicted by ChromImpute"
+    if ".predicted." in n:
+        return "predicted (ChromImpute)"
+    if "chromhmm18" in n and "observed6marks" in n:
+        return "observed (ENCODE): 18-state chromatin states of 6 observed marks"
+    if ".observed.encode_" in n:
+        return "observed (ENCODE)"
+    if cell == "Osteocyte" and n.startswith("atac_seq"):
+        return "observed (ENCODE snATAC-seq, pseudo-bulk)"
+    if cell == "Osteocyte":
+        return "observed (ENCODE)"
+    return "observed"
+
+
 def md5(path, block=1 << 24):
     h = hashlib.md5()
     with open(path, "rb") as f:
@@ -426,14 +453,12 @@ class Release:
         for cell in ["Myoblast", "Myotube", "Osteocyte"]:
             for p in sorted((st / cell).glob("*")):
                 if p.suffix.lower() in (".bigwig", ".bed", ".bb") and p.is_file():
-                    pred = "predicted" in p.name.lower() or "ChromHMM25" in p.name
-                    jobs.append((f"tracks/{cell}/{p.name}", p, "Signal tracks", f"{cell} track {p.name}" + (" (predicted)" if pred else ""), "bigWig" if p.suffix.lower() == ".bigwig" else "BED", "website tracks", None, "GRCh38"))
+                    jobs.append((f"tracks/{cell}/{p.name}", p, "Signal tracks", f"{cell} track {p.name}, {track_kind(cell, p.name)}", "bigWig" if p.suffix.lower() == ".bigwig" else "BED", "website tracks", None, "GRCh38"))
         oc = d / "osteocyte_imputation/oc_predict/browser"
         for p in sorted(oc.glob("human_osteocyte_*")):
             if ".ens075." in p.name:
                 continue  # A5: ens075 not released
-            kind = "predicted (ChromImpute)" if ".predicted." in p.name else "observed (ENCODE)"
-            jobs.append((f"tracks/osteocyte_lineage_all_marks/{p.name}", p, "Osteocyte-lineage tracks", f"Osteocyte-lineage chromatin track, {kind}: {p.name}", "bigWig / bigBed", "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)", None, "GRCh38"))
+            jobs.append((f"tracks/osteocyte_lineage_all_marks/{p.name}", p, "Osteocyte-lineage tracks", f"Osteocyte-lineage chromatin track {p.name}, {track_kind('Osteocyte', p.name)}", "bigWig / bigBed", "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)", None, "GRCh38"))
         for e in jobs:
             rel, src = e[0], e[1]
             dst = self.root / rel
@@ -442,6 +467,10 @@ class Release:
                 shutil.copyfile(src, dst)
         with ProcessPoolExecutor(self.workers) as exe:
             sums = list(exe.map(md5, [str(e[1]) for e in jobs]))
+        # a website track that is byte-identical to an osteocyte-lineage file says so
+        lineage = {s: rel for (rel, *_), s in zip(jobs, sums) if rel.startswith("tracks/osteocyte_lineage_all_marks/")}
+        jobs = [(rel, src, cat, desc + (f"; identical to {lineage[s]}" if not rel.startswith("tracks/osteocyte_lineage") and s in lineage else ""), *rest)
+                for (rel, src, cat, desc, *rest), s in zip(jobs, sums)]
         for (rel, src, cat, desc, fmt, ana, dic, coord), s in zip(jobs, sums):
             self.add(rel, cat, desc, fmt, ana, D.get(dic, {}) if dic else {}, status="included" if copy else "listed", source=src,
                      date=dt.date.fromtimestamp(src.stat().st_mtime).isoformat(), size=src.stat().st_size, md5sum=s,
@@ -453,7 +482,8 @@ class Release:
                 if not path.startswith("bigwig/hMSC/") and not path.startswith("bigwig/Osteoblast/"):
                     continue
                 name = path.split("/", 1)[1]
-                self.add(f"tracks/{name}", "Signal tracks", f"Track {name} (copied from the website server at release)", "bigWig / BED", "website tracks", {}, status="listed",
+                cell = name.split("/")[0]
+                self.add(f"tracks/{name}", "Signal tracks", f"{cell} track {name.split('/', 1)[1]}, {track_kind(cell, name.split('/', 1)[1])} (copied from the website server at release)", "bigWig / BED", "website tracks", {}, status="listed",
                          source=f"msk-backend:frontend/public/igv/{path}", size=int(size), md5sum=s if isinstance(s, str) and len(s) == 32 else None, note="GRCh38")
         self.hic_maps()
 
