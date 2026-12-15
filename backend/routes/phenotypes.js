@@ -233,7 +233,7 @@ router.get("/:id", async (req, res) => {
         const top = await LocusGene.aggregate([
             { $match: { phenotype_id: id, rank: 1 } },
             { $sort: { combined: -1, cislink_pip: -1, score: -1 } },
-            { $group: { _id: { locus_id: "$locus_id", cell: "$cell" }, gene: { $first: "$gene" }, score: { $first: "$score" } } },
+            { $group: { _id: { locus_id: "$locus_id", cell: "$cell" }, gene: { $first: "$gene" }, score: { $first: "$score" }, used_all_variants: { $first: "$used_all_variants" } } },
         ]);
         const candidates = await LocusGene.aggregate([
             { $match: { phenotype_id: id } },
@@ -242,7 +242,7 @@ router.get("/:id", async (req, res) => {
         const genesByLocus = Object.fromEntries(candidates.map((c) => [c._id, c.genes]));
         const byLocus = {};
         for (const t of top) {
-            (byLocus[t._id.locus_id] ??= {})[t._id.cell] = { gene: t.gene, score: t.score };
+            (byLocus[t._id.locus_id] ??= {})[t._id.cell] = { gene: t.gene, score: t.score, used_all_variants: t.used_all_variants === true };
         }
         for (const l of loci) {
             // credible sets of more than 1,000 variants have no gene ranking

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { CELLS, scoreColor, textColor, fmtScore } from "../phenotypes/phenotypeShared";
+import { CELLS, scoreColor, textColor, fmtScore, BASE_MARKS_TEXT } from "../phenotypes/phenotypeShared";
+import BaseScore from "../phenotypes/BaseScore.jsx";
 
 // Fine-mapped loci at which the gene is a listed candidate target gene: one row per credible set, with the gene's
 // rank and CisLink score in each of the five cell types.
@@ -42,8 +43,10 @@ const GeneLoci = ({ gene, celltype }) => {
                 <>
                     <p className="phenotype-note">
                         Each row is a fine-mapped credible set. Cells show the rank of {gene} among the candidate genes of the set
-                        in that cell type (default ranking of the phenotype) and, as colour, its CisLink-Base score. Empty: the gene
-                        is not among the listed candidates in that cell type.
+                        in that cell type (default ranking of the phenotype: CisLink-Base × PoPS, or CisLink-Base × PIP for a
+                        phenotype without PoPS scores) and its CisLink-Base score (also as colour; {BASE_MARKS_TEXT}; † the credible
+                        set has no variant with PIP above 0.1, so all its variants are used). Empty: the gene is not among the
+                        listed candidates in that cell type.
                     </p>
                     <div className="phenotype-table-wrapper">
                         <table className="phenotype-table">
@@ -57,7 +60,7 @@ const GeneLoci = ({ gene, celltype }) => {
                                     {CELLS.map((c) => (
                                         <th key={c.key} className={c.key === current ? "gene-current-cell" : undefined}>{c.label}</th>
                                     ))}
-                                    <th title="Polygenic Priority Score of the gene for the phenotype as a z-score among the phenotype's candidate genes. Below 0 means less like the genes associated with the phenotype, not an effect in the other direction. The default ranking is CisLink × PoPS">PoPS z</th>
+                                    <th title="Polygenic Priority Score of the gene for the phenotype as a z-score among the phenotype's candidate genes. Below 0 means less like the genes associated with the phenotype, not an effect in the other direction. The default ranking is CisLink-Base × PoPS">PoPS z</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -75,7 +78,7 @@ const GeneLoci = ({ gene, celltype }) => {
                                                 return (
                                                     <td key={c.key} style={r ? { background: scoreColor(r.score), color: textColor(r.score) } : undefined}
                                                         title={r ? `CisLink-Base score ${fmtScore(r.score)}` : undefined}>
-                                                        {r ? <>#{r.rank} <span className="gene-loci-score">{fmtScore(r.score)}</span></> : ""}
+                                                        {r ? <>#{r.rank} <span className="gene-loci-score"><BaseScore score={r.score} allVariants={r.used_all_variants === true} /></span></> : ""}
                                                     </td>
                                                 );
                                             })}

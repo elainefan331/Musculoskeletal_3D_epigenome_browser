@@ -6,7 +6,7 @@ const CLASSES = [
     { key: "promoter", label: "Promoter" },
     { key: "proximal", label: "Proximal" },
     { key: "distal", label: "Distal" },
-    { key: "predicted", label: "Predicted (CisLink)" },
+    { key: "predicted", label: "CisLink-predicted links" },
 ];
 // what Hi-C shows for a CisLink-predicted link
 const HIC_STATUS = {
@@ -82,13 +82,13 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
                         and the pair lies on a chromatin loop. Elements in the same 5-kb bin share one test, so they show the same Hi-C values.{" "}
                         <strong>CisLink-Extended</strong>: the link score of the element (scored at its centre) as a percentile among all
                         element-gene pairs of {cellLabel}, and the element&apos;s rank among the elements scored for {gene}.{" "}
-                        <strong>Predicted</strong>: links in the top 2% of CisLink-Extended in {cellLabel} that have no significant
+                        <strong>CisLink-predicted links</strong>: links in the top 2% of CisLink-Extended in {cellLabel} that have no significant
                         Hi-C interaction; they are predictions, not measured contacts.
                     </p>
                     <div className="gene-elements-filter">
                         {[{ key: "all", label: "All", n: elements.length }, ...CLASSES.filter((c) => c.key !== "predicted").map((c) => ({ ...c, n: counts[c.key] })),
                             { key: "high", label: "Distal, high confidence", n: counts.high },
-                            { key: "predicted", label: "Predicted (CisLink)", n: counts.predicted ?? 0 }].map((c) => (
+                            { key: "predicted", label: "CisLink-predicted links", n: counts.predicted ?? 0 }].map((c) => (
                             <button key={c.key} className={shown === c.key ? "active-tab" : "tab"} disabled={c.n === 0}
                                 onClick={() => { setShown(c.key); setOffset(0); }}>
                                 {c.label} ({c.n})
@@ -133,7 +133,7 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
                                         <td>{e.class === "distal" ? fmtQ(e.q) : e.class === "proximal" ? <span className="gene-elements-muted">not tested</span> : ""}</td>
                                         <td>{e.class === "distal" ? (e.loop ? "yes" : "—") : ""}</td>
                                         <td>{e.confidence === "high" ? <span className="gene-elements-high">High confidence</span> : e.confidence === "standard" ? "Standard"
-                                            : e.class === "predicted" ? <span className="gene-elements-muted" title="What Hi-C shows for this pair">CisLink prediction; Hi-C: {HIC_STATUS[e.hic_status] || e.hic_status}</span> : ""}</td>
+                                            : e.class === "predicted" ? <span className="gene-elements-muted" title="What Hi-C shows for this pair">CisLink-predicted link; Hi-C: {HIC_STATUS[e.hic_status] || e.hic_status}</span> : ""}</td>
                                         <td>{e.extended_percentile === undefined ? "" : fmtPercentile(e.extended_percentile)}</td>
                                         <td>{e.extended_rank_in_gene === undefined ? "" : <>{e.extended_rank_in_gene} <span className="gene-elements-muted">of {e.n_elements_of_gene}</span></>}</td>
                                         <td>

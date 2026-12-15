@@ -29,7 +29,7 @@ const linkedGenes = async (celltype, chr, pos, variantIDs) => {
     predictedAt(celltype, chr, pos),
     LocusGene.find(
       { driver_variant: { $in: variantIDs }, cell: PHENOTYPE_CELL[celltype] },
-      { _id: 0, gene: 1, tss: 1, score: 1, rank: 1, locus_id: 1, phenotype_id: 1 }
+      { _id: 0, gene: 1, tss: 1, score: 1, rank: 1, locus_id: 1, phenotype_id: 1, used_all_variants: 1 }
     ).lean(),
   ]);
   const pairs = [...measured, ...predicted];
@@ -50,7 +50,7 @@ const linkedGenes = async (celltype, chr, pos, variantIDs) => {
   }
   for (const g of cislink.sort((a, b) => b.score - a.score)) {
     const row = rows.get(g.gene) || { gene: g.gene, tss: g.tss, chr, tier: "cislink" };
-    row.cislink ??= { score: g.score, rank: g.rank, locus_id: g.locus_id, phenotype_id: g.phenotype_id };
+    row.cislink ??= { score: g.score, rank: g.rank, locus_id: g.locus_id, phenotype_id: g.phenotype_id, used_all_variants: g.used_all_variants === true };
     rows.set(g.gene, row);
   }
   const TIER_ORDER = { element: 0, bin: 1, cislink: 2 };

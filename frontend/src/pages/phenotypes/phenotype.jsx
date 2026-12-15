@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CELLS, T70, scoreColor, textColor, fmtScore, CAPPED_TEXT } from "./phenotypeShared.js";
+import { CELLS, T70, T50, scoreColor, textColor, fmtScore, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, CAPPED_TEXT } from "./phenotypeShared.js";
 import "./phenotypes.css";
 
 const PAGE_SIZE = 25;
@@ -47,9 +47,9 @@ const Phenotype = () => {
             </p>
             <p className="phenotype-note">
                 Each cell shows the top-ranked target gene of the locus in that cell type, ranked by{" "}
-                <strong>{phenotype.ranking === "combined" ? "CisLink × PoPS" : "CisLink × PIP"}</strong> (colour =
-                CisLink score of the driving variant, bold = above the 70%-recall threshold). Scores rank candidate
-                genes; they are not probabilities in these cells.
+                <strong>{phenotype.ranking === "combined" ? RANK_COMBINED : RANK_PIP}</strong> (colour = CisLink-Base
+                score of the driving variant; {BASE_MARKS_TEXT}; † the credible set has no variant with PIP above 0.1, so
+                all its variants are used). Scores rank candidate genes; they are not probabilities in these cells.
                 {phenotype.tier === 2 && phenotype.tier_note ? ` Tier 2: ${phenotype.tier_note}.` : ""}
             </p>
             <div className="phenotype-toolbar">
@@ -85,8 +85,8 @@ const Phenotype = () => {
                                         <td key={c.key} className="heat-cell"
                                             style={{ background: scoreColor(t?.score), color: textColor(t?.score),
                                                      fontWeight: t && t.score >= T70 ? "bold" : "normal" }}
-                                            title={t ? `${t.gene} ${fmtScore(t.score)}` : ""}>
-                                            {t?.gene}
+                                            title={t ? `${t.gene}: CisLink-Base ${fmtScore(t.score)}` : ""}>
+                                            {t?.gene}{t && t.score >= T50 ? " ★" : ""}{t?.used_all_variants ? " †" : ""}
                                         </td>
                                     );
                                 })}

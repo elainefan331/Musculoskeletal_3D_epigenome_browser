@@ -13,8 +13,10 @@ const marks = (cell, label) => [
 ];
 const atac = (cell, label, name = "ATAC-seq") => wig(`${name} (${label})`, `${BASE}/${cell}/ATAC_seq_${cell}_pvalue.bigwig`);
 const dnase = (cell, label) => wig(`DNase-seq (${label})`, `${BASE}/${cell}/DNase_seq_${cell}.bigWig`);
-// 25-state ChromHMM model of the Roadmap Epigenomics imputed marks
-const roadmapStates = (cell, label) => states(`Chromatin states (${label})`, `${BASE}/${cell}/imputed12marks_hg38lift_dense.bed`);
+// 25-state ChromHMM model of the Roadmap Epigenomics imputed marks (ChromImpute), lifted to GRCh38
+const ROADMAP = { hMSC: "E026", Osteoblast: "E129", Myoblast: "E120", Myotube: "E121" };
+const roadmapStates = (cell, label) => states(`Chromatin states, predicted (ChromImpute; Roadmap ${ROADMAP[cell]}) (${label})`,
+    `${BASE}/${cell}/imputed12marks_hg38lift_dense.bed`);
 
 const SIGNAL = {
     hMSC: (c, l) => [atac(c, l), dnase(c, l), roadmapStates(c, l), ...marks(c, l)],
@@ -22,7 +24,7 @@ const SIGNAL = {
     // accessibility of osteocyte-lineage cells is a pseudo-bulk of ENCODE single-nucleus ATAC-seq; their chromatin
     // states are a 25-state segmentation of 12 predicted marks
     Osteocyte: (c, l) => [atac(c, l, "snATAC-seq pseudo-bulk"), dnase(c, l),
-        states(`Chromatin states, predicted (${l})`, `${BASE}/${c}/ChromHMM25_predicted12marks_dense.bed`), ...marks(c, l)],
+        states(`Chromatin states, predicted (ChromImpute) (${l})`, `${BASE}/${c}/ChromHMM25_predicted12marks_dense.bed`), ...marks(c, l)],
     Myoblast: (c, l) => [atac(c, l), roadmapStates(c, l), ...marks(c, l)],
     Myotube: (c, l) => [atac(c, l), roadmapStates(c, l), ...marks(c, l)],
 };

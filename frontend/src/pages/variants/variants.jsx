@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import IgvVariant from "../../components/IgvVariant";
-import { CELLS, CAPPED_TEXT } from "../phenotypes/phenotypeShared";
+import { CELLS, CAPPED_TEXT, BASE_MARKS_TEXT } from "../phenotypes/phenotypeShared";
+import BaseScore from "../phenotypes/BaseScore.jsx";
 import "./variants.css";
 import "../phenotypes/phenotypes.css";
 
@@ -10,7 +11,11 @@ const na = (value) => value ?? "NA";
 
 // key of the per-cell annotation fields of a variant (`state`, `element`)
 const FIELD = { hMSC: "hMSC", Osteoblast: "OB", Osteocyte: "OC", Myoblast: "MB", Myotube: "MT" };
-const CLASS_LABEL = { promoter: "Promoter", proximal: "Proximal", distal: "Distal", predicted: "Predicted (CisLink)" };
+const CLASS_LABEL = { promoter: "Promoter", proximal: "Proximal", distal: "Distal", predicted: "CisLink-predicted link" };
+// chromatin states: Roadmap Epigenomics imputed 25-state models, and for osteocyte-lineage cells the states of this
+// study's ChromImpute predictions
+const STATES_SOURCE = { hMSC: "Roadmap Epigenomics E026", Osteoblast: "Roadmap Epigenomics E129", Myoblast: "Roadmap Epigenomics E120",
+  Myotube: "Roadmap Epigenomics E121", Osteocyte: "predicted for the osteocyte-lineage cells in this study" };
 const fmtPercentile = (p) => (p >= 99.95 ? ">99.9" : p.toFixed(1));
 
 const fmtInt = (x) => Number(x).toLocaleString("en-US");
@@ -19,7 +24,7 @@ const fmtQ = (q) => (q < 0.001 ? q.toExponential(1) : q.toFixed(3));
 
 // how a gene row is supported; `unlinked`: the variant lies in a candidate element that has no pair with a gene
 const evidence = (g, unlinked) => {
-  if (g.tier === "element") return g.class === "predicted" ? "Candidate element, CisLink prediction (no significant Hi-C interaction)" : "Candidate element";
+  if (g.tier === "element") return g.class === "predicted" ? "Candidate element, CisLink-predicted link (no significant Hi-C interaction)" : "Candidate element";
   if (g.tier !== "bin") return "CisLink only";
   if (g.same_gene_promoter) {
     return unlinked ? "Hi-C contact between two promoters of the gene (the variant's 5-kb bin)"
@@ -184,8 +189,8 @@ const Variants = () => {
                   <li><strong>Region:</strong> {na(v0.region)}{v0.genes || v0.nearest ? <> · <strong>Gene:</strong> {annotatedGenes(v0)}</> : null}
                     {v0.region === "intergenic" || v0.region?.startsWith("upstream") || v0.region?.startsWith("downstream") ? <> · <strong>Distance:</strong> {annotatedDistance(v0)}</> : null}</li>
                   <li>
-                    <strong title={celltype === "Osteocyte" ? "25-state model; predicted for osteocyte-lineage cells" : "25-state model"}>
-                      Chromatin state{celltype === "Osteocyte" ? " (predicted)" : ""}:
+                    <strong title={`25-state ChromHMM model of 12 marks predicted by ChromImpute (${STATES_SOURCE[celltype]})`}>
+                      Chromatin state, predicted (ChromImpute):
                     </strong>{" "}{na(v0.state?.[FIELD[celltype]])}
                     {" "}· <strong title={`Open-chromatin region of ${cellLabel} that the variant overlaps (the candidate elements used by CisLink and for the Hi-C interactions)`}>Candidate element:</strong>{" "}
                     {v0.legacy ? "NA" : el ? `chr${g.chr}:${fmtInt(el[0] + 1)}-${fmtInt(el[1])}` : "not in a candidate element"}
@@ -313,9 +318,9 @@ const Variants = () => {
                 values. <strong>Contact TSS</strong>: the TSS whose promoter is in contact, when it is not the nearest one.
                 {hasExtended && <> <strong>CisLink-Extended (element)</strong>: the link score of the variant&apos;s candidate element with the gene,
                   scored at the element centre (element-level, not at the variant), as a percentile among all element-gene pairs of {cellLabel},
-                  and the element&apos;s rank among the elements scored for the gene. <strong>Predicted</strong> rows are links in the top 2% of
+                  and the element&apos;s rank among the elements scored for the gene. <strong>CisLink-predicted links</strong> are links in the top 2% of
                   CisLink-Extended without a significant Hi-C interaction.</>}
-                {hasCislink && <> <strong>CisLink-Base</strong>: score of the gene where this variant is the driving variant of its credible set.</>}
+                {hasCislink && <> <strong>CisLink-Base</strong>: score of the gene where this variant is the driving variant of its credible set ({BASE_MARKS_TEXT}; † the set has no variant with PIP above 0.1).</>}
               </p>
               <button onClick={downloadCSV} className="csv-download-button">
                 <i className="fa-solid fa-download"></i>
@@ -370,7 +375,7 @@ const Variants = () => {
                               {g.cislink ? (
                                 <Link className="phenotype-link" to={`/loci/${g.cislink.locus_id}?celltype=${celltype}`}
                                   title={`${g.cislink.phenotype_id}: rank ${g.cislink.rank} among the candidate genes of the credible set`}>
-                                  {g.cislink.score.toFixed(2)}
+                                  <BaseScore score={g.cislink.score} allVariants={g.cislink.used_all_variants === true} />
                                 </Link>
                               ) : ""}
                             </td>
