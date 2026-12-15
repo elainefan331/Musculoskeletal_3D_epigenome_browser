@@ -4,35 +4,83 @@
 const API = import.meta.env.VITE_EXPRESS_URL;
 const BASE = `${API}/public/igv/bigwig`;
 
-const wig = (name, url, color) => ({ name, url, type: "wig", format: "bigwig", ...(color ? { color } : {}) });
-const states = (name, url) => ({ name, url, type: "annotation", format: "bed", displayMode: "EXPANDED" });
-const marks = (cell, label) => [
-    wig(`H3K27ac (${label})`, `${BASE}/${cell}/H3K27ac_${cell}_pvalue.bigWig`, "rgb(252, 202, 3)"),
-    wig(`H3K4me1 (${label})`, `${BASE}/${cell}/H3K4me1_${cell}_pvalue.bigWig`, "rgb(252, 202, 3)"),
-    wig(`H3K4me3 (${label})`, `${BASE}/${cell}/H3K4me3_${cell}_pvalue.bigWig`, "rgb(252, 74, 3)"),
-];
-const atac = (cell, label, name = "ATAC-seq") => wig(`${name} (${label})`, `${BASE}/${cell}/ATAC_seq_${cell}_pvalue.bigwig`);
-const dnase = (cell, label) => wig(`DNase-seq (${label})`, `${BASE}/${cell}/DNase_seq_${cell}.bigWig`);
-// 25-state ChromHMM model of the Roadmap Epigenomics imputed marks
-const roadmapStates = (cell, label) => states(`Chromatin states (${label})`, `${BASE}/${cell}/imputed12marks_hg38lift_dense.bed`);
+const wig = (name, url, color, description) => ({ name, url, type: "wig", format: "bigwig", ...(color ? { color } : {}), ...(description ? { description } : {}) });
+const states = (name, url, description) => ({ name, url, type: "annotation", format: "bed", displayMode: "EXPANDED", description });
 
-const SIGNAL = {
-    hMSC: (c, l) => [atac(c, l), dnase(c, l), roadmapStates(c, l), ...marks(c, l)],
-    Osteoblast: (c, l) => [atac(c, l), dnase(c, l), roadmapStates(c, l), ...marks(c, l)],
-    // accessibility of osteocyte-lineage cells is a pseudo-bulk of ENCODE single-nucleus ATAC-seq; their chromatin
-    // states are a 25-state segmentation of 12 predicted marks
-    Osteocyte: (c, l) => [atac(c, l, "snATAC-seq pseudo-bulk"), dnase(c, l),
-        states(`Chromatin states, predicted (${l})`, `${BASE}/${c}/ChromHMM25_predicted12marks_dense.bed`), ...marks(c, l)],
-    Myoblast: (c, l) => [atac(c, l), roadmapStates(c, l), ...marks(c, l)],
-    Myotube: (c, l) => [atac(c, l), roadmapStates(c, l), ...marks(c, l)],
+// Track names are plain words, "<cell> <data> (observed|predicted)"; where each track comes from is in its
+// description, shown when the track name is clicked (A36, 2026-12-15). The histone marks are the files
+// CisLink-Extended uses for the cell type; DNase-seq is shown where it was measured, but is not a CisLink input.
+const ENCODE = (acc) => `Measured by ENCODE (${acc}).`;
+const ROADMAP_STATES = (e, cells) => `25-state chromatin states (ChromHMM) of 12 marks predicted by ChromImpute, Roadmap Epigenomics ${cells} (Roadmap ${e}), lifted to GRCh38. Not measured in the atlas's cells.`;
+const SOURCES = {
+    hMSC: {
+        atac: "ATAC-seq of the atlas's primary MSC, day 1 (this study); the accessibility CisLink uses.",
+        states: ROADMAP_STATES("E026", "bone-marrow-derived MSC"),
+        marks: Object.fromEntries(["H3K27ac", "H3K4me1", "H3K4me3"].map((m) => [m, {
+            file: `E026-${m}.imputed.pval.signal.hg38.bigwig`, kind: "predicted",
+            info: "Predicted by Roadmap Epigenomics (ChromImpute) for bone-marrow-derived MSC (Roadmap E026). Not measured in the atlas's hMSC. The track CisLink-Extended uses." }])),
+    },
+    Osteoblast: {
+        atac: "ATAC-seq of the atlas's osteoblasts, day 15 of osteogenic differentiation of hMSC (this study); the accessibility CisLink uses.",
+        dnase: ENCODE("ENCFF300IKA") + " Not a CisLink input.",
+        states: ROADMAP_STATES("E129", "osteoblasts"),
+        marks: {
+            H3K27ac: { file: "ENCFF251FJD_Osteoblast_H3K27ac_pvalue.bigWig", kind: "observed", info: ENCODE("ENCFF251FJD, replicates pooled") + " The track CisLink-Extended uses." },
+            H3K4me1: { file: "ENCFF718SXV_Osteoblast_H3K4me1_pvalue.bigWig", kind: "observed", info: ENCODE("ENCFF718SXV, replicates pooled") + " The track CisLink-Extended uses." },
+            H3K4me3: { file: "ENCFF836TBC_Osteoblast_H3K4me3_pvalue.bigWig", kind: "observed", info: ENCODE("ENCFF836TBC, replicates pooled") + " The track CisLink-Extended uses." },
+        },
+    },
+    Osteocyte: {
+        atac: "Pseudo-bulk of ENCODE single-nucleus ATAC-seq of H9-derived osteocyte-lineage cells (ENCSR146VJA; made by this study); the accessibility CisLink uses.",
+        dnase: ENCODE("ENCFF226FAT") + " Not a CisLink input.",
+        states: "25-state chromatin states (ChromHMM) of 12 marks predicted by ChromImpute, this study.",
+        marks: {
+            H3K27ac: { kind: "observed", info: ENCODE("ENCFF008DGZ") + " The track CisLink-Extended uses." },
+            H3K4me1: { kind: "observed", info: ENCODE("ENCFF764AIS") + " The track CisLink-Extended uses." },
+            H3K4me3: { kind: "observed", info: ENCODE("ENCFF025HQN") + " The track CisLink-Extended uses." },
+        },
+    },
+    Myoblast: {
+        atac: "ATAC-seq of the atlas's myoblasts (this study); the accessibility CisLink uses.",
+        states: ROADMAP_STATES("E120", "skeletal muscle myoblasts"),
+        marks: {
+            H3K27ac: { kind: "observed", info: ENCODE("ENCFF446DQZ") + " The track CisLink-Extended uses." },
+            H3K4me1: { kind: "observed", info: ENCODE("ENCFF232NCT") + " The track CisLink-Extended uses." },
+            H3K4me3: { kind: "observed", info: ENCODE("ENCFF885ESG") + " The track CisLink-Extended uses." },
+        },
+    },
+    Myotube: {
+        atac: "ATAC-seq of the atlas's myotubes (this study); the accessibility CisLink uses.",
+        states: ROADMAP_STATES("E121", "skeletal muscle myotubes"),
+        marks: {
+            H3K27ac: { kind: "observed", info: ENCODE("ENCFF505UBN") + " The track CisLink-Extended uses." },
+            H3K4me1: { kind: "observed", info: ENCODE("ENCFF784XXX") + " The track CisLink-Extended uses." },
+            H3K4me3: { kind: "observed", info: ENCODE("ENCFF611IFX") + " The track CisLink-Extended uses." },
+        },
+    },
+};
+const MARK_COLOR = { H3K27ac: "rgb(252, 202, 3)", H3K4me1: "rgb(252, 202, 3)", H3K4me3: "rgb(252, 74, 3)" };
+const STATES_FILE = { Osteocyte: "ChromHMM25_predicted12marks_dense.bed" };
+
+const SIGNAL = (cell, label) => {
+    const s = SOURCES[cell];
+    if (!s) return [];
+    return [
+        wig(`${label} ATAC-seq (observed)`, `${BASE}/${cell}/ATAC_seq_${cell}_pvalue.bigwig`, undefined, s.atac),
+        ...(s.dnase ? [wig(`${label} DNase (observed; not a CisLink input)`, `${BASE}/${cell}/DNase_seq_${cell}.bigWig`, undefined, s.dnase)] : []),
+        states(`${label} chromatin states (predicted)`, `${BASE}/${cell}/${STATES_FILE[cell] || "imputed12marks_hg38lift_dense.bed"}`, s.states),
+        ...Object.entries(s.marks).map(([m, x]) => wig(`${label} ${m} (${x.kind})`,
+            `${BASE}/${cell}/${x.file || `${m}_${cell}_pvalue.bigWig`}`, MARK_COLOR[m], x.info)),
+    ];
 };
 
-export const signalTracks = (cell, label = cell) => (SIGNAL[cell] ? SIGNAL[cell](cell, label) : []);
+export const signalTracks = (cell, label = cell) => SIGNAL(cell, label);
 
 // stranded RNA-seq coverage, for the cell types that have it
 const RNA = ["hMSC", "Osteoblast", "Osteocyte"];
 export const rnaTracks = (cell, label = cell) =>
-    RNA.includes(cell) ? [wig(`RNA-seq (${label})`, `${BASE}/${cell}/${cell}_rep1PE_stranded_genome_plusAll.bw`)] : [];
+    RNA.includes(cell) ? [wig(`${label} RNA-seq (observed)`, `${BASE}/${cell}/${cell}_rep1PE_stranded_genome_plusAll.bw`, undefined,
+        "Measured RNA-seq coverage, plus strand, replicate 1.")] : [];
 
 // one row per protein-coding gene (GENCODE v29, the annotation used by CisLink)
 export const geneTrack = {
