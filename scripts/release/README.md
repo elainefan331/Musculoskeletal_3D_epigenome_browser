@@ -28,7 +28,9 @@ already known), `pending` (waits for a decision or an analysis; the note says wh
 ## Zenodo deposition plan
 
 Zenodo allows 50 GB per record by default (more on request) and 100 files per record unless zipped, so the release is
-deposited as three records that reference each other, all under CC BY 4.0, version `v<version>`:
+deposited as three records that reference each other, version `v<version>`, all under CC BY 4.0 for the atlas's own
+outputs with the third-party exceptions stated in the release LICENSE (written by `build_release.py` from one place,
+`LICENSE_PARAGRAPHS` and `THIRD_PARTY`; per file in manifest.json):
 
 | Record | Content | Size (v1.0) |
 |---|---|---|
@@ -40,7 +42,8 @@ Hi-C maps (`.hic`) are not deposited until their release is decided with the GEO
 
 Metadata: title "MSK 3D Epigenome Atlas, data release v<version>: <part>"; creators [TBD: authors and ORCIDs as in the
 manuscript]; description from README; keywords musculoskeletal, Hi-C, 3D genome, epigenome, fine-mapping,
-variant-to-gene, osteoblast, osteocyte, myoblast; licence CC-BY-4.0; related identifiers: `isSupplementTo` the
+variant-to-gene, osteoblast, osteocyte, myoblast; licence CC-BY-4.0, with the release LICENSE text (third-party
+exceptions) in the description; related identifiers: `isSupplementTo` the
 manuscript [TBD: DOI], `isDocumentedBy` https://3dgenome.hsl.harvard.edu, `isSupplementedBy` the other two records,
 `references` locusplot 10.5281/zenodo.24987404; funding [TBD].
 
