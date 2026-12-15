@@ -220,8 +220,9 @@ D["excluded"] = {"(columns)": ("string", "Chr Start End Ref Alt RSID variantID o
 # Roadmap "imputed12marks" files are segmentations of marks predicted by ChromImpute. The osteocyte-lineage signal
 # tracks served by the website are the ENCODE files; the release names the identical file by md5.
 ROADMAP = {"hMSC": "E026", "Osteoblast": "E129", "Myoblast": "E120", "Myotube": "E121"}
-# website-server files on GRCh37 (chromosome ends checked against the hg19 sizes on 2026-12-15); not used by the site
-GRCH37_TRACKS = {"hMSC/E026_25_imputed12marks_dense.bed"}
+# website-server files left out of the release (user decision 2026-12-15): on GRCh37 (chromosome ends checked against
+# the hg19 sizes on 2026-12-15), not used by the site, which shows the GRCh38 lift-over of the same states
+EXCLUDED_TRACKS = {"hMSC/E026_25_imputed12marks_dense.bed"}
 
 
 def track_kind(cell, name):
@@ -486,10 +487,12 @@ class Release:
                 if not path.startswith("bigwig/hMSC/") and not path.startswith("bigwig/Osteoblast/"):
                     continue
                 name = path.split("/", 1)[1]
+                if name in EXCLUDED_TRACKS:
+                    continue
                 cell = name.split("/")[0]
                 self.add(f"tracks/{name}", "Signal tracks", f"{cell} track {name.split('/', 1)[1]}, {track_kind(cell, name.split('/', 1)[1])} (copied from the website server at release)", "bigWig / BED", "website tracks", {}, status="listed",
                          source=f"msk-backend:frontend/public/igv/{path}", size=int(size), md5sum=s if isinstance(s, str) and len(s) == 32 else None,
-                         note="GRCh37 (hg19); the website uses the GRCh38 lift-over" if name in GRCH37_TRACKS else "GRCh38")
+                         note="GRCh38")
         self.hic_maps()
 
     def hic_maps(self):

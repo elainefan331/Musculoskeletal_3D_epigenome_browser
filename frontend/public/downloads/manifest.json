@@ -11,8 +11,8 @@
    "bytes": 727395508
   },
   "listed": {
-   "files": 175,
-   "bytes": 72145169399
+   "files": 174,
+   "bytes": 72085705674
   },
   "pending": {
    "files": 5,
@@ -2321,20 +2321,6 @@
    "md5": "090dc269390c50752763ed8b5251d44d",
    "date": null,
    "note": "GRCh38",
-   "columns": []
-  },
-  {
-   "path": "tracks/hMSC/E026_25_imputed12marks_dense.bed",
-   "category": "Signal tracks",
-   "description": "hMSC track E026_25_imputed12marks_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E026 25-state chromatin states of 12 imputed marks (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "CC BY 4.0",
-   "status": "listed",
-   "size": 59463725,
-   "md5": "1548f66e1bbb2bfb2d3d3aba39a19c71",
-   "date": null,
-   "note": "GRCh37 (hg19); the website uses the GRCh38 lift-over",
    "columns": []
   },
   {
