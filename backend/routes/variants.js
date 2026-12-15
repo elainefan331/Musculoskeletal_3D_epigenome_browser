@@ -2,6 +2,7 @@ import express from "express";
 import VariantModel, { variantShape, toApiVariant, VARIANT_FIELDS, VARIANT_CELL } from "../models/variant.js";
 import Api_category from "../models/api_category.js";
 import { CredibleSetVariant, LocusGene, Locus, Phenotype } from "../models/phenotypeSearch.js";
+import { unranked, PURITY_FIELDS } from "../models/purity.js";
 import { CELLTYPES, elementPairsAt, predictedAt, binContactsAt, loopsIn, nearestTss } from "./hic.js";
 
 const router = express.Router();
@@ -361,12 +362,18 @@ router.get("/:id", async (req, res) => {
       ).sort({ pip: -1 }).lean(),
       loopsIn(celltype, chr, pos - 1, pos),
     ]);
-    // credible sets of more than 1,000 variants have no gene ranking (`capped_gt1000`, on the locus's set list)
+    // whether each credible set has a gene ranking (purity, or the size cap of older exports) and its purity, from the
+    // locus's set list
     if (credibleSets.length > 0) {
       const loci = await Locus.find({ locus_id: { $in: [...new Set(credibleSets.map((c) => c.locus_id))] } },
-        { _id: 0, "credible_sets.cs_uid": 1, "credible_sets.capped_gt1000": 1 }).lean();
-      const capped = new Set(loci.flatMap((l) => l.credible_sets || []).filter((s) => s.capped_gt1000).map((s) => s.cs_uid));
-      for (const c of credibleSets) if (capped.has(c.cs_uid)) c.capped_gt1000 = true;
+        { _id: 0, "credible_sets.cs_uid": 1, ...Object.fromEntries(PURITY_FIELDS.map((f) => [`credible_sets.${f}`, 1])) }).lean();
+      const sets = new Map(loci.flatMap((l) => l.credible_sets || []).map((s) => [s.cs_uid, s]));
+      for (const c of credibleSets) {
+        const s = sets.get(c.cs_uid);
+        if (!s) continue;
+        for (const f of PURITY_FIELDS) if (s[f] !== undefined) c[f] = s[f];
+        c.unranked = unranked(s);
+      }
     }
     // the candidate element of the variant: the one its gene rows come from, or else the element recorded in the
     // variant's annotation, which then has no pair with a gene (`linked: false`)

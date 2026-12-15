@@ -2,7 +2,7 @@
  "release": "atlas_v1.0",
  "version": "1.0",
  "generated": "2026-12-09",
- "licence": "CC BY 4.0",
+ "licence": "CC BY 4.0 with third-party exceptions (see LICENSE)",
  "genome": "GRCh38",
  "base_path": "public/downloads/atlas_v1.0",
  "totals": {
@@ -11,8 +11,8 @@
    "bytes": 727395508
   },
   "listed": {
-   "files": 175,
-   "bytes": 72145169399
+   "files": 172,
+   "bytes": 70815388027
   },
   "pending": {
    "files": 5,
@@ -27,6 +27,7 @@
    "format": "BED (no header)",
    "analysis": "CisLink input",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 4638737,
    "md5": "7a007a8a70a4fdf9ba6ce5ca64dc3208",
@@ -46,6 +47,7 @@
    "format": "BED (no header)",
    "analysis": "CisLink input",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 4818387,
    "md5": "4a12b5e39cdcafdb4856afce369b7cab",
@@ -65,6 +67,7 @@
    "format": "BED (no header)",
    "analysis": "CisLink input",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 6821549,
    "md5": "6914c67f2d00ac32754949871861998d",
@@ -84,6 +87,7 @@
    "format": "BED (no header)",
    "analysis": "CisLink input",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 4963908,
    "md5": "8f846a4588b44d445ab11269e2d451c4",
@@ -103,6 +107,7 @@
    "format": "BED (no header)",
    "analysis": "CisLink input",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 10172587,
    "md5": "bcf0ee567e0b117625f339ec39c87957",
@@ -122,6 +127,7 @@
    "format": "TSV (gzip)",
    "analysis": "A29 (second version: promoter at every transcript TSS)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 5506454,
    "md5": "77874f440d190f3d7bb984ff415d1aea",
@@ -154,6 +160,7 @@
    "format": "BEDPE with header (gzip)",
    "analysis": "A29",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 2538844,
    "md5": "66cdf8090d12a4f6560c5f6b19f327d0",
@@ -181,6 +188,7 @@
    "format": "TSV (gzip)",
    "analysis": "A29 (second version: promoter at every transcript TSS)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 7676189,
    "md5": "11d94d9f6fdd5d6c29a4ea529df6fbc9",
@@ -209,6 +217,7 @@
    "format": "TSV (gzip)",
    "analysis": "A29 (second version: promoter at every transcript TSS)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 5177499,
    "md5": "cabdf3acebaed141ae181c1b7cb0d13d",
@@ -241,6 +250,7 @@
    "format": "BEDPE with header (gzip)",
    "analysis": "A29",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 2284824,
    "md5": "2977444a738c63119ab766015596d652",
@@ -268,6 +278,7 @@
    "format": "TSV (gzip)",
    "analysis": "A29 (second version: promoter at every transcript TSS)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 6231515,
    "md5": "2ba5e60d640b0437012a09e2bbcfb1b9",
@@ -296,6 +307,7 @@
    "format": "TSV (gzip)",
    "analysis": "A29 (second version: promoter at every transcript TSS)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 7403062,
    "md5": "df088cd2f2c050a7a536a9d360479eba",
@@ -328,6 +340,7 @@
    "format": "BEDPE with header (gzip)",
    "analysis": "A29",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 3188584,
    "md5": "d68b02af289b0888908a606b5232da70",
@@ -355,6 +368,7 @@
    "format": "TSV (gzip)",
    "analysis": "A29 (second version: promoter at every transcript TSS)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 6914042,
    "md5": "753877d41d21b8f95573cfb0510e0f4f",
@@ -383,6 +397,7 @@
    "format": "TSV (gzip)",
    "analysis": "A29 (second version: promoter at every transcript TSS)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 4402915,
    "md5": "c3fa533cea4043750a6504ef9be57312",
@@ -415,6 +430,7 @@
    "format": "BEDPE with header (gzip)",
    "analysis": "A29",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 1838717,
    "md5": "0133bb7c3f3a5989211afb0d2d261140",
@@ -442,6 +458,7 @@
    "format": "TSV (gzip)",
    "analysis": "A29 (second version: promoter at every transcript TSS)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 4637065,
    "md5": "3aaba31b4613aae54a2e1291f78338e4",
@@ -470,6 +487,7 @@
    "format": "TSV (gzip)",
    "analysis": "A29 (second version: promoter at every transcript TSS)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 10200380,
    "md5": "117a13e4d1c529b47b26c494b321cc55",
@@ -502,6 +520,7 @@
    "format": "BEDPE with header (gzip)",
    "analysis": "A29",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 4230727,
    "md5": "8d3feef0b0ad970366d69e6266fee2b1",
@@ -529,6 +548,7 @@
    "format": "TSV (gzip)",
    "analysis": "A29 (second version: promoter at every transcript TSS)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 7325747,
    "md5": "70844438c5b3ac9a678bf657e072010e",
@@ -557,6 +577,13 @@
    "format": "TSV (gzip)",
    "analysis": "A8 (CisLink v1.5.0)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "the whole file (results derived from UK Biobank data)",
+     "source": "UK Biobank Resource; Pan-UK Biobank (CC BY 4.0)",
+     "terms": "results derived from UK Biobank data may not be used in any attempt to re-identify participants"
+    }
+   ],
    "status": "included",
    "size": 23002250,
    "md5": "eb0725fe024b0d0a09a89b13da564dd4",
@@ -577,6 +604,13 @@
    "format": "TSV (gzip)",
    "analysis": "A8 (CisLink v1.5.0)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "the whole file (results derived from UK Biobank data)",
+     "source": "UK Biobank Resource; Pan-UK Biobank (CC BY 4.0)",
+     "terms": "results derived from UK Biobank data may not be used in any attempt to re-identify participants"
+    }
+   ],
    "status": "included",
    "size": 23066664,
    "md5": "5a4d8f2c176433d05d4ecef3ce830a8e",
@@ -597,6 +631,13 @@
    "format": "TSV (gzip)",
    "analysis": "A8 (CisLink v1.5.0)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "the whole file (results derived from UK Biobank data)",
+     "source": "UK Biobank Resource; Pan-UK Biobank (CC BY 4.0)",
+     "terms": "results derived from UK Biobank data may not be used in any attempt to re-identify participants"
+    }
+   ],
    "status": "included",
    "size": 23091066,
    "md5": "b8147407d2ef916509ee6591521ab4fa",
@@ -617,6 +658,13 @@
    "format": "TSV (gzip)",
    "analysis": "A8 (CisLink v1.5.0)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "the whole file (results derived from UK Biobank data)",
+     "source": "UK Biobank Resource; Pan-UK Biobank (CC BY 4.0)",
+     "terms": "results derived from UK Biobank data may not be used in any attempt to re-identify participants"
+    }
+   ],
    "status": "included",
    "size": 23045093,
    "md5": "8bcda8b006ce7e5f4d1aded217101903",
@@ -637,6 +685,13 @@
    "format": "TSV (gzip)",
    "analysis": "A8 (CisLink v1.5.0)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "the whole file (results derived from UK Biobank data)",
+     "source": "UK Biobank Resource; Pan-UK Biobank (CC BY 4.0)",
+     "terms": "results derived from UK Biobank data may not be used in any attempt to re-identify participants"
+    }
+   ],
    "status": "included",
    "size": 23105690,
    "md5": "faac78da101c1a2b6412e45a6a875333",
@@ -657,6 +712,7 @@
    "format": "TSV (gzip)",
    "analysis": "A31 (CisLink v1.5.0, element centre)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 59707938,
    "md5": "3f84ca8925ec9f7af2564eaeab1c5310",
@@ -682,6 +738,7 @@
    "format": "TSV (gzip)",
    "analysis": "A31 (CisLink v1.5.0, element centre)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 1076718,
    "md5": "a83d0f5d7deef4120199d12cb14757a2",
@@ -708,6 +765,7 @@
    "format": "TSV (gzip)",
    "analysis": "A31 (CisLink v1.5.0, element centre)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 67226604,
    "md5": "9111fb014af7ee93b78dd1a18b2a6f14",
@@ -733,6 +791,7 @@
    "format": "TSV (gzip)",
    "analysis": "A31 (CisLink v1.5.0, element centre)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 1305382,
    "md5": "2ecf07c7b4739645ed4d9a2f9233087d",
@@ -759,6 +818,7 @@
    "format": "TSV (gzip)",
    "analysis": "A31 (CisLink v1.5.0, element centre)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 90731346,
    "md5": "facd46184977503e5f85ad46794c3e13",
@@ -784,6 +844,7 @@
    "format": "TSV (gzip)",
    "analysis": "A31 (CisLink v1.5.0, element centre)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 1647868,
    "md5": "40ff3f4259acd0cacab9bbf5e6a03c3d",
@@ -810,6 +871,7 @@
    "format": "TSV (gzip)",
    "analysis": "A31 (CisLink v1.5.0, element centre)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 70524410,
    "md5": "5595e788f8c9aeaef83873dc7c02e93e",
@@ -835,6 +897,7 @@
    "format": "TSV (gzip)",
    "analysis": "A31 (CisLink v1.5.0, element centre)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 1657235,
    "md5": "f666fcd80170431a462734b032b4fe46",
@@ -861,6 +924,7 @@
    "format": "TSV (gzip)",
    "analysis": "A31 (CisLink v1.5.0, element centre)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 140506139,
    "md5": "7ece3e0dc3cc0f1a625e17c01253ba93",
@@ -886,6 +950,7 @@
    "format": "TSV (gzip)",
    "analysis": "A31 (CisLink v1.5.0, element centre)",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 2567321,
    "md5": "c6b76085cf0befafa546ab956c14c137",
@@ -912,6 +977,7 @@
    "format": "text",
    "analysis": "release",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 121,
    "md5": "5b0b3c29602a51dd8d785c82acd24b6a",
@@ -921,10 +987,11 @@
   {
    "path": "LICENSE",
    "category": "Documentation",
-   "description": "CC BY 4.0",
+   "description": "CC BY 4.0 with third-party exceptions (see LICENSE)",
    "format": "text",
    "analysis": "release",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 651,
    "md5": "a9630ff8c8dbd93974a900d764e23571",
@@ -938,6 +1005,7 @@
    "format": "text",
    "analysis": "release",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 53876,
    "md5": "9d73ba422364a9b4cba34f4fa7e94a90",
@@ -947,10 +1015,11 @@
   {
    "path": "sources.tsv",
    "category": "Documentation",
-   "description": "Data sources and accessions",
+   "description": "Data sources, accessions, licences or terms, and attribution",
    "format": "text",
    "analysis": "release",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 1189,
    "md5": "a56731321cea3d44faa5050ff78fb192",
@@ -964,6 +1033,13 @@
    "format": "TSV",
    "analysis": "website expression table (CisLink RNA-seq inputs)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "expression of the osteocyte-lineage cells (ENCODE RNA-seq)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "included",
    "size": 865332,
    "md5": "bcdaaf166ecb2ead87dad7dd56219916",
@@ -981,6 +1057,7 @@
    "format": ".hic",
    "analysis": "Hi-C v2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "pending",
    "size": 2357610056,
    "md5": null,
@@ -995,6 +1072,7 @@
    "format": ".hic",
    "analysis": "Hi-C v2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "pending",
    "size": 2504286821,
    "md5": null,
@@ -1009,6 +1087,7 @@
    "format": ".hic",
    "analysis": "Hi-C v2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "pending",
    "size": 1696461690,
    "md5": null,
@@ -1023,6 +1102,7 @@
    "format": ".hic",
    "analysis": "Hi-C v2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "pending",
    "size": 2323581686,
    "md5": null,
@@ -1037,6 +1117,7 @@
    "format": ".hic",
    "analysis": "Hi-C v2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "pending",
    "size": 2162726784,
    "md5": null,
@@ -1051,6 +1132,7 @@
    "format": "BEDPE with header",
    "analysis": "A2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 3295837,
    "md5": "bd3fb96ab26b720f4bd9b91375595cd0",
@@ -1090,6 +1172,7 @@
    "format": "BEDPE with header",
    "analysis": "A2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 2726975,
    "md5": "d957587145f669bfcf9a876c7f5c0e27",
@@ -1129,6 +1212,7 @@
    "format": "BEDPE with header",
    "analysis": "A2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 2199472,
    "md5": "eedac4a16c3b67b29b58f3a5ac6d4110",
@@ -1168,6 +1252,7 @@
    "format": "BEDPE with header",
    "analysis": "A2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 2048003,
    "md5": "134f4644ac89259acc9f1fc40cfec6f4",
@@ -1207,6 +1292,7 @@
    "format": "BEDPE with header",
    "analysis": "A2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 4564467,
    "md5": "2dc4d7a5bc06c6e50bfebfb65cfd53f3",
@@ -1246,6 +1332,7 @@
    "format": "BEDPE with header",
    "analysis": "A2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 4563746,
    "md5": "55ce9cbf333cb23d33d1b4df9bebdb2b",
@@ -1285,6 +1372,7 @@
    "format": "BEDPE with header",
    "analysis": "A2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 1944844,
    "md5": "dddb298509af6c2e2afa595e51b3f9b2",
@@ -1324,6 +1412,7 @@
    "format": "BEDPE with header",
    "analysis": "A2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 1898311,
    "md5": "48e3979398c576cc635596055e552886",
@@ -1363,6 +1452,7 @@
    "format": "BEDPE with header",
    "analysis": "A2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 4575437,
    "md5": "558cb083abd32b93de16c1efee9e13bb",
@@ -1402,6 +1492,7 @@
    "format": "BEDPE with header",
    "analysis": "A2",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 4064294,
    "md5": "a3148d093ee6227cd0f7c3f1470f1d9b",
@@ -1441,6 +1532,7 @@
    "format": "TSV",
    "analysis": "A3",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "included",
    "size": 4494027,
    "md5": "349306fe8aa6635f9a2f0216ea213a35",
@@ -1464,10 +1556,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_CTCF.observed.ENCODE_ENCFF341NIN.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_CTCF.observed.ENCODE_ENCFF341NIN.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_CTCF.observed.ENCODE_ENCFF341NIN.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1452524189,
    "md5": "873a732125dff85bc8939308ff582925",
@@ -1478,10 +1577,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_ChromHMM18.observed6marks.hg38.bb",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_ChromHMM18.observed6marks.hg38.bb",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_ChromHMM18.observed6marks.hg38.bb, observed (ENCODE): 18-state chromatin states of 6 observed marks",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 11087541,
    "md5": "2fa4b5a7f830370eba7b9e4c152b62a8",
@@ -1492,10 +1598,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_ChromHMM25.predicted12marks.hg38.bb",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_ChromHMM25.predicted12marks.hg38.bb",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_ChromHMM25.predicted12marks.hg38.bb, predicted (ChromImpute): 25-state chromatin states of 12 marks predicted by ChromImpute",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 15264931,
    "md5": "9a836fb280c5876d32d6a0e033ce924a",
@@ -1506,10 +1619,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_DNase.observed.ENCODE_ENCFF226FAT.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_DNase.observed.ENCODE_ENCFF226FAT.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_DNase.observed.ENCODE_ENCFF226FAT.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 756518444,
    "md5": "ba4aa7cd9c2ce9e8bcab79cf3edf069c",
@@ -1520,10 +1640,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_DNase.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_DNase.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_DNase.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 165431357,
    "md5": "b9dfa3b8c32c8e1992f07efaea1c0569",
@@ -1534,10 +1661,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H2AFZ.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H2AFZ.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H2AFZ.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 256608533,
    "md5": "03720c044bfe6bb824155fa19bcdb106",
@@ -1548,10 +1682,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K27ac.observed.ENCODE_ENCFF008DGZ.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_H3K27ac.observed.ENCODE_ENCFF008DGZ.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K27ac.observed.ENCODE_ENCFF008DGZ.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1549061708,
    "md5": "16e254333cca7077742c0c12f9501e50",
@@ -1562,10 +1703,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K27ac.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K27ac.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K27ac.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 258277426,
    "md5": "d9699aebaeb58b6b6bf4f7debb21e2f6",
@@ -1576,10 +1724,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K27me3.observed.ENCODE_ENCFF525BPN.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_H3K27me3.observed.ENCODE_ENCFF525BPN.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K27me3.observed.ENCODE_ENCFF525BPN.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1878729694,
    "md5": "9d657d62801bc68f2b32ee42a68f5d6a",
@@ -1590,10 +1745,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K27me3.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K27me3.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K27me3.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 277652332,
    "md5": "5faa294fa36edc4022f855d7fdc0455f",
@@ -1604,10 +1766,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K36me3.observed.ENCODE_ENCFF783KPJ.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_H3K36me3.observed.ENCODE_ENCFF783KPJ.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K36me3.observed.ENCODE_ENCFF783KPJ.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 2271770152,
    "md5": "65389e7f6abee8a065f8dd257c32a686",
@@ -1618,10 +1787,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K36me3.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K36me3.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K36me3.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 263634516,
    "md5": "bb68ddfb00135ee581ee9990e88f9f17",
@@ -1632,10 +1808,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me1.observed.ENCODE_ENCFF764AIS.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_H3K4me1.observed.ENCODE_ENCFF764AIS.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K4me1.observed.ENCODE_ENCFF764AIS.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1854675012,
    "md5": "96b7651d1941e2a98b434f78ac1a3056",
@@ -1646,10 +1829,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me1.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K4me1.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K4me1.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 290499044,
    "md5": "90353352f45190641f5ef586a05a58ed",
@@ -1660,10 +1850,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me2.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K4me2.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K4me2.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 227600227,
    "md5": "dda13408b79100d91c8e3d91b6179dcf",
@@ -1674,10 +1871,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me3.observed.ENCODE_ENCFF025HQN.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_H3K4me3.observed.ENCODE_ENCFF025HQN.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K4me3.observed.ENCODE_ENCFF025HQN.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1412372438,
    "md5": "1985eddee9c84060f3050fef4fa58fec",
@@ -1688,10 +1892,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me3.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K4me3.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K4me3.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 226926815,
    "md5": "288bb4b68dce8b336fc2a9a62171fee1",
@@ -1702,10 +1913,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K79me2.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K79me2.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K79me2.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 234911207,
    "md5": "f4966f43031b60d637544738855188ae",
@@ -1716,10 +1934,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K9ac.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K9ac.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K9ac.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 228152198,
    "md5": "2b961403c54361b8129489c8b221b823",
@@ -1730,10 +1955,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K9me3.observed.ENCODE_ENCFF454JZB.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_H3K9me3.observed.ENCODE_ENCFF454JZB.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K9me3.observed.ENCODE_ENCFF454JZB.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1745172817,
    "md5": "cc172275073ea5829b70e5af2e210955",
@@ -1744,10 +1976,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K9me3.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K9me3.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K9me3.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 278799849,
    "md5": "0a12e08ef08c92fbfc18c655c99ac36e",
@@ -1758,10 +1997,17 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H4K20me1.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H4K20me1.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H4K20me1.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 241815647,
    "md5": "cf1f992581117fb76fe30efe5066b1c9",
@@ -1776,6 +2022,18 @@
    "format": "TSV (gzip)",
    "analysis": "A8, A11, A12",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "column driver_pip of the eBMD rows",
+     "source": "UK Biobank fine-mapping release 1.1 (Ulirsch, Kanai, Finucane et al.; https://www.finucanelab.org/data)",
+     "terms": "no licence stated; reuse is subject to its authors' terms"
+    },
+    {
+     "scope": "the whole file (results derived from UK Biobank data)",
+     "source": "UK Biobank Resource; Pan-UK Biobank (CC BY 4.0)",
+     "terms": "results derived from UK Biobank data may not be used in any attempt to re-identify participants"
+    }
+   ],
    "status": "included",
    "size": 3391413,
    "md5": "4a125a09b81cc70670ce079d9adace19",
@@ -1815,6 +2073,18 @@
    "format": "TSV (gzip)",
    "analysis": "A8",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "column driver_pip of the eBMD rows",
+     "source": "UK Biobank fine-mapping release 1.1 (Ulirsch, Kanai, Finucane et al.; https://www.finucanelab.org/data)",
+     "terms": "no licence stated; reuse is subject to its authors' terms"
+    },
+    {
+     "scope": "the whole file (results derived from UK Biobank data)",
+     "source": "UK Biobank Resource; Pan-UK Biobank (CC BY 4.0)",
+     "terms": "results derived from UK Biobank data may not be used in any attempt to re-identify participants"
+    }
+   ],
    "status": "included",
    "size": 18866225,
    "md5": "f0246fea4a65611d2909a025fd2e9d67",
@@ -1854,6 +2124,18 @@
    "format": "TSV",
    "analysis": "phenotype search",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "columns max_pip, pip_sum, low_conf and lead_chisq_marginal of the eBMD rows",
+     "source": "UK Biobank fine-mapping release 1.1 (Ulirsch, Kanai, Finucane et al.; https://www.finucanelab.org/data)",
+     "terms": "no licence stated; reuse is subject to its authors' terms"
+    },
+    {
+     "scope": "the whole file (results derived from UK Biobank data)",
+     "source": "UK Biobank Resource; Pan-UK Biobank (CC BY 4.0)",
+     "terms": "results derived from UK Biobank data may not be used in any attempt to re-identify participants"
+    }
+   ],
    "status": "included",
    "size": 573610,
    "md5": "d48020c28a35bd3634d7db956d64443b",
@@ -1885,6 +2167,23 @@
    "format": "TSV (gzip)",
    "analysis": "phenotype search; normalisation A22 section 11",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "columns pip, pip_finemap, beta_posterior, beta_marginal, se_marginal, chisq_marginal, LD_HWE and LD_SV of the eBMD rows",
+     "source": "UK Biobank fine-mapping release 1.1 (Ulirsch, Kanai, Finucane et al.; https://www.finucanelab.org/data)",
+     "terms": "no licence stated; reuse is subject to its authors' terms"
+    },
+    {
+     "scope": "columns beta_marginal, se_marginal, chisq_marginal of the other phenotypes (from their GWAS summary statistics)",
+     "source": "GWAS summary statistics: NHGRI-EBI GWAS Catalog; Million Veteran Program release on Dryad",
+     "terms": "GWAS Catalog: CC0 1.0 or the EMBL-EBI Terms of Use, per study; Million Veteran Program: CC0 1.0"
+    },
+    {
+     "scope": "the whole file (results derived from UK Biobank data)",
+     "source": "UK Biobank Resource; Pan-UK Biobank (CC BY 4.0)",
+     "terms": "results derived from UK Biobank data may not be used in any attempt to re-identify participants"
+    }
+   ],
    "status": "included",
    "size": 3882359,
    "md5": "4f884c247b4b224ed509757340ee9791",
@@ -1927,6 +2226,23 @@
    "format": "TSV",
    "analysis": "phenotype search",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "column lead_chisq_marginal of the eBMD rows",
+     "source": "UK Biobank fine-mapping release 1.1 (Ulirsch, Kanai, Finucane et al.; https://www.finucanelab.org/data)",
+     "terms": "no licence stated; reuse is subject to its authors' terms"
+    },
+    {
+     "scope": "lead_chisq_marginal of the other phenotypes (from their GWAS summary statistics)",
+     "source": "GWAS summary statistics: NHGRI-EBI GWAS Catalog; Million Veteran Program release on Dryad",
+     "terms": "GWAS Catalog: CC0 1.0 or the EMBL-EBI Terms of Use, per study; Million Veteran Program: CC0 1.0"
+    },
+    {
+     "scope": "the whole file (results derived from UK Biobank data)",
+     "source": "UK Biobank Resource; Pan-UK Biobank (CC BY 4.0)",
+     "terms": "results derived from UK Biobank data may not be used in any attempt to re-identify participants"
+    }
+   ],
    "status": "included",
    "size": 148405,
    "md5": "a08c3c566d1f91d7f4a7301dc925c39a",
@@ -1952,6 +2268,13 @@
    "format": "TSV",
    "analysis": "phenotype search (A8, A11, A12)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "the whole file (results derived from UK Biobank data)",
+     "source": "UK Biobank Resource; Pan-UK Biobank (CC BY 4.0)",
+     "terms": "results derived from UK Biobank data may not be used in any attempt to re-identify participants"
+    }
+   ],
    "status": "included",
    "size": 3458,
    "md5": "0a41a55b376def382e75b5a49b6d946f",
@@ -1976,10 +2299,11 @@
   {
    "path": "tracks/Myoblast/ATAC_seq_Myoblast_pvalue.bigwig",
    "category": "Signal tracks",
-   "description": "Myoblast track ATAC_seq_Myoblast_pvalue.bigwig",
+   "description": "Myoblast track ATAC_seq_Myoblast_pvalue.bigwig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "listed",
    "size": 490966917,
    "md5": "5f18d5ea89a53bbf52e66dc976f41bd3",
@@ -1990,10 +2314,17 @@
   {
    "path": "tracks/Myoblast/H3K27ac_Myoblast_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Myoblast track H3K27ac_Myoblast_pvalue.bigWig",
+   "description": "Myoblast track H3K27ac_Myoblast_pvalue.bigWig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 334287462,
    "md5": "3b8605c254af32c6a2141060216fa409",
@@ -2004,10 +2335,17 @@
   {
    "path": "tracks/Myoblast/H3K4me1_Myoblast_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Myoblast track H3K4me1_Myoblast_pvalue.bigWig",
+   "description": "Myoblast track H3K4me1_Myoblast_pvalue.bigWig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 422681836,
    "md5": "cc188f651e1475b4d93bbd16e6460b3f",
@@ -2018,10 +2356,17 @@
   {
    "path": "tracks/Myoblast/H3K4me3_Myoblast_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Myoblast track H3K4me3_Myoblast_pvalue.bigWig",
+   "description": "Myoblast track H3K4me3_Myoblast_pvalue.bigWig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 314016763,
    "md5": "12b54489b0f7bd7f22f641250b8c126b",
@@ -2032,10 +2377,17 @@
   {
    "path": "tracks/Myoblast/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "Myoblast track imputed12marks_hg38lift_dense.bed",
+   "description": "Myoblast track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E120 25-state chromatin states of 12 imputed marks, lifted to GRCh38",
    "format": "BED",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "Roadmap Epigenomics' terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (Roadmap Epigenomics chromatin states)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
+    }
+   ],
    "status": "listed",
    "size": 54035636,
    "md5": "866904477dc0d2f62dfe3e8d17a770a4",
@@ -2046,10 +2398,11 @@
   {
    "path": "tracks/Myotube/ATAC_seq_Myotube_pvalue.bigwig",
    "category": "Signal tracks",
-   "description": "Myotube track ATAC_seq_Myotube_pvalue.bigwig",
+   "description": "Myotube track ATAC_seq_Myotube_pvalue.bigwig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "listed",
    "size": 757868863,
    "md5": "4f692cc05812b2cf3aed471daa9c09ee",
@@ -2060,10 +2413,17 @@
   {
    "path": "tracks/Myotube/H3K27ac_Myotube_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Myotube track H3K27ac_Myotube_pvalue.bigWig",
+   "description": "Myotube track H3K27ac_Myotube_pvalue.bigWig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 647678676,
    "md5": "9d27f5b44bd1a5b2f9aac957d10df59c",
@@ -2074,10 +2434,17 @@
   {
    "path": "tracks/Myotube/H3K4me1_Myotube_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Myotube track H3K4me1_Myotube_pvalue.bigWig",
+   "description": "Myotube track H3K4me1_Myotube_pvalue.bigWig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 700454107,
    "md5": "778b4267d1a6b4d4ee077a23e48e7cbd",
@@ -2088,10 +2455,17 @@
   {
    "path": "tracks/Myotube/H3K4me3_Myotube_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Myotube track H3K4me3_Myotube_pvalue.bigWig",
+   "description": "Myotube track H3K4me3_Myotube_pvalue.bigWig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 728946008,
    "md5": "2a91d107f9d233970de1d6e4be2f785f",
@@ -2102,10 +2476,17 @@
   {
    "path": "tracks/Myotube/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "Myotube track imputed12marks_hg38lift_dense.bed",
+   "description": "Myotube track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E121 25-state chromatin states of 12 imputed marks, lifted to GRCh38",
    "format": "BED",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "Roadmap Epigenomics' terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (Roadmap Epigenomics chromatin states)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
+    }
+   ],
    "status": "listed",
    "size": 58225775,
    "md5": "c7094dae47a1703cf02c367928a50104",
@@ -2116,10 +2497,11 @@
   {
    "path": "tracks/Osteoblast/ATAC_seq_Osteoblast_pvalue.bigwig",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/ATAC_seq_Osteoblast_pvalue.bigwig (copied from the website server at release)",
+   "description": "Osteoblast track ATAC_seq_Osteoblast_pvalue.bigwig, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "listed",
    "size": 2184135184,
    "md5": "3e0fc03a8d1f9f188e2b8f9f09d527c8",
@@ -2130,10 +2512,17 @@
   {
    "path": "tracks/Osteoblast/DNase_seq_Osteoblast.bigWig",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/DNase_seq_Osteoblast.bigWig (copied from the website server at release)",
+   "description": "Osteoblast track DNase_seq_Osteoblast.bigWig, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data: ENCFF300IKA, experiment ENCSR000ELJ)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 628552752,
    "md5": "00f79d1b6e5e5d8263eb63a652c54639",
@@ -2142,54 +2531,79 @@
    "columns": []
   },
   {
-   "path": "tracks/Osteoblast/H3K27ac_Osteoblast_pvalue.bigWig",
+   "path": "tracks/Osteoblast/ENCFF251FJD_Osteoblast_H3K27ac_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/H3K27ac_Osteoblast_pvalue.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "description": "Osteoblast track ENCFF251FJD_Osteoblast_H3K27ac_pvalue.bigWig, observed (ENCODE): replicates pooled; the track CisLink-Extended uses",
+   "format": "bigWig",
+   "analysis": "website tracks (CisLink-Extended input)",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data: ENCFF251FJD (ENCSR000APH))",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
-   "size": 516213485,
-   "md5": "8ea89968d3fb007c9024e88613086ef4",
-   "date": null,
+   "size": 778079287,
+   "md5": "41988bb5b66f202405f3238542288812",
+   "date": "2026-10-01",
    "note": "GRCh38",
-   "columns": []
+   "dictionary": {},
+   "source": "/mnt/10T-backup-mingju/ifar/ENCODE/observed_hg38/ENCFF251FJD.bigWig"
   },
   {
-   "path": "tracks/Osteoblast/H3K4me1_Osteoblast_pvalue.bigWig",
+   "path": "tracks/Osteoblast/ENCFF718SXV_Osteoblast_H3K4me1_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/H3K4me1_Osteoblast_pvalue.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "description": "Osteoblast track ENCFF718SXV_Osteoblast_H3K4me1_pvalue.bigWig, observed (ENCODE): replicates pooled; the track CisLink-Extended uses",
+   "format": "bigWig",
+   "analysis": "website tracks (CisLink-Extended input)",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data: ENCFF718SXV (ENCSR000APJ))",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
-   "size": 558807643,
-   "md5": "5c4ccf9770b471b7b8d16f840a63aed0",
-   "date": null,
+   "size": 787533474,
+   "md5": "39333ba890ab17f48d7a8e209a43e254",
+   "date": "2026-10-01",
    "note": "GRCh38",
-   "columns": []
+   "dictionary": {},
+   "source": "/mnt/10T-backup-mingju/ifar/ENCODE/observed_hg38/ENCFF718SXV.bigWig"
   },
   {
-   "path": "tracks/Osteoblast/H3K4me3_Osteoblast_pvalue.bigWig",
+   "path": "tracks/Osteoblast/ENCFF836TBC_Osteoblast_H3K4me3_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/H3K4me3_Osteoblast_pvalue.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "description": "Osteoblast track ENCFF836TBC_Osteoblast_H3K4me3_pvalue.bigWig, observed (ENCODE): replicates pooled; the track CisLink-Extended uses",
+   "format": "bigWig",
+   "analysis": "website tracks (CisLink-Extended input)",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data: ENCFF836TBC (ENCSR000ATH))",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
-   "size": 505045117,
-   "md5": "c6ac34c6b6b0037f64666345bd02c99c",
-   "date": null,
+   "size": 1119997173,
+   "md5": "cb6ba1defad3d8f09ef5166799325143",
+   "date": "2026-10-01",
    "note": "GRCh38",
-   "columns": []
+   "dictionary": {},
+   "source": "/mnt/10T-backup-mingju/ifar/ENCODE/observed_hg38/ENCFF836TBC.bigWig"
   },
   {
    "path": "tracks/Osteoblast/Osteoblast_rep1PE_stranded_genome_plusAll.bw",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/Osteoblast_rep1PE_stranded_genome_plusAll.bw (copied from the website server at release)",
+   "description": "Osteoblast track Osteoblast_rep1PE_stranded_genome_plusAll.bw, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "listed",
    "size": 22672551,
    "md5": "1f488ca31b54f69e856fa5275c8548fc",
@@ -2200,10 +2614,17 @@
   {
    "path": "tracks/Osteoblast/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/imputed12marks_hg38lift_dense.bed (copied from the website server at release)",
+   "description": "Osteoblast track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E129 25-state chromatin states of 12 imputed marks, lifted to GRCh38 (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "Roadmap Epigenomics' terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (Roadmap Epigenomics chromatin states)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
+    }
+   ],
    "status": "listed",
    "size": 60010239,
    "md5": "2fb910e32eee31b7e74add444dc17c9a",
@@ -2214,10 +2635,17 @@
   {
    "path": "tracks/Osteocyte/ATAC_seq_Osteocyte_pvalue.bigwig",
    "category": "Signal tracks",
-   "description": "Osteocyte track ATAC_seq_Osteocyte_pvalue.bigwig",
+   "description": "Osteocyte track ATAC_seq_Osteocyte_pvalue.bigwig, observed (ENCODE snATAC-seq ENCSR146VJA, fragments ENCFF723UHM): pseudo-bulk of 6,582 cells, MACS2 -log10 P, made by this study",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 971766240,
    "md5": "75237c91603004825713066439245541",
@@ -2228,10 +2656,17 @@
   {
    "path": "tracks/Osteocyte/ChromHMM25_predicted12marks_dense.bed",
    "category": "Signal tracks",
-   "description": "Osteocyte track ChromHMM25_predicted12marks_dense.bed (predicted)",
+   "description": "Osteocyte track ChromHMM25_predicted12marks_dense.bed, predicted (ChromImpute): 25-state chromatin states of 12 marks predicted by ChromImpute",
    "format": "BED",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "derived from ENCODE data of H9-derived osteocyte-lineage cells",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 69195590,
    "md5": "984d0d29ffcc877d9c1617e2e6a42c2e",
@@ -2242,10 +2677,17 @@
   {
    "path": "tracks/Osteocyte/DNase_seq_Osteocyte.bigWig",
    "category": "Signal tracks",
-   "description": "Osteocyte track DNase_seq_Osteocyte.bigWig",
+   "description": "Osteocyte track DNase_seq_Osteocyte.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_DNase.observed.ENCODE_ENCFF226FAT.hg38.bigWig",
    "format": "bigWig",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 756518444,
    "md5": "ba4aa7cd9c2ce9e8bcab79cf3edf069c",
@@ -2256,10 +2698,17 @@
   {
    "path": "tracks/Osteocyte/H3K27ac_Osteocyte_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Osteocyte track H3K27ac_Osteocyte_pvalue.bigWig",
+   "description": "Osteocyte track H3K27ac_Osteocyte_pvalue.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K27ac.observed.ENCODE_ENCFF008DGZ.hg38.bigWig",
    "format": "bigWig",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1549061708,
    "md5": "16e254333cca7077742c0c12f9501e50",
@@ -2270,10 +2719,17 @@
   {
    "path": "tracks/Osteocyte/H3K4me1_Osteocyte_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Osteocyte track H3K4me1_Osteocyte_pvalue.bigWig",
+   "description": "Osteocyte track H3K4me1_Osteocyte_pvalue.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me1.observed.ENCODE_ENCFF764AIS.hg38.bigWig",
    "format": "bigWig",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1854675012,
    "md5": "96b7651d1941e2a98b434f78ac1a3056",
@@ -2284,10 +2740,17 @@
   {
    "path": "tracks/Osteocyte/H3K4me3_Osteocyte_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Osteocyte track H3K4me3_Osteocyte_pvalue.bigWig",
+   "description": "Osteocyte track H3K4me3_Osteocyte_pvalue.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me3.observed.ENCODE_ENCFF025HQN.hg38.bigWig",
    "format": "bigWig",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "ENCODE's terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1412372438,
    "md5": "1985eddee9c84060f3050fef4fa58fec",
@@ -2298,10 +2761,11 @@
   {
    "path": "tracks/hMSC/ATAC_seq_hMSC_pvalue.bigwig",
    "category": "Signal tracks",
-   "description": "Track hMSC/ATAC_seq_hMSC_pvalue.bigwig (copied from the website server at release)",
+   "description": "hMSC track ATAC_seq_hMSC_pvalue.bigwig, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "listed",
    "size": 4097561351,
    "md5": "474d6160eb69f887f2c7118d3f2c3d5e",
@@ -2310,96 +2774,85 @@
    "columns": []
   },
   {
-   "path": "tracks/hMSC/DNase_seq_hMSC.bigWig",
+   "path": "tracks/hMSC/E026-H3K27ac.imputed.pval.signal.hg38.bigwig",
    "category": "Signal tracks",
-   "description": "Track hMSC/DNase_seq_hMSC.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "description": "hMSC track E026-H3K27ac.imputed.pval.signal.hg38.bigwig, predicted (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not measured in the atlas's hMSC; the track CisLink-Extended uses",
+   "format": "bigWig",
+   "analysis": "website tracks (CisLink-Extended input)",
+   "licence": "Roadmap Epigenomics' terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (Roadmap Epigenomics imputed signal: E026)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
+    }
+   ],
    "status": "listed",
-   "size": 739174432,
-   "md5": "090dc269390c50752763ed8b5251d44d",
-   "date": null,
+   "size": 359957922,
+   "md5": "ad2b8f89174bfe3b6b9d19b16254c035",
+   "date": "2018-04-14",
    "note": "GRCh38",
-   "columns": []
+   "dictionary": {},
+   "source": "/mnt/10T-backup-mingju/ifar/chromHMM/E026_hMSC/signal/E026-H3K27ac.imputed.pval.signal.hg38.bigwig"
   },
   {
-   "path": "tracks/hMSC/E026_25_imputed12marks_dense.bed",
+   "path": "tracks/hMSC/E026-H3K4me1.imputed.pval.signal.hg38.bigwig",
    "category": "Signal tracks",
-   "description": "Track hMSC/E026_25_imputed12marks_dense.bed (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "description": "hMSC track E026-H3K4me1.imputed.pval.signal.hg38.bigwig, predicted (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not measured in the atlas's hMSC; the track CisLink-Extended uses",
+   "format": "bigWig",
+   "analysis": "website tracks (CisLink-Extended input)",
+   "licence": "Roadmap Epigenomics' terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (Roadmap Epigenomics imputed signal: E026)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
+    }
+   ],
    "status": "listed",
-   "size": 59463725,
-   "md5": "1548f66e1bbb2bfb2d3d3aba39a19c71",
-   "date": null,
+   "size": 380601802,
+   "md5": "d03b3ab27c67a3747e43e9039e7da243",
+   "date": "2018-04-14",
    "note": "GRCh38",
-   "columns": []
+   "dictionary": {},
+   "source": "/mnt/10T-backup-mingju/ifar/chromHMM/E026_hMSC/signal/E026-H3K4me1.imputed.pval.signal.hg38.bigwig"
   },
   {
-   "path": "tracks/hMSC/ENCFF757SDY_hMSC_H3K9ac_pvalue.bigWig",
+   "path": "tracks/hMSC/E026-H3K4me3.imputed.pval.signal.hg38.bigwig",
    "category": "Signal tracks",
-   "description": "Track hMSC/ENCFF757SDY_hMSC_H3K9ac_pvalue.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "description": "hMSC track E026-H3K4me3.imputed.pval.signal.hg38.bigwig, predicted (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not measured in the atlas's hMSC; the track CisLink-Extended uses",
+   "format": "bigWig",
+   "analysis": "website tracks (CisLink-Extended input)",
+   "licence": "Roadmap Epigenomics' terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (Roadmap Epigenomics imputed signal: E026)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
+    }
+   ],
    "status": "listed",
-   "size": 425954080,
-   "md5": "ad51ffb6e29bc5e7cbc250f542f3b6da",
-   "date": null,
+   "size": 349434534,
+   "md5": "d63fa6e1e2d7a4eb34af6267940930e2",
+   "date": "2018-04-14",
    "note": "GRCh38",
-   "columns": []
-  },
-  {
-   "path": "tracks/hMSC/H3K27ac_hMSC_pvalue.bigWig",
-   "category": "Signal tracks",
-   "description": "Track hMSC/H3K27ac_hMSC_pvalue.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "CC BY 4.0",
-   "status": "listed",
-   "size": 1204318655,
-   "md5": "0a133c43b888ae769597e9c366f330de",
-   "date": null,
-   "note": "GRCh38",
-   "columns": []
-  },
-  {
-   "path": "tracks/hMSC/H3K4me1_hMSC_pvalue.bigWig",
-   "category": "Signal tracks",
-   "description": "Track hMSC/H3K4me1_hMSC_pvalue.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "CC BY 4.0",
-   "status": "listed",
-   "size": 734514482,
-   "md5": "1dadbe006666f6f2f1a78b9f9f8a4005",
-   "date": null,
-   "note": "GRCh38",
-   "columns": []
-  },
-  {
-   "path": "tracks/hMSC/H3K4me3_hMSC_pvalue.bigWig",
-   "category": "Signal tracks",
-   "description": "Track hMSC/H3K4me3_hMSC_pvalue.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "CC BY 4.0",
-   "status": "listed",
-   "size": 361893945,
-   "md5": "1305a71537923249712540375aac5cb5",
-   "date": null,
-   "note": "GRCh38",
-   "columns": []
+   "dictionary": {},
+   "source": "/mnt/10T-backup-mingju/ifar/chromHMM/E026_hMSC/signal/E026-H3K4me3.imputed.pval.signal.hg38.bigwig"
   },
   {
    "path": "tracks/hMSC/chromHMM_E026_25_imputed12marks_hg38lift_dense.bb",
    "category": "Signal tracks",
-   "description": "Track hMSC/chromHMM_E026_25_imputed12marks_hg38lift_dense.bb (copied from the website server at release)",
+   "description": "hMSC track chromHMM_E026_25_imputed12marks_hg38lift_dense.bb, predicted (ChromImpute): Roadmap Epigenomics E026 25-state chromatin states of 12 imputed marks, lifted to GRCh38 (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "Roadmap Epigenomics' terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (Roadmap Epigenomics chromatin states)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
+    }
+   ],
    "status": "listed",
    "size": 13339543,
    "md5": "9b138a052355eb9bda1dd41c892880da",
@@ -2410,10 +2863,11 @@
   {
    "path": "tracks/hMSC/hMSC_rep1PE_stranded_genome_plusAll.bw",
    "category": "Signal tracks",
-   "description": "Track hMSC/hMSC_rep1PE_stranded_genome_plusAll.bw (copied from the website server at release)",
+   "description": "hMSC track hMSC_rep1PE_stranded_genome_plusAll.bw, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
+   "third_party": [],
    "status": "listed",
    "size": 43843899,
    "md5": "03aa68cca1c9aff86dc1929c97d65cd2",
@@ -2424,10 +2878,17 @@
   {
    "path": "tracks/hMSC/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "Track hMSC/imputed12marks_hg38lift_dense.bed (copied from the website server at release)",
+   "description": "hMSC track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E026 25-state chromatin states of 12 imputed marks, lifted to GRCh38 (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
-   "licence": "CC BY 4.0",
+   "licence": "Roadmap Epigenomics' terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (Roadmap Epigenomics chromatin states)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
+    }
+   ],
    "status": "listed",
    "size": 59867927,
    "md5": "ee789654d0e5d88777563ec6f8e611f4",
@@ -2442,6 +2903,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 2529463631,
    "md5": "b1faa0b578b7435069dcee6c809fb1ea",
@@ -2473,6 +2951,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 234291,
    "md5": "7ff3c80620ff0a6704b2420110a7ca60",
@@ -2504,6 +2999,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1485182586,
    "md5": "f537b2566acd42614ffe109f3db44178",
@@ -2535,6 +3047,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 136358,
    "md5": "12923144fb95bbe6cd88acb23cee27e5",
@@ -2566,6 +3095,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1518485465,
    "md5": "73e374a7acd3f7d7c3159223965400ba",
@@ -2597,6 +3143,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 136952,
    "md5": "8c2ba5a871802a59f343bb4fc60c200b",
@@ -2628,6 +3191,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1474691369,
    "md5": "23ba8ed6887c0396feb3c9422eb05bde",
@@ -2659,6 +3239,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 136231,
    "md5": "c9e34e9382104ee8872e19d5cacf7e3d",
@@ -2690,6 +3287,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1091210367,
    "md5": "89a63c7bbee69d4be65fd79aaf045b86",
@@ -2721,6 +3335,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 100479,
    "md5": "aad4186ffea3718766f70bc823047962",
@@ -2752,6 +3383,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 992251971,
    "md5": "b40b918d574fe0ef88d711f64ca0dfec",
@@ -2783,6 +3431,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 91694,
    "md5": "6497fdd1b0779d230fa5289dd94e326d",
@@ -2814,6 +3479,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 923236754,
    "md5": "c5a57251ba12da71da99b44c7ca11bc5",
@@ -2845,6 +3527,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 86620,
    "md5": "63ecb83c83b118077636fa3ea761e582",
@@ -2876,6 +3575,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1017789180,
    "md5": "521f38f9809f0bd3cc7fbe8d5515c517",
@@ -2907,6 +3623,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 84823,
    "md5": "ce8fd2e377ea70c9f6f4b78e50cf2277",
@@ -2938,6 +3671,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 927104466,
    "md5": "06ea2af6ec20bd5b37b79174eaf1741c",
@@ -2969,6 +3719,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 85398,
    "md5": "c75b332e74d2da81808c52df452be581",
@@ -3000,6 +3767,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 854580017,
    "md5": "6047212dc9dd337d9a0feb356dbcf824",
@@ -3031,6 +3815,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 82344,
    "md5": "1ec61b2c4d8e40223c50b8b6ca2f9112",
@@ -3062,6 +3863,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 725590724,
    "md5": "ac7d51847a110051bc49c02ce87db6ed",
@@ -3093,6 +3911,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 60072,
    "md5": "24825e1f8c9f32cc4010d367640f9ab8",
@@ -3124,6 +3959,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 2682196429,
    "md5": "2a3ac4e407566e05f31edb5f8c2f6bc7",
@@ -3155,6 +4007,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 243627,
    "md5": "0af312d87f30a43433d7ade8f486775d",
@@ -3186,6 +4055,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 705617689,
    "md5": "e0bff17507195e1dda0ca9a0195d2ff9",
@@ -3217,6 +4103,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 65413,
    "md5": "c9e89392e1d02eaae537d6273905ef66",
@@ -3248,6 +4151,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 428638387,
    "md5": "e736381bb9ac499eab9c7d4ce8b45be1",
@@ -3279,6 +4199,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 39899,
    "md5": "c7a5c728effcde570d9853322d837e0e",
@@ -3310,6 +4247,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 451748595,
    "md5": "bf04f0518a2608d7b27fabff0917739b",
@@ -3341,6 +4295,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 40071,
    "md5": "4975d93fdc0bb2819dd8155e65ead9c7",
@@ -3372,6 +4343,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 2163370111,
    "md5": "96e2238e5ba1e7c0024cd060f225637a",
@@ -3403,6 +4391,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 200501,
    "md5": "f1961b64b4646af2938bc87474d0bf13",
@@ -3434,6 +4439,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 2107474642,
    "md5": "3fb5a440396a8fdcdf24e486fb79dc0c",
@@ -3465,6 +4487,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 192681,
    "md5": "07bee2ae5364eb444d5c91d006821c05",
@@ -3496,6 +4535,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1980945172,
    "md5": "27f037f7dae27a2fb0d40c518e7edf3b",
@@ -3527,6 +4583,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 183652,
    "md5": "0c330a360bc588962630ec2ee9b1564e",
@@ -3558,6 +4631,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1862077900,
    "md5": "6a345a295d0448f33baac30a84b0294e",
@@ -3589,6 +4679,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 173005,
    "md5": "85533c21453ea48ac36c2b54fa7fa390",
@@ -3620,6 +4727,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1768732815,
    "md5": "26b39510f8ffdab6f8903c24937c0c84",
@@ -3651,6 +4775,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 161543,
    "md5": "7336c8573187d272acd4ec8287651113",
@@ -3682,6 +4823,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1675928339,
    "md5": "ad8d519fd7b26ab45b0d21c100f0e24c",
@@ -3713,6 +4871,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 147263,
    "md5": "2273e1eb3555423b090fc63944c059dd",
@@ -3744,6 +4919,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1404873296,
    "md5": "fb58cce0af4a37ed2696204d7bab6ba8",
@@ -3775,6 +4967,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 124406,
    "md5": "471ca89f67856b53c1f81dc69d2c3aad",
@@ -3806,6 +5015,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 1307383345,
    "md5": "7bb157f6611a57b0313c7b3e31ee6585",
@@ -3837,6 +5063,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 155184,
    "md5": "5335cadee043b1f6bf26869e8a8bb1c1",
@@ -3868,6 +5111,23 @@
    "format": "TSV (bgzip)",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 69462245,
    "md5": "243c070eb2de865b74bfa8915f40ca88",
@@ -3899,6 +5159,23 @@
    "format": "tabix index",
    "analysis": "A22 (fourth amendment: normalised before annotation)",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 19062,
    "md5": "2066f1f6266fd2cf0cbe9ce1e062bfab",
@@ -3930,6 +5207,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 12585,
    "md5": "3c62df90b48ac90c2bc1051d495a04cd",
@@ -3946,6 +5240,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 42331532,
    "md5": "330291efd8dac833a2cd89231487fe2c",
@@ -3962,6 +5273,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -3978,6 +5306,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 8335,
    "md5": "fc20406d79c17217ea43c9cd34fe3622",
@@ -3994,6 +5339,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 12990580,
    "md5": "35fbd7e8925dcdfed1de9c14142b9a97",
@@ -4010,6 +5372,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4026,6 +5405,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 8214,
    "md5": "8dc605e563b77b5bf7d6639a439cd626",
@@ -4042,6 +5438,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 26677169,
    "md5": "23f721e5f23dcbccf0df2f9981c2dc9c",
@@ -4058,6 +5471,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4074,6 +5504,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 7204,
    "md5": "0069577a2a0afc6f2a4e2ce8f2f4216e",
@@ -4090,6 +5537,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 23599959,
    "md5": "12723c228100e05c31fd719aad0863d6",
@@ -4106,6 +5570,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4122,6 +5603,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 6242,
    "md5": "a77fb42a791f41ff06593973a0fb7d7d",
@@ -4138,6 +5636,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 8485834,
    "md5": "686c7a6f4fcc9bacf20e5dfbed2a195d",
@@ -4154,6 +5669,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4170,6 +5702,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 4869,
    "md5": "91fd128b2f7a6a5a481336423363d2d5",
@@ -4186,6 +5735,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 24056335,
    "md5": "e9ed12e63c752d522fa0077a26a024e0",
@@ -4202,6 +5768,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4218,6 +5801,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 6036,
    "md5": "30401713d689063062212b128260948c",
@@ -4234,6 +5834,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 74541408,
    "md5": "9be006e0a935c0339048710b75dc2c15",
@@ -4250,6 +5867,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4266,6 +5900,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 5170,
    "md5": "591a632310426d5ed26035c2e8165a9d",
@@ -4282,6 +5933,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 27513665,
    "md5": "187a476499ae0691f36ef75f71e73622",
@@ -4298,6 +5966,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4314,6 +5999,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 7116,
    "md5": "7c46e4d156d8e212f0d79a13e9068d98",
@@ -4330,6 +6032,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 47445567,
    "md5": "303291c315288e24e82b17631f126118",
@@ -4346,6 +6065,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4362,6 +6098,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 4718,
    "md5": "b2e2ae95a04c8a412cd02092d5aa8e85",
@@ -4378,6 +6131,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 10809285,
    "md5": "63c75219f911c19ad2880c9bd3ff90f3",
@@ -4394,6 +6164,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4410,6 +6197,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 5397,
    "md5": "50299aab04bfbc2de92aa479d8aca0b1",
@@ -4426,6 +6230,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 83246902,
    "md5": "198ca4160911cfed78aa82220d06aa0b",
@@ -4442,6 +6263,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4458,6 +6296,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 12955,
    "md5": "b8511407d2912e4e7714ddbaeda4449d",
@@ -4474,6 +6329,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 32287250,
    "md5": "66d6f4d264a0d43088578e9706b1f463",
@@ -4490,6 +6362,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4506,6 +6395,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 3225,
    "md5": "98d3fa85f0b5ea929fac3fa75436d513",
@@ -4522,6 +6428,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 4590712,
    "md5": "a420a659f3e48f5c01826fe92b4fc44c",
@@ -4538,6 +6461,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4554,6 +6494,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 2533,
    "md5": "cf556dffaad7afd4d880904faeb037c2",
@@ -4570,6 +6527,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 10153769,
    "md5": "8326160a6e5fba8f304f4d3dc83eb5b6",
@@ -4586,6 +6560,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4602,6 +6593,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 3028,
    "md5": "0353dfcc2156eadb8b92012ebe682d5f",
@@ -4618,6 +6626,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 12608565,
    "md5": "47aec6d6e63f37aef21496c4ac8cc90d",
@@ -4634,6 +6659,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4650,6 +6692,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 10897,
    "md5": "c9bc1dc2afc8a69e6b25d19516f7ff5d",
@@ -4666,6 +6725,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 33552966,
    "md5": "9972ecfb7dfaabe7c2d57f06117e70ec",
@@ -4682,6 +6758,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4698,6 +6791,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 9755,
    "md5": "3bdd3d4128406f19efb5b4b407577877",
@@ -4714,6 +6824,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28029438,
    "md5": "0142b6f01f8862e660065eb480c9aed0",
@@ -4730,6 +6857,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4746,6 +6890,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 9046,
    "md5": "90fe7b89958b676d230ecba1fa971e97",
@@ -4762,6 +6923,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 25696597,
    "md5": "1b50c29c882da16aa8e9f1fa3af680df",
@@ -4778,6 +6956,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4794,6 +6989,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 10347,
    "md5": "07dd9141c4e29982e877cecd88569d9b",
@@ -4810,6 +7022,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 126142268,
    "md5": "52aeec3749e2e072202725a263f6d548",
@@ -4826,6 +7055,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4842,6 +7088,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 9712,
    "md5": "58812827e4f3a8afbbe9fe7855fabe02",
@@ -4858,6 +7121,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 21652212,
    "md5": "79339d3b04616a72794e2febfe981c52",
@@ -4874,6 +7154,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4890,6 +7187,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 7894,
    "md5": "8780b2076c355a058d1508a82c6f7f2f",
@@ -4906,6 +7220,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 61224491,
    "md5": "5a48f53daf65cab558165f6d465536a4",
@@ -4922,6 +7253,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4938,6 +7286,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 6406,
    "md5": "eb9985f3354507b96dbee79f2dae48a9",
@@ -4954,6 +7319,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 10112088,
    "md5": "efaa58f45b0cc40eb2b589dfb6cc94bf",
@@ -4970,6 +7352,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -4986,6 +7385,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 7097,
    "md5": "ce49fc3eea3c6c3a386e3a5ac1d8a644",
@@ -5002,6 +7418,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 10095290,
    "md5": "a756a182ae23e8707ea2bec2cb1eec82",
@@ -5018,6 +7451,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",
@@ -5034,6 +7484,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 221,
    "md5": "5cf46709043e7388eb2f779bd855ce6b",
@@ -5050,6 +7517,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 532217,
    "md5": "8faa3462390baf14a1f7da83593e46df",
@@ -5066,6 +7550,23 @@
    "format": "TSV (gzip)",
    "analysis": "A22",
    "licence": "CC BY 4.0",
+   "third_party": [
+    {
+     "scope": "variant identifiers, positions and alleles",
+     "source": "dbSNP (NCBI)",
+     "terms": "dbSNP's terms of use"
+    },
+    {
+     "scope": "gnomAD allele frequencies",
+     "source": "gnomAD",
+     "terms": "CC0 1.0"
+    },
+    {
+     "scope": "1000 Genomes allele frequencies",
+     "source": "1000 Genomes Project (IGSR)",
+     "terms": "IGSR's terms of use"
+    }
+   ],
    "status": "listed",
    "size": 28,
    "md5": "709872fc2910431b1e8b7074bfe38c67",

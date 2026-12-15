@@ -19,17 +19,43 @@ const About = () => {
 
       <h2 className="about-subheader">Cell types and data</h2>
       <ul className="about-list">
-        <li><strong>Mesenchymal stem cells (hMSC):</strong> Hi-C; ATAC-seq and RNA-seq over osteogenic differentiation
-          (days 1, 4, 7 and 10); histone marks and CTCF from ENCODE.</li>
-        <li><strong>Osteoblasts</strong> (differentiated from hMSC): Hi-C, ATAC-seq and RNA-seq; histone marks and CTCF
-          from ENCODE.</li>
+        <li><strong>Mesenchymal stem cells (hMSC):</strong> Hi-C, ATAC-seq and RNA-seq of primary MSC from this study
+          (ATAC-seq and RNA-seq over osteogenic differentiation, days 1, 4, 7 and 10); histone marks are Roadmap
+          Epigenomics imputed tracks of bone-marrow-derived MSC (E026), shown as predicted; CTCF from ChIP-seq of primary
+          bone-marrow MSC (GEO GSE144195).</li>
+        <li><strong>Osteoblasts</strong> (differentiated from hMSC): Hi-C, ATAC-seq and RNA-seq from this study; histone
+          marks, CTCF and DNase-seq from ENCODE osteoblasts (H3K9ac imputed by Roadmap Epigenomics, E129).</li>
         <li><strong>Osteocyte-lineage cells:</strong> Hi-C of cultured cells; ENCODE H9-derived cells for histone marks,
           CTCF, DNase-seq, single-nucleus ATAC-seq and RNA-seq; five further histone marks predicted (ChromImpute)
           and labelled as such. These cells do not express the mature osteocyte markers SOST, DMP1 or FGF23, hence
           &ldquo;osteocyte-lineage&rdquo;.</li>
-        <li><strong>Skeletal myoblasts and myotubes:</strong> Hi-C and ATAC-seq; histone marks, CTCF and RNA-seq from
-          public data.</li>
+        <li><strong>Skeletal myoblasts and myotubes:</strong> Hi-C and ATAC-seq from this study; histone marks and CTCF
+          from ENCODE; RNA-seq from public data.</li>
       </ul>
+      <p className="about-content">
+        Genome-view tracks of each cell type. Track names say whether a track is observed (measured) or predicted;
+        click a track name for its source. The histone marks shown are the files CisLink-Extended uses.
+      </p>
+      <div className="about-table-wrapper">
+        <table className="about-table">
+          <thead>
+            <tr><th>Cell type</th><th>ATAC-seq (observed; CisLink&apos;s accessibility)</th><th>H3K27ac, H3K4me1, H3K4me3</th>
+              <th>Chromatin states (predicted)</th><th>DNase (observed; not a CisLink input)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>hMSC</td><td>this study, day 1</td><td>predicted: Roadmap Epigenomics (ChromImpute), bone-marrow MSC (E026)</td>
+              <td>Roadmap Epigenomics, E026</td><td>none</td></tr>
+            <tr><td>Osteoblast</td><td>this study, day 15</td><td>observed: ENCODE osteoblasts (ENCFF251FJD, ENCFF718SXV, ENCFF836TBC)</td>
+              <td>Roadmap Epigenomics, E129</td><td>ENCODE (ENCFF300IKA)</td></tr>
+            <tr><td>Osteocyte-lineage</td><td>ENCODE snATAC-seq pseudo-bulk (ENCSR146VJA; made by this study)</td>
+              <td>observed: ENCODE H9-derived cells (ENCFF008DGZ, ENCFF764AIS, ENCFF025HQN)</td><td>ChromImpute, this study</td><td>ENCODE (ENCFF226FAT)</td></tr>
+            <tr><td>Myoblast</td><td>this study</td><td>observed: ENCODE (ENCFF446DQZ, ENCFF232NCT, ENCFF885ESG)</td>
+              <td>Roadmap Epigenomics, E120</td><td>none</td></tr>
+            <tr><td>Myotube</td><td>this study</td><td>observed: ENCODE (ENCFF505UBN, ENCFF784XXX, ENCFF611IFX)</td>
+              <td>Roadmap Epigenomics, E121</td><td>none</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p className="about-content">
         Hi-C maps are analysed at 5-kb resolution: chromatin loops, and significant contacts between promoters (at the
         start of every transcript of protein-coding genes) and candidate regulatory elements. Chromatin states are
@@ -68,8 +94,9 @@ const About = () => {
       <p className="about-content">
         CisLink scores rank candidate genes; they are not probabilities of regulation in these cells. A Hi-C contact is
         a measured association between two regions, not evidence that one regulates the other. Osteocyte-lineage cells
-        are immature, and several of their tracks are predicted. Credible sets of more than 1,000 variants are shown
-        without a gene ranking.
+        are immature, and several of their tracks are predicted. Genes are not ranked for a low-purity credible set, one
+        in which some pair of variants has |r| below 0.5 (the purity threshold of SuSiE and FinnGen), because such a
+        set does not point to one signal.
       </p>
 
       <h2 className="about-subheader">Citation</h2>

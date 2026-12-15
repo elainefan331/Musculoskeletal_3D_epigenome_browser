@@ -118,3 +118,28 @@
     padding: 20px 20px 20px 36px;
   }
 }
+
+/* per-cell table of the genome-view track sources; scrolls sideways on narrow screens */
+.about-table-wrapper {
+  overflow-x: auto;
+  margin: 0 0 16px;
+}
+
+.about-table {
+  border-collapse: collapse;
+  font-size: 0.9em;
+  min-width: 640px;
+}
+
+.about-table th,
+.about-table td {
+  border: 1px solid #ddd;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.about-table th {
+  background: #f2f4f7;
+}
+

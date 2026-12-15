@@ -6,7 +6,8 @@ reads (a copy goes to frontend/public/downloads/manifest.json). Small and medium
 large files (variant annotation, signal tracks, Hi-C maps) are only listed, with their source path, size, MD5 and the
 path they will have in the set, and are copied with --copy-large when the set is released.
 
-Every file has an entry with: path, category, description, format, source analysis and date, size, MD5, licence,
+Every file has an entry with: path, category, description, format, source analysis and date, size, MD5, licence and
+the third-party material it holds (file_terms),
 status ("included", "listed": to be copied at release, "pending": waits for a decision or an analysis) and a data
 dictionary (columns, types, units, coordinate convention).
 
@@ -23,6 +24,7 @@ import os
 import shutil
 import subprocess
 import sys
+import textwrap
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -35,7 +37,135 @@ CISLINK = {"hMSC": "hMSC", "Osteoblast": "osteoblast", "Osteocyte": "osteocyte",
 ELEMENT_SET = {"hMSC": "tier1c_hMSC", "Osteoblast": "tier1c_osteoblast", "Osteocyte": "tier1c_osteocyte",
                "Myoblast": "tier1c_myoblast_gw", "Myotube": "tier1c_myotube_gw"}
 CHROMS = [str(c) for c in range(1, 23)] + ["X", "Y"]
+
+# ---------------------------------------------------------------------------------------------------------------
+# Licence (user decision 2026-12-15): CC BY 4.0 for the atlas's own outputs; third-party material stays under its
+# original terms. Each third-party clause is written once, here, and used by LICENSE, sources.tsv, README and the
+# manifest's per-file fields. The eBMD clause changes if the authors of the UK Biobank fine-mapping release grant
+# permission: edit EBMD only.
 LICENCE = "CC BY 4.0"
+LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/legalcode"
+LICENCE_SUMMARY = "CC BY 4.0 with third-party exceptions (see LICENSE)"
+# every column of the release that holds eBMD values taken from the UK Biobank fine-mapping release (eBMD rows only);
+# LICENSE and the manifest are both written from this table, so they list the same columns
+EBMD_FILE_COLUMNS = {
+    "phenotypes/credible_sets.tsv.gz": ["pip", "pip_finemap", "beta_posterior", "beta_marginal", "se_marginal",
+                                        "chisq_marginal", "LD_HWE", "LD_SV"],
+    "phenotypes/candidate_genes.tsv.gz": ["driver_pip"],
+    "phenotypes/candidate_genes_all.tsv.gz": ["driver_pip"],
+    "phenotypes/credible_set_summary.tsv": ["max_pip", "pip_sum", "low_conf", "lead_chisq_marginal"],
+    "phenotypes/loci.tsv": ["lead_chisq_marginal"],
+}
+
+
+def _and(xs):
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+EBMD = dict(source="UK Biobank fine-mapping release 1.1 (Ulirsch, Kanai, Finucane et al.; https://www.finucanelab.org/data)",
+            terms="no licence stated; reuse is subject to its authors' terms",
+            text=("eBMD fine-mapping values (the eBMD rows of: " + "; ".join(
+                      f"{_and(cols)} in {path.split('/')[-1]}" for path, cols in EBMD_FILE_COLUMNS.items())
+                  + ") are redistributed from the UK Biobank fine-mapping release 1.1 (Ulirsch, Kanai, Finucane et al.; "
+                  "https://www.finucanelab.org/data), which states no licence; reuse is subject to its authors' terms."))
+THIRD_PARTY = {
+    "ebmd": EBMD,
+    "gwas": dict(source="GWAS summary statistics: NHGRI-EBI GWAS Catalog; Million Veteran Program release on Dryad",
+                 terms="GWAS Catalog: CC0 1.0 or the EMBL-EBI Terms of Use, per study; Million Veteran Program: CC0 1.0"),
+    "encode": dict(source="ENCODE", terms="ENCODE's terms of use"),
+    "roadmap": dict(source="Roadmap Epigenomics", terms="Roadmap Epigenomics' terms of use"),
+    "dbsnp": dict(source="dbSNP (NCBI)", terms="dbSNP's terms of use"),
+    "gnomad": dict(source="gnomAD", terms="CC0 1.0"),
+    "1000g": dict(source="1000 Genomes Project (IGSR)", terms="IGSR's terms of use"),
+    "ukb": dict(source="UK Biobank Resource; Pan-UK Biobank (CC BY 4.0)",
+                terms="results derived from UK Biobank data may not be used in any attempt to re-identify participants"),
+}
+LICENSE_PARAGRAPHS = [
+    "MSK 3D Epigenome Atlas data release v{version}",
+    "Except where stated below, the data in the MSK 3D Epigenome Atlas release are released under CC BY 4.0 ("
+    + LICENCE_URL + "). Please cite [atlas paper] and the original sources listed in sources.tsv.",
+    "The licence covers our own contributions only and grants no rights in third-party material, which remains under "
+    "its original terms: " + EBMD["text"] + " GWAS summary statistics are from the NHGRI-EBI GWAS Catalog (CC0 1.0 or "
+    "the EMBL-EBI Terms of Use, per study) and the Million Veteran Program release on Dryad (CC0 1.0). ENCODE, Roadmap "
+    "Epigenomics, 1000 Genomes (IGSR), gnomAD (CC0) and dbSNP data remain under those resources' terms. Results derived "
+    "from UK Biobank data (UK Biobank Resource; Pan-UK Biobank, CC BY 4.0) may not be used in any attempt to "
+    "re-identify participants. The data are provided as is, without warranty.",
+    "Per file, manifest.json gives the licence (\"licence\") and the third-party material the file holds "
+    "(\"third_party\": source, terms, and the columns or rows concerned).",
+]
+LICENSE_TEXT = "\n\n".join(textwrap.fill(p, 116, break_long_words=False, break_on_hyphens=False) for p in LICENSE_PARAGRAPHS) + "\n"
+
+# Histone-mark tracks of hMSC and osteoblasts shown by the website: the files CisLink-Extended uses
+# (phenotype_search/cislink/{hMSC,osteoblast}_ext.yaml; the yaml's bedGraphs are these bigWigs, checked on chr21,
+# 2026-12-15). hMSC: Roadmap Epigenomics imputed marks of bone-marrow-derived MSC (E026); osteoblasts: ENCODE
+# replicate-pooled p-value signal. Release path under tracks/ -> (source under ifar/, accession, project, label).
+DATA_TRACKS = {
+    "hMSC/E026-H3K27ac.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K27ac.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not measured in the atlas's hMSC; the track CisLink-Extended uses"),
+    "hMSC/E026-H3K4me1.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K4me1.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not measured in the atlas's hMSC; the track CisLink-Extended uses"),
+    "hMSC/E026-H3K4me3.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K4me3.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not measured in the atlas's hMSC; the track CisLink-Extended uses"),
+    "Osteoblast/ENCFF251FJD_Osteoblast_H3K27ac_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF251FJD.bigWig", "ENCFF251FJD (ENCSR000APH)", "encode", "observed (ENCODE): replicates pooled; the track CisLink-Extended uses"),
+    "Osteoblast/ENCFF718SXV_Osteoblast_H3K4me1_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF718SXV.bigWig", "ENCFF718SXV (ENCSR000APJ)", "encode", "observed (ENCODE): replicates pooled; the track CisLink-Extended uses"),
+    "Osteoblast/ENCFF836TBC_Osteoblast_H3K4me3_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF836TBC.bigWig", "ENCFF836TBC (ENCSR000ATH)", "encode", "observed (ENCODE): replicates pooled; the track CisLink-Extended uses"),
+}
+
+# Signal tracks of hMSC and osteoblasts on the website server, identified by MD5 on the ENCODE portal (2026-12-15):
+# file accession, experiment, project. Released only when the website shows them: the hMSC marks and DNase-seq
+# (Roadmap data of H1-derived MSC, E006, not CisLink inputs) and the osteoblast replicate-1 marks were replaced by
+# DATA_TRACKS on 2026-12-15 (user decision) and stay on the server unreleased.
+SERVER_TRACK_SOURCES = {
+    "Osteoblast/DNase_seq_Osteoblast.bigWig": ("ENCFF300IKA", "ENCSR000ELJ", "encode"),
+}
+REPLACED_TRACKS = {"hMSC/DNase_seq_hMSC.bigWig", "hMSC/H3K27ac_hMSC_pvalue.bigWig", "hMSC/H3K4me1_hMSC_pvalue.bigWig",
+                   "hMSC/H3K4me3_hMSC_pvalue.bigWig", "hMSC/ENCFF757SDY_hMSC_H3K9ac_pvalue.bigWig",
+                   "Osteoblast/H3K27ac_Osteoblast_pvalue.bigWig", "Osteoblast/H3K4me1_Osteoblast_pvalue.bigWig",
+                   "Osteoblast/H3K4me3_Osteoblast_pvalue.bigWig"}
+
+
+def file_terms(rel):
+    """Licence of one release file and the third-party material it holds: (licence, [dict(scope, source, terms)]).
+    A file that is a third party's data (copied or only reformatted) takes that party's terms as its licence; a file of
+    our own outputs is CC BY 4.0 and lists the third-party columns or rows it holds."""
+    def tp(key, scope):
+        return dict(scope=scope, source=THIRD_PARTY[key]["source"], terms=THIRD_PARTY[key]["terms"])
+    name = rel.split("/")[-1]
+    ukb = tp("ukb", "the whole file (results derived from UK Biobank data)")
+    ebmd = (tp("ebmd", "%s %s of the eBMD rows" % ("column" if len(EBMD_FILE_COLUMNS[rel]) == 1 else "columns", _and(EBMD_FILE_COLUMNS[rel])))
+            if rel in EBMD_FILE_COLUMNS else None)
+    if rel == "phenotypes/credible_sets.tsv.gz":
+        return LICENCE, [ebmd,
+                         tp("gwas", "columns beta_marginal, se_marginal, chisq_marginal of the other phenotypes (from their GWAS summary statistics)"), ukb]
+    if rel in ("phenotypes/candidate_genes.tsv.gz", "phenotypes/candidate_genes_all.tsv.gz"):
+        return LICENCE, [ebmd, ukb]
+    if rel == "phenotypes/credible_set_summary.tsv":
+        return LICENCE, [ebmd, ukb]
+    if rel == "phenotypes/loci.tsv":
+        return LICENCE, [ebmd, tp("gwas", "lead_chisq_marginal of the other phenotypes (from their GWAS summary statistics)"), ukb]
+    if rel.startswith("phenotypes/") or rel.startswith("cislink_credible_sets/"):
+        return LICENCE, [ukb]
+    if rel.startswith("variant_annotation/"):
+        return LICENCE, [tp("dbsnp", "variant identifiers, positions and alleles"), tp("gnomad", "gnomAD allele frequencies"),
+                         tp("1000g", "1000 Genomes allele frequencies")]
+    if rel == "expression/gene_expression.tsv":
+        return LICENCE, [tp("encode", "expression of the osteocyte-lineage cells (ENCODE RNA-seq)")]
+    if rel.startswith("tracks/"):
+        n = name.lower()
+        cell = rel.split("/")[1]
+        key = rel.split("/", 1)[1]
+        if key in DATA_TRACKS:
+            _, acc, src, _ = DATA_TRACKS[key]
+            what = "Roadmap Epigenomics imputed signal" if src == "roadmap" else "ENCODE data"
+            return THIRD_PARTY[src]["terms"], [tp(src, f"the whole file ({what}: {acc})")]
+        if key in SERVER_TRACK_SOURCES:
+            acc, exp, src = SERVER_TRACK_SOURCES[key]
+            what = "Roadmap Epigenomics data via the ENCODE portal" if src == "roadmap" else "ENCODE data"
+            return THIRD_PARTY[src]["terms"], [tp(src, f"the whole file ({what}: {acc}, experiment {exp})")]
+        if ".observed.encode_" in n or (cell == "Osteocyte" and n.startswith(("dnase", "h3k"))) or (cell in ("Myoblast", "Myotube") and n.startswith("h3k")):
+            return THIRD_PARTY["encode"]["terms"], [tp("encode", "the whole file (ENCODE data, copied or converted to bigWig)")]
+        if "imputed12marks" in n:
+            return THIRD_PARTY["roadmap"]["terms"], [tp("roadmap", "the whole file (Roadmap Epigenomics chromatin states)")]
+        if cell in ("Osteocyte", "osteocyte_lineage_all_marks"):
+            return LICENCE, [tp("encode", "derived from ENCODE data of H9-derived osteocyte-lineage cells")]
+    return LICENCE, []
 
 COORD_BED = "GRCh38; 0-based start, end exclusive (BED convention)"
 COORD_1 = "GRCh38; 1-based positions"
@@ -215,6 +345,38 @@ D["excluded"] = {"(columns)": ("string", "Chr Start End Ref Alt RSID variantID o
 # ---------------------------------------------------------------------------------------------------------------
 
 
+# Whether a track is measured or predicted, and its source, for the release descriptions. Decided per file name, not
+# by a word in it: ChromHMM18.observed6marks is a segmentation of observed marks, ChromHMM25.predicted12marks and the
+# Roadmap "imputed12marks" files are segmentations of marks predicted by ChromImpute. The osteocyte-lineage signal
+# tracks served by the website are the ENCODE files; the release names the identical file by md5.
+ROADMAP = {"hMSC": "E026", "Osteoblast": "E129", "Myoblast": "E120", "Myotube": "E121"}
+# website-server files left out of the release (user decision 2026-12-15): on GRCh37 (chromosome ends checked against
+# the hg19 sizes on 2026-12-15), not used by the site, which shows the GRCh38 lift-over of the same states
+EXCLUDED_TRACKS = {"hMSC/E026_25_imputed12marks_dense.bed"}
+
+
+def track_kind(cell, name):
+    n = name.lower()
+    if "imputed12marks" in n:
+        lift = ", lifted to GRCh38" if "hg38lift" in n else ""
+        return f"predicted (ChromImpute): Roadmap Epigenomics {ROADMAP[cell]} 25-state chromatin states of 12 imputed marks{lift}"
+    if "chromhmm25" in n and "predicted12marks" in n:
+        return "predicted (ChromImpute): 25-state chromatin states of 12 marks predicted by ChromImpute"
+    if ".predicted." in n:
+        return "predicted (ChromImpute)"
+    if "chromhmm18" in n and "observed6marks" in n:
+        return "observed (ENCODE): 18-state chromatin states of 6 observed marks"
+    if ".observed.encode_" in n:
+        return "observed (ENCODE)"
+    if cell == "Osteocyte" and n.startswith("atac_seq"):
+        # site_tracks/make_tracks.sh from phenotype_search/osteocyte_snatac (scripts/snatac_pval.sh)
+        return ("observed (ENCODE snATAC-seq ENCSR146VJA, fragments ENCFF723UHM): pseudo-bulk of 6,582 cells, "
+                "MACS2 -log10 P, made by this study")
+    if cell == "Osteocyte":
+        return "observed (ENCODE)"
+    return "observed"
+
+
 def md5(path, block=1 << 24):
     h = hashlib.md5()
     with open(path, "rb") as f:
@@ -241,8 +403,9 @@ class Release:
         self.workers = a.workers
 
     def add(self, rel, category, description, fmt, analysis, dictionary, status="included", source=None, date=None, note=None, size=None, md5sum=None):
-        e = dict(path=rel, category=category, description=description, format=fmt, analysis=analysis, licence=LICENCE,
-                 status=status, dictionary=dictionary)
+        licence, third_party = file_terms(rel)
+        e = dict(path=rel, category=category, description=description, format=fmt, analysis=analysis, licence=licence,
+                 third_party=third_party, status=status, dictionary=dictionary)
         p = self.root / rel
         if status == "included":
             e["size"] = p.stat().st_size
@@ -426,14 +589,16 @@ class Release:
         for cell in ["Myoblast", "Myotube", "Osteocyte"]:
             for p in sorted((st / cell).glob("*")):
                 if p.suffix.lower() in (".bigwig", ".bed", ".bb") and p.is_file():
-                    pred = "predicted" in p.name.lower() or "ChromHMM25" in p.name
-                    jobs.append((f"tracks/{cell}/{p.name}", p, "Signal tracks", f"{cell} track {p.name}" + (" (predicted)" if pred else ""), "bigWig" if p.suffix.lower() == ".bigwig" else "BED", "website tracks", None, "GRCh38"))
+                    jobs.append((f"tracks/{cell}/{p.name}", p, "Signal tracks", f"{cell} track {p.name}, {track_kind(cell, p.name)}", "bigWig" if p.suffix.lower() == ".bigwig" else "BED", "website tracks", None, "GRCh38"))
+        for key, (path, acc, src, label) in DATA_TRACKS.items():
+            cell, name = key.split("/")
+            jobs.append((f"tracks/{key}", d.parent.parent / path, "Signal tracks", f"{cell} track {name}, {label}", "bigWig",
+                         "website tracks (CisLink-Extended input)", None, "GRCh38"))
         oc = d / "osteocyte_imputation/oc_predict/browser"
         for p in sorted(oc.glob("human_osteocyte_*")):
             if ".ens075." in p.name:
                 continue  # A5: ens075 not released
-            kind = "predicted (ChromImpute)" if ".predicted." in p.name else "observed (ENCODE)"
-            jobs.append((f"tracks/osteocyte_lineage_all_marks/{p.name}", p, "Osteocyte-lineage tracks", f"Osteocyte-lineage chromatin track, {kind}: {p.name}", "bigWig / bigBed", "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)", None, "GRCh38"))
+            jobs.append((f"tracks/osteocyte_lineage_all_marks/{p.name}", p, "Osteocyte-lineage tracks", f"Osteocyte-lineage chromatin track {p.name}, {track_kind('Osteocyte', p.name)}", "bigWig / bigBed", "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)", None, "GRCh38"))
         for e in jobs:
             rel, src = e[0], e[1]
             dst = self.root / rel
@@ -442,6 +607,10 @@ class Release:
                 shutil.copyfile(src, dst)
         with ProcessPoolExecutor(self.workers) as exe:
             sums = list(exe.map(md5, [str(e[1]) for e in jobs]))
+        # a website track that is byte-identical to an osteocyte-lineage file says so
+        lineage = {s: rel for (rel, *_), s in zip(jobs, sums) if rel.startswith("tracks/osteocyte_lineage_all_marks/")}
+        jobs = [(rel, src, cat, desc + (f"; identical to {lineage[s]}" if not rel.startswith("tracks/osteocyte_lineage") and s in lineage else ""), *rest)
+                for (rel, src, cat, desc, *rest), s in zip(jobs, sums)]
         for (rel, src, cat, desc, fmt, ana, dic, coord), s in zip(jobs, sums):
             self.add(rel, cat, desc, fmt, ana, D.get(dic, {}) if dic else {}, status="included" if copy else "listed", source=src,
                      date=dt.date.fromtimestamp(src.stat().st_mtime).isoformat(), size=src.stat().st_size, md5sum=s,
@@ -453,8 +622,12 @@ class Release:
                 if not path.startswith("bigwig/hMSC/") and not path.startswith("bigwig/Osteoblast/"):
                     continue
                 name = path.split("/", 1)[1]
-                self.add(f"tracks/{name}", "Signal tracks", f"Track {name} (copied from the website server at release)", "bigWig / BED", "website tracks", {}, status="listed",
-                         source=f"msk-backend:frontend/public/igv/{path}", size=int(size), md5sum=s if isinstance(s, str) and len(s) == 32 else None, note="GRCh38")
+                if name in EXCLUDED_TRACKS or name in REPLACED_TRACKS:
+                    continue
+                cell = name.split("/")[0]
+                self.add(f"tracks/{name}", "Signal tracks", f"{cell} track {name.split('/', 1)[1]}, {track_kind(cell, name.split('/', 1)[1])} (copied from the website server at release)", "bigWig / BED", "website tracks", {}, status="listed",
+                         source=f"msk-backend:frontend/public/igv/{path}", size=int(size), md5sum=s if isinstance(s, str) and len(s) == 32 else None,
+                         note="GRCh38")
         self.hic_maps()
 
     def hic_maps(self):
@@ -470,35 +643,34 @@ class Release:
     def docs(self, copy_manifest_to=None):
         r = self.root
         today = dt.date.today().isoformat()
-        (r / "LICENSE").write_text(
-            "MSK 3D Epigenome Atlas data release v%s\n\nThe data files in this release are licensed under the Creative Commons Attribution 4.0\n"
-            "International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode\n\n"
-            "You may share and adapt the data for any purpose, provided you give appropriate credit (cite the MSK 3D\n"
-            "Epigenome Atlas and the original sources listed in sources.tsv), indicate if changes were made and do not\n"
-            "suggest endorsement. Files derived from third-party data (GWAS summary statistics, the UK Biobank fine-mapping\n"
-            "release, ENCODE and Roadmap tracks, dbSNP, gnomAD, 1000 Genomes) remain subject to the terms of those sources.\n" % self.version)
+        (r / "LICENSE").write_text(LICENSE_TEXT.format(version=self.version))
         (r / "CHANGELOG.md").write_text(f"# Changelog\n\n## v{self.version} ({today}, draft)\n\nFirst release, accompanying the atlas paper. [TBD: release date at submission]\n")
+        own = (LICENCE, "MSK 3D Epigenome Atlas [atlas paper]")
+        T = {k: v["terms"] for k, v in THIRD_PARTY.items()}
         src = pd.DataFrame([
-            ("Hi-C", "hMSC, osteoblasts (day 13), cultured osteocyte-lineage cells, myoblasts, myotubes", "this study / CisLink paper", "[TBD: GEO accession]"),
-            ("ATAC-seq", "hMSC (day 1), osteoblasts (day 15), myoblasts, myotubes", "this study / CisLink paper", "[TBD: GEO accession]"),
-            ("snATAC-seq (pseudo-bulk)", "osteocyte-lineage cells", "ENCODE", "ENCODE portal"),
-            ("Histone marks and DNase-seq", "osteocyte-lineage cells (H9-derived)", "ENCODE", "observed_md5.txt in the tracks folder"),
-            ("Predicted chromatin marks", "osteocyte-lineage cells", "this study (ChromImpute)", "A5, A6"),
-            ("Chromatin states", "hMSC E026, osteoblasts E129, myoblasts E120, myotubes E121", "Roadmap Epigenomics", "Roadmap"),
-            ("RNA-seq", "five cell types", "this study; ENCODE; GSE230047", "CisLink inputs"),
-            ("GWAS summary statistics", "11 phenotypes", "see phenotypes/phenotypes.tsv (locus_plot_sumstats, finemapping)", "original publications"),
-            ("Fine-mapping (eBMD)", "UK Biobank fine-mapping release 1.1", "Kanai et al. 2021; Weissbrod et al. 2020", "Finucane lab release"),
-            ("Phenotype list", "musculoskeletal phenotypes", "Musculoskeletal Knowledge Portal", "mskkp.org"),
-            ("Variants", "dbSNP build 157", "NCBI", "dbSNP"),
-            ("Allele frequencies", "1000 Genomes; gnomAD v3.1", "", ""),
-            ("Gene annotation", "GENCODE v29 protein-coding", "GENCODE", ""),
-        ], columns=["data", "samples", "source", "accession_or_reference"])
+            ("Hi-C", "hMSC, osteoblasts (day 13), cultured osteocyte-lineage cells, myoblasts, myotubes", "this study / CisLink paper", "[TBD: GEO accession]", *own),
+            ("ATAC-seq", "hMSC (day 1), osteoblasts (day 15), myoblasts, myotubes", "this study / CisLink paper", "[TBD: GEO accession]", *own),
+            ("snATAC-seq (pseudo-bulk)", "osteocyte-lineage cells", "ENCODE", "ENCSR146VJA (fragments ENCFF723UHM); pseudo-bulk made by this study", T["encode"], "ENCODE Project Consortium; ENCODE portal"),
+            ("Histone marks and DNase-seq", "osteocyte-lineage cells (H9-derived)", "ENCODE", "observed_md5.txt in the tracks folder", T["encode"], "ENCODE Project Consortium; ENCODE portal"),
+            ("Histone marks and DNase-seq", "osteoblasts; myoblasts, myotubes (histone marks)", "ENCODE", "osteoblasts: ENCFF300IKA, ENCFF048BRN, ENCFF103BYE, ENCFF327MED; myoblasts, myotubes: site_tracks/make_tracks.sh", T["encode"], "ENCODE Project Consortium; ENCODE portal"),
+            ("Histone marks and DNase-seq", "hMSC (H1-derived mesenchymal stem cells)", "Roadmap Epigenomics, via the ENCODE portal", "ENCFF387STL, ENCFF223NOV, ENCFF648BRC, ENCFF611FKW, ENCFF757SDY", T["roadmap"], "Roadmap Epigenomics Consortium (2015)"),
+            ("Predicted chromatin marks", "osteocyte-lineage cells", "this study (ChromImpute)", "A5, A6", *own),
+            ("Chromatin states", "hMSC E026, osteoblasts E129, myoblasts E120, myotubes E121", "Roadmap Epigenomics", "Roadmap", T["roadmap"], "Roadmap Epigenomics Consortium (2015)"),
+            ("RNA-seq", "five cell types", "this study; ENCODE; GSE230047", "CisLink inputs", "own data: CC BY 4.0; ENCODE: " + T["encode"], "MSK 3D Epigenome Atlas; ENCODE Project Consortium; GEO GSE230047"),
+            ("GWAS summary statistics", "phenotypes; see phenotypes/phenotypes.tsv (locus_plot_sumstats, finemapping)", "NHGRI-EBI GWAS Catalog; Million Veteran Program (Dryad doi:10.5061/dryad.zgmsbcck4)", "original publications", T["gwas"], "the original publication of each study"),
+            ("Fine-mapping (eBMD)", "UK Biobank fine-mapping release 1.1", "Ulirsch, Kanai, Finucane et al.; Kanai et al. 2021; Weissbrod et al. 2020", "https://www.finucanelab.org/data", EBMD["terms"], "Ulirsch, Kanai, Finucane et al., UK Biobank fine-mapping release 1.1"),
+            ("UK Biobank", "GWAS and LD reference of the fine-mapped phenotypes", "UK Biobank Resource; Pan-UK Biobank", "UK Biobank application [CHECK: application number]", T["ukb"], "This research has been conducted using the UK Biobank Resource under application number [CHECK]; Pan-UK Biobank (CC BY 4.0)"),
+            ("Phenotype list", "musculoskeletal phenotypes", "Musculoskeletal Knowledge Portal", "mskkp.org", "used for selection only; no data redistributed", "Musculoskeletal Knowledge Portal"),
+            ("Variants", "dbSNP build 157", "NCBI", "dbSNP", T["dbsnp"], "NCBI dbSNP build 157"),
+            ("Allele frequencies", "1000 Genomes; gnomAD v3.1", "IGSR; gnomAD", "", "1000 Genomes: " + T["1000g"] + "; gnomAD: " + T["gnomad"], "1000 Genomes Project Consortium; gnomAD (Karczewski et al. 2020)"),
+            ("Gene annotation", "GENCODE v29 protein-coding", "GENCODE", "", "GENCODE's terms of use", "GENCODE (Frankish et al.)"),
+        ], columns=["data", "samples", "source", "accession_or_reference", "licence_or_terms", "attribution"])
         src.to_csv(r / "sources.tsv", sep="\t", index=False)
         cats = {}
         for e in self.entries.values():
             cats.setdefault(e["category"], []).append(e)
         lines = [f"# MSK 3D Epigenome Atlas — data release v{self.version}", "",
-                 "Website: https://3dgenome.hsl.harvard.edu. Licence: CC BY 4.0 (LICENSE). Genome build: GRCh38.",
+                 "Website: https://3dgenome.hsl.harvard.edu. Licence: CC BY 4.0 for the atlas's own outputs; third-party data remain under their original terms (LICENSE; per file, `licence` and `third_party` in manifest.json; sources and attributions in sources.tsv). Genome build: GRCh38.",
                  "BED-like files use 0-based starts and exclusive ends; other positions are 1-based (each file's entry in manifest.json states its convention).",
                  "Cell types: hMSC, Osteoblast, Osteocyte (osteocyte-lineage cells: immature, SOST-negative), Myoblast, Myotube.",
                  "Predicted data are labelled predicted in file names and descriptions.", "",
@@ -523,11 +695,11 @@ class Release:
             lines.append("")
         (r / "README.md").write_text("\n".join(lines))
         for f in ["README.md", "LICENSE", "CHANGELOG.md", "sources.tsv"]:
-            self.add(f, "Documentation", {"README.md": "Overview, file list and data dictionaries", "LICENSE": "CC BY 4.0", "CHANGELOG.md": "Changes between releases", "sources.tsv": "Data sources and accessions"}[f], "text", "release", {})
+            self.add(f, "Documentation", {"README.md": "Overview, file list and data dictionaries", "LICENSE": LICENCE_SUMMARY, "CHANGELOG.md": "Changes between releases", "sources.tsv": "Data sources, accessions, licences or terms, and attribution"}[f], "text", "release", {})
         inc = [e for e in self.entries.values() if e["status"] in ("included", "listed") and e.get("md5")]
         (r / "MD5SUMS").write_text("".join(f"{e['md5']}  {e['path']}\n" for e in sorted(inc, key=lambda e: e["path"])))
         (r / "files.txt").write_text("".join(f"{e['path']}\n" for e in sorted(inc, key=lambda e: e["path"])) + "MD5SUMS\n")
-        manifest = dict(release=f"atlas_v{self.version}", version=self.version, generated=today, licence=LICENCE, genome="GRCh38",
+        manifest = dict(release=f"atlas_v{self.version}", version=self.version, generated=today, licence=LICENCE_SUMMARY, genome="GRCh38",
                         base_path=f"public/downloads/atlas_v{self.version}",
                         totals={s: dict(files=sum(1 for e in self.entries.values() if e["status"] == s),
                                         bytes=sum(e.get("size") or 0 for e in self.entries.values() if e["status"] == s)) for s in ("included", "listed", "pending")},

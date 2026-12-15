@@ -52,8 +52,10 @@ const Downloads = () => {
       <h1 className="downloads-header">Downloads</h1>
       {!DOWNLOADS_AVAILABLE && <p className="downloads-unpublished">{ON_PUBLICATION} The list below shows the files of release {manifest.release} with their data dictionaries.</p>}
       <p className="downloads-intro">
-        Release <strong>{manifest.release}</strong> of the atlas. Data are licensed under{" "}
-        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">{manifest.licence}</a>;
+        Release <strong>{manifest.release}</strong> of the atlas. Data: the atlas&apos;s own outputs are licensed under{" "}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>; third-party
+        data remain under their original terms, named for each file below and in the release{" "}
+        {DOWNLOADS_AVAILABLE ? <a href={`${base}/LICENSE`}>LICENSE</a> : "LICENSE"};
         genome build {manifest.genome}. Each file has a data dictionary in the release README and in{" "}
         {DOWNLOADS_AVAILABLE ? <a href={`${base}/manifest.json`}>manifest.json</a> : "manifest.json"}. Please cite the atlas and the original sources listed in{" "}
         {DOWNLOADS_AVAILABLE ? <a href={`${base}/sources.tsv`}>sources.tsv</a> : "sources.tsv"}. For programmatic queries see the <Link to="/api">API</Link>.
@@ -104,6 +106,9 @@ const Downloads = () => {
                       <div className="downloads-note">Columns: {f.columns.join(", ")}</div>
                     ) : null}
                     <div className="downloads-note">{f.analysis}; {f.licence}{f.date ? `; ${f.date}` : ""}</div>
+                    {(f.third_party || []).map((t) => (
+                      <div key={t.scope} className="downloads-note">Third-party: {t.source} ({t.terms}): {t.scope}</div>
+                    ))}
                   </td>
                   <td>{f.format}</td>
                   <td className="downloads-size">{formatSize(f.size)}</td>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import LocusPlotPanel from "../../components/LocusPlotPanel.jsx";
 import IgvLocus from "../../components/IgvLocus.jsx";
-import { CELLS, scoreColor, textColor, CAPPED_TEXT, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT } from "./phenotypeShared.js";
+import { CELLS, scoreColor, textColor, notRanked, notRankedText, purityLabel, purityNote, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT } from "./phenotypeShared.js";
 import BaseScore from "./BaseScore.jsx";
 import "./phenotypes.css";
 
@@ -153,17 +153,24 @@ const Locus = () => {
     if (!data) return <h1 className="phenotype-h1">Loading...</h1>;
     const { phenotype, locus, variants, genes } = data;
     const combined = phenotype.ranking === "combined";   // the phenotype has PoPS scores
-    // sets of more than 1,000 variants: a note in place of their gene ranking; the table is left out when every set
-    // shown is such a set
+    // sets without a gene ranking (low purity; more than 1,000 variants in exports made before the purity rule): a
+    // note in place of their gene ranking; the table is left out when every set shown is such a set
     const cappedShown = locus.credible_sets.map((s, i) => ({ ...s, n: i + 1 }))
-        .filter((s) => s.capped_gt1000 && (csFilter === "all" || s.cs_uid === csFilter));
+        .filter((s) => notRanked(s) && (csFilter === "all" || s.cs_uid === csFilter));
     const nShown = csFilter === "all" ? locus.credible_sets.length : 1;
     const showRanking = cappedShown.length < nShown;
     // under the plot: the Hi-C contacts of a capped set are measured data, drawn as for any set
     const plotCaption = cappedShown.length === 0 ? null
         : nShown === 1 || cappedShown.length === nShown ? "Hi-C contacts are shown as measured data; genes are not ranked for this set."
             : `Hi-C contacts are shown as measured data; genes are not ranked for credible set${cappedShown.length === 1 ? "" : "s"} ${cappedShown.map((s) => `#${s.n}`).join(", ")}.`;
-    const cappedNotes = cappedShown.map((s) => (nShown === 1 ? `${CAPPED_TEXT}.` : `Credible set #${s.n} (${s.n_variants.toLocaleString()} variants): ${CAPPED_TEXT.charAt(0).toLowerCase()}${CAPPED_TEXT.slice(1)}.`));
+    const cappedNotes = cappedShown.map((s) => {
+        const text = purityLabel(s) || notRankedText(s);
+        return nShown === 1 ? `${text}.` : `Credible set #${s.n} (${s.n_variants.toLocaleString()} variants): ${text.charAt(0).toLowerCase()}${text.slice(1)}.`;
+    });
+    // ranked sets shown whose purity could not be assessed or is approximate (multi-ancestry study): a note too
+    const purityNotes = locus.credible_sets.map((s, i) => ({ ...s, n: i + 1 }))
+        .filter((s) => !notRanked(s) && (csFilter === "all" || s.cs_uid === csFilter) && purityNote(s))
+        .map((s) => `${nShown === 1 ? "" : `Credible set #${s.n}: `}${purityNote(s)}.`);
     // number (#1, #2, ...) and lead of each credible set, for the gene table's set column
     const setNo = Object.fromEntries(locus.credible_sets.map((s, i) => [s.cs_uid, { n: i + 1, lead: s.lead_rsid }]));
     const allSets = csFilter === "all" && locus.credible_sets.length > 1;
@@ -220,7 +227,7 @@ const Locus = () => {
                         <option value="all">All credible sets</option>
                         {locus.credible_sets.map((s, i) => (
                             <option key={s.cs_uid} value={s.cs_uid}>
-                                {`#${i + 1}: lead ${s.lead_rsid}, ${s.n_variants} variant${s.n_variants === 1 ? "" : "s"}, max PIP ${s.max_pip.toFixed(2)}${s.capped_gt1000 ? " (genes not ranked)" : ""}`}
+                                {`#${i + 1}: lead ${s.lead_rsid}, ${s.n_variants.toLocaleString()} variant${s.n_variants === 1 ? "" : "s"}, max PIP ${s.max_pip.toFixed(2)}${typeof s.purity === "number" ? `, purity ${s.purity.toFixed(2)}` : s.purity_status === "not_assessable" ? ", purity not assessable" : ""}${notRanked(s) ? " (genes not ranked)" : ""}`}
                             </option>
                         ))}
                     </select>
@@ -244,6 +251,7 @@ const Locus = () => {
                 </label>
             </div>
             {cappedNotes.map((n) => <p key={n} className="phenotype-note capped-set-note">{n}</p>)}
+            {purityNotes.map((n) => <p key={n} className="phenotype-note purity-note">{n}</p>)}
             {showRanking && (
                 <div className="ranking-caption">
                     Genes are ranked by <strong>{rankName}</strong>: {combined
@@ -255,6 +263,13 @@ const Locus = () => {
                         {combined
                             ? "CisLink-Base × PoPS = exp(PoPS z) × Σ PIP × s / (1 − s), where s is the CisLink-Base score of a variant for the gene, used as odds so that high scores weigh more, and the sum is over the set's variants with PIP above 0.1. exp(PoPS z) raises genes with a PoPS z above 0 and lowers those below 0 (z = 2.45 multiplies by 11.6, z = −0.44 by 0.65). PoPS z: the gene's Polygenic Priority Score as a z-score among the phenotype's candidate genes, the same in every cell type; a negative value means less like the genes associated with the phenotype, not an effect in the other direction."
                             : "CisLink-Base × PIP = Σ PIP × s over the set's variants with PIP above 0.1, where s is the CisLink-Base score of a variant for the gene."}
+                        {" Genes are ranked only for credible sets whose purity, the smallest absolute correlation |r| between"
+                            + " two of its variants, is at least 0.5 (the threshold of SuSiE and FinnGen), whatever the set's size;"
+                            + " a low-purity set keeps its variants, PIPs and Hi-C contacts but gets no ranking. Purity uses UK"
+                            + " Biobank LD when the study includes Europeans and otherwise the pan-UK Biobank LD of its main"
+                            + " ancestry (1000 Genomes for PICS sets); for multi-ancestry studies it uses one ancestry's LD and is"
+                            + " approximate. If LD is missing for"
+                            + " variants carrying more than 20% of a set's PIP, purity is not assessable and the set is ranked."}
                     </details>
                 </div>
             )}
@@ -339,10 +354,10 @@ const Locus = () => {
                     <div key={s.cs_uid} className="credible-set">
                         <button className="credible-set-toggle"
                             onClick={() => setOpenSets({ ...openSets, [s.cs_uid]: !open })}>
-                            {open ? "▾" : "▸"} #{i + 1}: lead {s.lead_rsid} · {s.n_variants} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
+                            {open ? "▾" : "▸"} #{i + 1}: lead {s.lead_rsid} · {s.n_variants.toLocaleString()} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
                             {" "}· span {s.span_kb.toFixed(1)} kb{s.nearest_gene ? ` · nearest gene ${s.nearest_gene}` : ""}
                             {s.ld_source?.startsWith("UKB 40k") ? " · LD from a 40k UK Biobank subsample" : ""}
-                            {s.capped_gt1000 ? ` · ${CAPPED_TEXT.toLowerCase()}` : ""}
+                            {purityLabel(s) ? ` · ${purityLabel(s).charAt(0).toLowerCase()}${purityLabel(s).slice(1)}` : ""}
                         </button>
                         {open && (
                             <table className="table phenotype-table">

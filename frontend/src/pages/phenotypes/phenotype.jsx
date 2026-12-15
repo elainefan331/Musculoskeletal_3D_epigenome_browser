@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CELLS, T70, T50, scoreColor, textColor, fmtScore, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, CAPPED_TEXT } from "./phenotypeShared.js";
+import { CELLS, T70, T50, scoreColor, textColor, fmtScore, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, CAPPED_TEXT, LOW_PURITY_TEXT } from "./phenotypeShared.js";
 import "./phenotypes.css";
 
 const PAGE_SIZE = 25;
@@ -77,8 +77,13 @@ const Phenotype = () => {
                                 <td>{l.lead_rsid}</td>
                                 <td>{l.top_log_pvalue?.toFixed(1)}</td>
                                 <td>{l.n_credible_sets}</td>
-                                {l.capped_sets > 0 && l.capped_sets === l.n_credible_sets && Object.keys(l.top_genes).length === 0
-                                    ? <td colSpan={CELLS.length} className="capped-set-note" title={CAPPED_TEXT}>{CAPPED_TEXT}</td>
+                                {(l.unranked_sets ?? l.capped_sets) > 0 && (l.unranked_sets ?? l.capped_sets) === l.n_credible_sets && Object.keys(l.top_genes).length === 0
+                                    ? (() => {
+                                        // every credible set of the locus is without a gene ranking: low purity (or the
+                                        // size cap of exports made before the purity rule)
+                                        const text = l.low_purity_sets > 0 ? LOW_PURITY_TEXT : CAPPED_TEXT;
+                                        return <td colSpan={CELLS.length} className="capped-set-note" title={text}>{text}</td>;
+                                    })()
                                     : CELLS.map((c) => {
                                     const t = l.top_genes[c.key];
                                     return (

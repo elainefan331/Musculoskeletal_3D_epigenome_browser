@@ -84,8 +84,10 @@ def main():
                  "description": "Read-only JSON API of the MSK 3D Epigenome Atlas. GRCh38; GENCODE v29 protein-coding genes. "
                                 "Element and bin starts are 0-based (end exclusive), variant and TSS positions 1-based. "
                                 "List endpoints are paginated with limit (max 1000) and offset. Limit: 120 requests per minute per address; "
-                                "for bulk access use the download files. Data licence: CC BY 4.0.",
-                 "license": {"name": "CC BY 4.0 (data)", "url": "https://creativecommons.org/licenses/by/4.0/"}},
+                                "for bulk access use the download files. Data licence: CC BY 4.0 for the atlas's own outputs; "
+                                "third-party data remain under their original terms (see the data release LICENSE).",
+                 "license": {"name": "CC BY 4.0 (data; third-party exceptions in the data release LICENSE)",
+                             "url": "https://creativecommons.org/licenses/by/4.0/"}},
         "servers": [{"url": "https://3dgenome-api.hsl.harvard.edu"}],
         "paths": paths,
     }
