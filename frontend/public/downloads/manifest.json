@@ -2515,12 +2515,12 @@
    "description": "Track Osteoblast/DNase_seq_Osteoblast.bigWig (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
-   "licence": "ENCODE or Roadmap Epigenomics terms of use [CHECK]",
+   "licence": "ENCODE's terms of use",
    "third_party": [
     {
-     "scope": "the whole file",
-     "source": "ENCODE or Roadmap Epigenomics [CHECK: source of this track]",
-     "terms": "ENCODE or Roadmap Epigenomics terms of use [CHECK]"
+     "scope": "the whole file (ENCODE data: ENCFF300IKA, experiment ENCSR000ELJ)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
     }
    ],
    "status": "listed",
@@ -2536,12 +2536,12 @@
    "description": "Track Osteoblast/H3K27ac_Osteoblast_pvalue.bigWig (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
-   "licence": "ENCODE or Roadmap Epigenomics terms of use [CHECK]",
+   "licence": "ENCODE's terms of use",
    "third_party": [
     {
-     "scope": "the whole file",
-     "source": "ENCODE or Roadmap Epigenomics [CHECK: source of this track]",
-     "terms": "ENCODE or Roadmap Epigenomics terms of use [CHECK]"
+     "scope": "the whole file (ENCODE data: ENCFF048BRN, experiment ENCSR000APH)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
     }
    ],
    "status": "listed",
@@ -2557,12 +2557,12 @@
    "description": "Track Osteoblast/H3K4me1_Osteoblast_pvalue.bigWig (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
-   "licence": "ENCODE or Roadmap Epigenomics terms of use [CHECK]",
+   "licence": "ENCODE's terms of use",
    "third_party": [
     {
-     "scope": "the whole file",
-     "source": "ENCODE or Roadmap Epigenomics [CHECK: source of this track]",
-     "terms": "ENCODE or Roadmap Epigenomics terms of use [CHECK]"
+     "scope": "the whole file (ENCODE data: ENCFF103BYE, experiment ENCSR000APJ)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
     }
    ],
    "status": "listed",
@@ -2578,12 +2578,12 @@
    "description": "Track Osteoblast/H3K4me3_Osteoblast_pvalue.bigWig (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
-   "licence": "ENCODE or Roadmap Epigenomics terms of use [CHECK]",
+   "licence": "ENCODE's terms of use",
    "third_party": [
     {
-     "scope": "the whole file",
-     "source": "ENCODE or Roadmap Epigenomics [CHECK: source of this track]",
-     "terms": "ENCODE or Roadmap Epigenomics terms of use [CHECK]"
+     "scope": "the whole file (ENCODE data: ENCFF327MED, experiment ENCSR000ATH)",
+     "source": "ENCODE",
+     "terms": "ENCODE's terms of use"
     }
    ],
    "status": "listed",
@@ -2776,12 +2776,12 @@
    "description": "Track hMSC/DNase_seq_hMSC.bigWig (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
-   "licence": "ENCODE or Roadmap Epigenomics terms of use [CHECK]",
+   "licence": "Roadmap Epigenomics' terms of use",
    "third_party": [
     {
-     "scope": "the whole file",
-     "source": "ENCODE or Roadmap Epigenomics [CHECK: source of this track]",
-     "terms": "ENCODE or Roadmap Epigenomics terms of use [CHECK]"
+     "scope": "the whole file (Roadmap Epigenomics data via the ENCODE portal: ENCFF387STL, experiment ENCSR731QLJ)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
     }
    ],
    "status": "listed",
@@ -2818,12 +2818,12 @@
    "description": "Track hMSC/ENCFF757SDY_hMSC_H3K9ac_pvalue.bigWig (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
-   "licence": "ENCODE's terms of use",
+   "licence": "Roadmap Epigenomics' terms of use",
    "third_party": [
     {
-     "scope": "the whole file (ENCODE data, copied or converted to bigWig)",
-     "source": "ENCODE",
-     "terms": "ENCODE's terms of use"
+     "scope": "the whole file (Roadmap Epigenomics data via the ENCODE portal: ENCFF757SDY, experiment ENCSR701KJD)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
     }
    ],
    "status": "listed",
@@ -2839,12 +2839,12 @@
    "description": "Track hMSC/H3K27ac_hMSC_pvalue.bigWig (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
-   "licence": "ENCODE or Roadmap Epigenomics terms of use [CHECK]",
+   "licence": "Roadmap Epigenomics' terms of use",
    "third_party": [
     {
-     "scope": "the whole file",
-     "source": "ENCODE or Roadmap Epigenomics [CHECK: source of this track]",
-     "terms": "ENCODE or Roadmap Epigenomics terms of use [CHECK]"
+     "scope": "the whole file (Roadmap Epigenomics data via the ENCODE portal: ENCFF223NOV, experiment ENCSR013KEC)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
     }
    ],
    "status": "listed",
@@ -2860,12 +2860,12 @@
    "description": "Track hMSC/H3K4me1_hMSC_pvalue.bigWig (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
-   "licence": "ENCODE or Roadmap Epigenomics terms of use [CHECK]",
+   "licence": "Roadmap Epigenomics' terms of use",
    "third_party": [
     {
-     "scope": "the whole file",
-     "source": "ENCODE or Roadmap Epigenomics [CHECK: source of this track]",
-     "terms": "ENCODE or Roadmap Epigenomics terms of use [CHECK]"
+     "scope": "the whole file (Roadmap Epigenomics data via the ENCODE portal: ENCFF648BRC, experiment ENCSR065HOR)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
     }
    ],
    "status": "listed",
@@ -2881,12 +2881,12 @@
    "description": "Track hMSC/H3K4me3_hMSC_pvalue.bigWig (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
-   "licence": "ENCODE or Roadmap Epigenomics terms of use [CHECK]",
+   "licence": "Roadmap Epigenomics' terms of use",
    "third_party": [
     {
-     "scope": "the whole file",
-     "source": "ENCODE or Roadmap Epigenomics [CHECK: source of this track]",
-     "terms": "ENCODE or Roadmap Epigenomics terms of use [CHECK]"
+     "scope": "the whole file (Roadmap Epigenomics data via the ENCODE portal: ENCFF611FKW, experiment ENCSR501JET)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
     }
    ],
    "status": "listed",

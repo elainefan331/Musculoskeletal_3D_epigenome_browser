@@ -74,7 +74,6 @@ THIRD_PARTY = {
                  terms="GWAS Catalog: CC0 1.0 or the EMBL-EBI Terms of Use, per study; Million Veteran Program: CC0 1.0"),
     "encode": dict(source="ENCODE", terms="ENCODE's terms of use"),
     "roadmap": dict(source="Roadmap Epigenomics", terms="Roadmap Epigenomics' terms of use"),
-    "encode_or_roadmap": dict(source="ENCODE or Roadmap Epigenomics [CHECK: source of this track]", terms="ENCODE or Roadmap Epigenomics terms of use [CHECK]"),
     "dbsnp": dict(source="dbSNP (NCBI)", terms="dbSNP's terms of use"),
     "gnomad": dict(source="gnomAD", terms="CC0 1.0"),
     "1000g": dict(source="1000 Genomes Project (IGSR)", terms="IGSR's terms of use"),
@@ -95,6 +94,21 @@ LICENSE_PARAGRAPHS = [
     "(\"third_party\": source, terms, and the columns or rows concerned).",
 ]
 LICENSE_TEXT = "\n\n".join(textwrap.fill(p, 116, break_long_words=False, break_on_hyphens=False) for p in LICENSE_PARAGRAPHS) + "\n"
+
+# signal tracks of hMSC and osteoblasts on the website server, identified by MD5 on the ENCODE portal (2026-12-15):
+# file accession, experiment, project. The hMSC tracks are Roadmap Epigenomics data of H1-derived mesenchymal stem
+# cells, distributed by the ENCODE portal; the osteoblast tracks are ENCODE data.
+SERVER_TRACK_SOURCES = {
+    "Osteoblast/DNase_seq_Osteoblast.bigWig": ("ENCFF300IKA", "ENCSR000ELJ", "encode"),
+    "Osteoblast/H3K27ac_Osteoblast_pvalue.bigWig": ("ENCFF048BRN", "ENCSR000APH", "encode"),
+    "Osteoblast/H3K4me1_Osteoblast_pvalue.bigWig": ("ENCFF103BYE", "ENCSR000APJ", "encode"),
+    "Osteoblast/H3K4me3_Osteoblast_pvalue.bigWig": ("ENCFF327MED", "ENCSR000ATH", "encode"),
+    "hMSC/DNase_seq_hMSC.bigWig": ("ENCFF387STL", "ENCSR731QLJ", "roadmap"),
+    "hMSC/H3K27ac_hMSC_pvalue.bigWig": ("ENCFF223NOV", "ENCSR013KEC", "roadmap"),
+    "hMSC/H3K4me1_hMSC_pvalue.bigWig": ("ENCFF648BRC", "ENCSR065HOR", "roadmap"),
+    "hMSC/H3K4me3_hMSC_pvalue.bigWig": ("ENCFF611FKW", "ENCSR501JET", "roadmap"),
+    "hMSC/ENCFF757SDY_hMSC_H3K9ac_pvalue.bigWig": ("ENCFF757SDY", "ENCSR701KJD", "roadmap"),
+}
 
 
 def file_terms(rel):
@@ -126,12 +140,15 @@ def file_terms(rel):
     if rel.startswith("tracks/"):
         n = name.lower()
         cell = rel.split("/")[1]
-        if ".observed.encode_" in n or n.startswith("encff") or (cell == "Osteocyte" and n.startswith(("dnase", "h3k"))) or (cell in ("Myoblast", "Myotube") and n.startswith("h3k")):
+        key = rel.split("/", 1)[1]
+        if key in SERVER_TRACK_SOURCES:
+            acc, exp, src = SERVER_TRACK_SOURCES[key]
+            what = "Roadmap Epigenomics data via the ENCODE portal" if src == "roadmap" else "ENCODE data"
+            return THIRD_PARTY[src]["terms"], [tp(src, f"the whole file ({what}: {acc}, experiment {exp})")]
+        if ".observed.encode_" in n or (cell == "Osteocyte" and n.startswith(("dnase", "h3k"))) or (cell in ("Myoblast", "Myotube") and n.startswith("h3k")):
             return THIRD_PARTY["encode"]["terms"], [tp("encode", "the whole file (ENCODE data, copied or converted to bigWig)")]
         if "imputed12marks" in n:
             return THIRD_PARTY["roadmap"]["terms"], [tp("roadmap", "the whole file (Roadmap Epigenomics chromatin states)")]
-        if cell in ("hMSC", "Osteoblast") and n.startswith(("h3k", "dnase")):
-            return THIRD_PARTY["encode_or_roadmap"]["terms"], [tp("encode_or_roadmap", "the whole file")]
         if cell in ("Osteocyte", "osteocyte_lineage_all_marks"):
             return LICENCE, [tp("encode", "derived from ENCODE data of H9-derived osteocyte-lineage cells")]
     return LICENCE, []
@@ -579,7 +596,8 @@ class Release:
             ("ATAC-seq", "hMSC (day 1), osteoblasts (day 15), myoblasts, myotubes", "this study / CisLink paper", "[TBD: GEO accession]", *own),
             ("snATAC-seq (pseudo-bulk)", "osteocyte-lineage cells", "ENCODE", "ENCSR146VJA (fragments ENCFF723UHM); pseudo-bulk made by this study", T["encode"], "ENCODE Project Consortium; ENCODE portal"),
             ("Histone marks and DNase-seq", "osteocyte-lineage cells (H9-derived)", "ENCODE", "observed_md5.txt in the tracks folder", T["encode"], "ENCODE Project Consortium; ENCODE portal"),
-            ("Histone marks", "myoblasts, myotubes; hMSC and osteoblasts [CHECK: ENCODE or Roadmap per track]", "ENCODE; Roadmap Epigenomics", "ENCODE portal", T["encode_or_roadmap"], "ENCODE Project Consortium; Roadmap Epigenomics Consortium"),
+            ("Histone marks and DNase-seq", "osteoblasts; myoblasts, myotubes (histone marks)", "ENCODE", "osteoblasts: ENCFF300IKA, ENCFF048BRN, ENCFF103BYE, ENCFF327MED; myoblasts, myotubes: site_tracks/make_tracks.sh", T["encode"], "ENCODE Project Consortium; ENCODE portal"),
+            ("Histone marks and DNase-seq", "hMSC (H1-derived mesenchymal stem cells)", "Roadmap Epigenomics, via the ENCODE portal", "ENCFF387STL, ENCFF223NOV, ENCFF648BRC, ENCFF611FKW, ENCFF757SDY", T["roadmap"], "Roadmap Epigenomics Consortium (2015)"),
             ("Predicted chromatin marks", "osteocyte-lineage cells", "this study (ChromImpute)", "A5, A6", *own),
             ("Chromatin states", "hMSC E026, osteoblasts E129, myoblasts E120, myotubes E121", "Roadmap Epigenomics", "Roadmap", T["roadmap"], "Roadmap Epigenomics Consortium (2015)"),
             ("RNA-seq", "five cell types", "this study; ENCODE; GSE230047", "CisLink inputs", "own data: CC BY 4.0; ENCODE: " + T["encode"], "MSK 3D Epigenome Atlas; ENCODE Project Consortium; GEO GSE230047"),
