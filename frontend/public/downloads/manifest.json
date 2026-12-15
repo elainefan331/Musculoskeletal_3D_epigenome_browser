@@ -11,8 +11,8 @@
    "bytes": 727395508
   },
   "listed": {
-   "files": 175,
-   "bytes": 72145169399
+   "files": 174,
+   "bytes": 72085705674
   },
   "pending": {
    "files": 5,
@@ -1556,7 +1556,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_CTCF.observed.ENCODE_ENCFF341NIN.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_CTCF.observed.ENCODE_ENCFF341NIN.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_CTCF.observed.ENCODE_ENCFF341NIN.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "ENCODE's terms of use",
@@ -1577,7 +1577,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_ChromHMM18.observed6marks.hg38.bb",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_ChromHMM18.observed6marks.hg38.bb",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_ChromHMM18.observed6marks.hg38.bb, observed (ENCODE): 18-state chromatin states of 6 observed marks",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -1598,7 +1598,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_ChromHMM25.predicted12marks.hg38.bb",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_ChromHMM25.predicted12marks.hg38.bb",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_ChromHMM25.predicted12marks.hg38.bb, predicted (ChromImpute): 25-state chromatin states of 12 marks predicted by ChromImpute",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -1619,7 +1619,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_DNase.observed.ENCODE_ENCFF226FAT.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_DNase.observed.ENCODE_ENCFF226FAT.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_DNase.observed.ENCODE_ENCFF226FAT.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "ENCODE's terms of use",
@@ -1640,7 +1640,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_DNase.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_DNase.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_DNase.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -1661,7 +1661,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H2AFZ.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H2AFZ.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H2AFZ.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -1682,7 +1682,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K27ac.observed.ENCODE_ENCFF008DGZ.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_H3K27ac.observed.ENCODE_ENCFF008DGZ.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K27ac.observed.ENCODE_ENCFF008DGZ.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "ENCODE's terms of use",
@@ -1703,7 +1703,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K27ac.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K27ac.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K27ac.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -1724,7 +1724,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K27me3.observed.ENCODE_ENCFF525BPN.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_H3K27me3.observed.ENCODE_ENCFF525BPN.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K27me3.observed.ENCODE_ENCFF525BPN.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "ENCODE's terms of use",
@@ -1745,7 +1745,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K27me3.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K27me3.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K27me3.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -1766,7 +1766,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K36me3.observed.ENCODE_ENCFF783KPJ.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_H3K36me3.observed.ENCODE_ENCFF783KPJ.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K36me3.observed.ENCODE_ENCFF783KPJ.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "ENCODE's terms of use",
@@ -1787,7 +1787,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K36me3.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K36me3.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K36me3.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -1808,7 +1808,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me1.observed.ENCODE_ENCFF764AIS.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_H3K4me1.observed.ENCODE_ENCFF764AIS.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K4me1.observed.ENCODE_ENCFF764AIS.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "ENCODE's terms of use",
@@ -1829,7 +1829,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me1.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K4me1.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K4me1.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -1850,7 +1850,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me2.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K4me2.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K4me2.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -1871,7 +1871,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me3.observed.ENCODE_ENCFF025HQN.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_H3K4me3.observed.ENCODE_ENCFF025HQN.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K4me3.observed.ENCODE_ENCFF025HQN.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "ENCODE's terms of use",
@@ -1892,7 +1892,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me3.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K4me3.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K4me3.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -1913,7 +1913,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K79me2.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K79me2.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K79me2.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -1934,7 +1934,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K9ac.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K9ac.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K9ac.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -1955,7 +1955,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K9me3.observed.ENCODE_ENCFF454JZB.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, observed (ENCODE): human_osteocyte_H3K9me3.observed.ENCODE_ENCFF454JZB.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K9me3.observed.ENCODE_ENCFF454JZB.hg38.bigWig, observed (ENCODE)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "ENCODE's terms of use",
@@ -1976,7 +1976,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K9me3.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H3K9me3.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H3K9me3.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -1997,7 +1997,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_H4K20me1.predicted.ChromImpute.hg38.bigWig",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track, predicted (ChromImpute): human_osteocyte_H4K20me1.predicted.ChromImpute.hg38.bigWig",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_H4K20me1.predicted.ChromImpute.hg38.bigWig, predicted (ChromImpute)",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -2299,7 +2299,7 @@
   {
    "path": "tracks/Myoblast/ATAC_seq_Myoblast_pvalue.bigwig",
    "category": "Signal tracks",
-   "description": "Myoblast track ATAC_seq_Myoblast_pvalue.bigwig",
+   "description": "Myoblast track ATAC_seq_Myoblast_pvalue.bigwig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
@@ -2314,7 +2314,7 @@
   {
    "path": "tracks/Myoblast/H3K27ac_Myoblast_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Myoblast track H3K27ac_Myoblast_pvalue.bigWig",
+   "description": "Myoblast track H3K27ac_Myoblast_pvalue.bigWig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2335,7 +2335,7 @@
   {
    "path": "tracks/Myoblast/H3K4me1_Myoblast_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Myoblast track H3K4me1_Myoblast_pvalue.bigWig",
+   "description": "Myoblast track H3K4me1_Myoblast_pvalue.bigWig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2356,7 +2356,7 @@
   {
    "path": "tracks/Myoblast/H3K4me3_Myoblast_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Myoblast track H3K4me3_Myoblast_pvalue.bigWig",
+   "description": "Myoblast track H3K4me3_Myoblast_pvalue.bigWig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2377,7 +2377,7 @@
   {
    "path": "tracks/Myoblast/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "Myoblast track imputed12marks_hg38lift_dense.bed",
+   "description": "Myoblast track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E120 25-state chromatin states of 12 imputed marks, lifted to GRCh38",
    "format": "BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2398,7 +2398,7 @@
   {
    "path": "tracks/Myotube/ATAC_seq_Myotube_pvalue.bigwig",
    "category": "Signal tracks",
-   "description": "Myotube track ATAC_seq_Myotube_pvalue.bigwig",
+   "description": "Myotube track ATAC_seq_Myotube_pvalue.bigwig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
@@ -2413,7 +2413,7 @@
   {
    "path": "tracks/Myotube/H3K27ac_Myotube_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Myotube track H3K27ac_Myotube_pvalue.bigWig",
+   "description": "Myotube track H3K27ac_Myotube_pvalue.bigWig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2434,7 +2434,7 @@
   {
    "path": "tracks/Myotube/H3K4me1_Myotube_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Myotube track H3K4me1_Myotube_pvalue.bigWig",
+   "description": "Myotube track H3K4me1_Myotube_pvalue.bigWig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2455,7 +2455,7 @@
   {
    "path": "tracks/Myotube/H3K4me3_Myotube_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Myotube track H3K4me3_Myotube_pvalue.bigWig",
+   "description": "Myotube track H3K4me3_Myotube_pvalue.bigWig, observed",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2476,7 +2476,7 @@
   {
    "path": "tracks/Myotube/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "Myotube track imputed12marks_hg38lift_dense.bed",
+   "description": "Myotube track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E121 25-state chromatin states of 12 imputed marks, lifted to GRCh38",
    "format": "BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2497,7 +2497,7 @@
   {
    "path": "tracks/Osteoblast/ATAC_seq_Osteoblast_pvalue.bigwig",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/ATAC_seq_Osteoblast_pvalue.bigwig (copied from the website server at release)",
+   "description": "Osteoblast track ATAC_seq_Osteoblast_pvalue.bigwig, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
@@ -2512,7 +2512,7 @@
   {
    "path": "tracks/Osteoblast/DNase_seq_Osteoblast.bigWig",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/DNase_seq_Osteoblast.bigWig (copied from the website server at release)",
+   "description": "Osteoblast track DNase_seq_Osteoblast.bigWig, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2533,7 +2533,7 @@
   {
    "path": "tracks/Osteoblast/H3K27ac_Osteoblast_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/H3K27ac_Osteoblast_pvalue.bigWig (copied from the website server at release)",
+   "description": "Osteoblast track H3K27ac_Osteoblast_pvalue.bigWig, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2554,7 +2554,7 @@
   {
    "path": "tracks/Osteoblast/H3K4me1_Osteoblast_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/H3K4me1_Osteoblast_pvalue.bigWig (copied from the website server at release)",
+   "description": "Osteoblast track H3K4me1_Osteoblast_pvalue.bigWig, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2575,7 +2575,7 @@
   {
    "path": "tracks/Osteoblast/H3K4me3_Osteoblast_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/H3K4me3_Osteoblast_pvalue.bigWig (copied from the website server at release)",
+   "description": "Osteoblast track H3K4me3_Osteoblast_pvalue.bigWig, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2596,7 +2596,7 @@
   {
    "path": "tracks/Osteoblast/Osteoblast_rep1PE_stranded_genome_plusAll.bw",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/Osteoblast_rep1PE_stranded_genome_plusAll.bw (copied from the website server at release)",
+   "description": "Osteoblast track Osteoblast_rep1PE_stranded_genome_plusAll.bw, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
@@ -2611,7 +2611,7 @@
   {
    "path": "tracks/Osteoblast/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/imputed12marks_hg38lift_dense.bed (copied from the website server at release)",
+   "description": "Osteoblast track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E129 25-state chromatin states of 12 imputed marks, lifted to GRCh38 (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2632,7 +2632,7 @@
   {
    "path": "tracks/Osteocyte/ATAC_seq_Osteocyte_pvalue.bigwig",
    "category": "Signal tracks",
-   "description": "Osteocyte track ATAC_seq_Osteocyte_pvalue.bigwig",
+   "description": "Osteocyte track ATAC_seq_Osteocyte_pvalue.bigwig, observed (ENCODE snATAC-seq ENCSR146VJA, fragments ENCFF723UHM): pseudo-bulk of 6,582 cells, MACS2 -log10 P, made by this study",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
@@ -2653,7 +2653,7 @@
   {
    "path": "tracks/Osteocyte/ChromHMM25_predicted12marks_dense.bed",
    "category": "Signal tracks",
-   "description": "Osteocyte track ChromHMM25_predicted12marks_dense.bed (predicted)",
+   "description": "Osteocyte track ChromHMM25_predicted12marks_dense.bed, predicted (ChromImpute): 25-state chromatin states of 12 marks predicted by ChromImpute",
    "format": "BED",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
@@ -2674,7 +2674,7 @@
   {
    "path": "tracks/Osteocyte/DNase_seq_Osteocyte.bigWig",
    "category": "Signal tracks",
-   "description": "Osteocyte track DNase_seq_Osteocyte.bigWig",
+   "description": "Osteocyte track DNase_seq_Osteocyte.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_DNase.observed.ENCODE_ENCFF226FAT.hg38.bigWig",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2695,7 +2695,7 @@
   {
    "path": "tracks/Osteocyte/H3K27ac_Osteocyte_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Osteocyte track H3K27ac_Osteocyte_pvalue.bigWig",
+   "description": "Osteocyte track H3K27ac_Osteocyte_pvalue.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K27ac.observed.ENCODE_ENCFF008DGZ.hg38.bigWig",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2716,7 +2716,7 @@
   {
    "path": "tracks/Osteocyte/H3K4me1_Osteocyte_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Osteocyte track H3K4me1_Osteocyte_pvalue.bigWig",
+   "description": "Osteocyte track H3K4me1_Osteocyte_pvalue.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me1.observed.ENCODE_ENCFF764AIS.hg38.bigWig",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2737,7 +2737,7 @@
   {
    "path": "tracks/Osteocyte/H3K4me3_Osteocyte_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Osteocyte track H3K4me3_Osteocyte_pvalue.bigWig",
+   "description": "Osteocyte track H3K4me3_Osteocyte_pvalue.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me3.observed.ENCODE_ENCFF025HQN.hg38.bigWig",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2758,7 +2758,7 @@
   {
    "path": "tracks/hMSC/ATAC_seq_hMSC_pvalue.bigwig",
    "category": "Signal tracks",
-   "description": "Track hMSC/ATAC_seq_hMSC_pvalue.bigwig (copied from the website server at release)",
+   "description": "hMSC track ATAC_seq_hMSC_pvalue.bigwig, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
@@ -2773,7 +2773,7 @@
   {
    "path": "tracks/hMSC/DNase_seq_hMSC.bigWig",
    "category": "Signal tracks",
-   "description": "Track hMSC/DNase_seq_hMSC.bigWig (copied from the website server at release)",
+   "description": "hMSC track DNase_seq_hMSC.bigWig, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2792,30 +2792,9 @@
    "columns": []
   },
   {
-   "path": "tracks/hMSC/E026_25_imputed12marks_dense.bed",
-   "category": "Signal tracks",
-   "description": "Track hMSC/E026_25_imputed12marks_dense.bed (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "Roadmap Epigenomics' terms of use",
-   "third_party": [
-    {
-     "scope": "the whole file (Roadmap Epigenomics chromatin states)",
-     "source": "Roadmap Epigenomics",
-     "terms": "Roadmap Epigenomics' terms of use"
-    }
-   ],
-   "status": "listed",
-   "size": 59463725,
-   "md5": "1548f66e1bbb2bfb2d3d3aba39a19c71",
-   "date": null,
-   "note": "GRCh38",
-   "columns": []
-  },
-  {
    "path": "tracks/hMSC/ENCFF757SDY_hMSC_H3K9ac_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Track hMSC/ENCFF757SDY_hMSC_H3K9ac_pvalue.bigWig (copied from the website server at release)",
+   "description": "hMSC track ENCFF757SDY_hMSC_H3K9ac_pvalue.bigWig, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2836,7 +2815,7 @@
   {
    "path": "tracks/hMSC/H3K27ac_hMSC_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Track hMSC/H3K27ac_hMSC_pvalue.bigWig (copied from the website server at release)",
+   "description": "hMSC track H3K27ac_hMSC_pvalue.bigWig, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2857,7 +2836,7 @@
   {
    "path": "tracks/hMSC/H3K4me1_hMSC_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Track hMSC/H3K4me1_hMSC_pvalue.bigWig (copied from the website server at release)",
+   "description": "hMSC track H3K4me1_hMSC_pvalue.bigWig, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2878,7 +2857,7 @@
   {
    "path": "tracks/hMSC/H3K4me3_hMSC_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Track hMSC/H3K4me3_hMSC_pvalue.bigWig (copied from the website server at release)",
+   "description": "hMSC track H3K4me3_hMSC_pvalue.bigWig, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2899,7 +2878,7 @@
   {
    "path": "tracks/hMSC/chromHMM_E026_25_imputed12marks_hg38lift_dense.bb",
    "category": "Signal tracks",
-   "description": "Track hMSC/chromHMM_E026_25_imputed12marks_hg38lift_dense.bb (copied from the website server at release)",
+   "description": "hMSC track chromHMM_E026_25_imputed12marks_hg38lift_dense.bb, predicted (ChromImpute): Roadmap Epigenomics E026 25-state chromatin states of 12 imputed marks, lifted to GRCh38 (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2920,7 +2899,7 @@
   {
    "path": "tracks/hMSC/hMSC_rep1PE_stranded_genome_plusAll.bw",
    "category": "Signal tracks",
-   "description": "Track hMSC/hMSC_rep1PE_stranded_genome_plusAll.bw (copied from the website server at release)",
+   "description": "hMSC track hMSC_rep1PE_stranded_genome_plusAll.bw, observed (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
@@ -2935,7 +2914,7 @@
   {
    "path": "tracks/hMSC/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "Track hMSC/imputed12marks_hg38lift_dense.bed (copied from the website server at release)",
+   "description": "hMSC track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E026 25-state chromatin states of 12 imputed marks, lifted to GRCh38 (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
