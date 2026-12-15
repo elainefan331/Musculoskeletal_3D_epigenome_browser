@@ -2024,7 +2024,7 @@
    "licence": "CC BY 4.0",
    "third_party": [
     {
-     "scope": "column driver_pip of the eBMD rows (the PIP of the release); cislink_pip and the ranks of the eBMD rows are computed from those PIPs",
+     "scope": "column driver_pip of the eBMD rows",
      "source": "UK Biobank fine-mapping release 1.1 (Ulirsch, Kanai, Finucane et al.; https://www.finucanelab.org/data)",
      "terms": "no licence stated; reuse is subject to its authors' terms"
     },
@@ -2075,7 +2075,7 @@
    "licence": "CC BY 4.0",
    "third_party": [
     {
-     "scope": "column driver_pip of the eBMD rows (the PIP of the release); cislink_pip and the ranks of the eBMD rows are computed from those PIPs",
+     "scope": "column driver_pip of the eBMD rows",
      "source": "UK Biobank fine-mapping release 1.1 (Ulirsch, Kanai, Finucane et al.; https://www.finucanelab.org/data)",
      "terms": "no licence stated; reuse is subject to its authors' terms"
     },
@@ -2169,7 +2169,7 @@
    "licence": "CC BY 4.0",
    "third_party": [
     {
-     "scope": "columns pip, pip_finemap, beta_posterior, beta_marginal, se_marginal, chisq_marginal, LD_HWE, LD_SV, rows of phenotype eBMD",
+     "scope": "columns pip, pip_finemap, beta_posterior, beta_marginal, se_marginal, chisq_marginal, LD_HWE and LD_SV of the eBMD rows",
      "source": "UK Biobank fine-mapping release 1.1 (Ulirsch, Kanai, Finucane et al.; https://www.finucanelab.org/data)",
      "terms": "no licence stated; reuse is subject to its authors' terms"
     },
@@ -2228,7 +2228,12 @@
    "licence": "CC BY 4.0",
    "third_party": [
     {
-     "scope": "association statistics of the lead variants (from the GWAS summary statistics)",
+     "scope": "column lead_chisq_marginal of the eBMD rows",
+     "source": "UK Biobank fine-mapping release 1.1 (Ulirsch, Kanai, Finucane et al.; https://www.finucanelab.org/data)",
+     "terms": "no licence stated; reuse is subject to its authors' terms"
+    },
+    {
+     "scope": "lead_chisq_marginal of the other phenotypes (from their GWAS summary statistics)",
      "source": "GWAS summary statistics: NHGRI-EBI GWAS Catalog; Million Veteran Program release on Dryad",
      "terms": "GWAS Catalog: CC0 1.0 or the EMBL-EBI Terms of Use, per study; Million Veteran Program: CC0 1.0"
     },

@@ -46,12 +46,28 @@ CHROMS = [str(c) for c in range(1, 23)] + ["X", "Y"]
 LICENCE = "CC BY 4.0"
 LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/legalcode"
 LICENCE_SUMMARY = "CC BY 4.0 with third-party exceptions (see LICENSE)"
-EBMD_COLUMNS = ["pip", "pip_finemap", "beta_posterior", "beta_marginal", "se_marginal", "chisq_marginal", "LD_HWE", "LD_SV"]
+# every column of the release that holds eBMD values taken from the UK Biobank fine-mapping release (eBMD rows only);
+# LICENSE and the manifest are both written from this table, so they list the same columns
+EBMD_FILE_COLUMNS = {
+    "phenotypes/credible_sets.tsv.gz": ["pip", "pip_finemap", "beta_posterior", "beta_marginal", "se_marginal",
+                                        "chisq_marginal", "LD_HWE", "LD_SV"],
+    "phenotypes/candidate_genes.tsv.gz": ["driver_pip"],
+    "phenotypes/candidate_genes_all.tsv.gz": ["driver_pip"],
+    "phenotypes/credible_set_summary.tsv": ["max_pip", "pip_sum", "low_conf", "lead_chisq_marginal"],
+    "phenotypes/loci.tsv": ["lead_chisq_marginal"],
+}
+
+
+def _and(xs):
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
 EBMD = dict(source="UK Biobank fine-mapping release 1.1 (Ulirsch, Kanai, Finucane et al.; https://www.finucanelab.org/data)",
             terms="no licence stated; reuse is subject to its authors' terms",
-            text=("eBMD fine-mapping values (columns %s for the eBMD phenotype) are redistributed from the UK Biobank "
-                  "fine-mapping release 1.1 (Ulirsch, Kanai, Finucane et al.; https://www.finucanelab.org/data), which "
-                  "states no licence; reuse is subject to its authors' terms.") % ", ".join(EBMD_COLUMNS))
+            text=("eBMD fine-mapping values (the eBMD rows of: " + "; ".join(
+                      f"{_and(cols)} in {path.split('/')[-1]}" for path, cols in EBMD_FILE_COLUMNS.items())
+                  + ") are redistributed from the UK Biobank fine-mapping release 1.1 (Ulirsch, Kanai, Finucane et al.; "
+                  "https://www.finucanelab.org/data), which states no licence; reuse is subject to its authors' terms."))
 THIRD_PARTY = {
     "ebmd": EBMD,
     "gwas": dict(source="GWAS summary statistics: NHGRI-EBI GWAS Catalog; Million Veteran Program release on Dryad",
@@ -89,15 +105,17 @@ def file_terms(rel):
         return dict(scope=scope, source=THIRD_PARTY[key]["source"], terms=THIRD_PARTY[key]["terms"])
     name = rel.split("/")[-1]
     ukb = tp("ukb", "the whole file (results derived from UK Biobank data)")
+    ebmd = (tp("ebmd", "%s %s of the eBMD rows" % ("column" if len(EBMD_FILE_COLUMNS[rel]) == 1 else "columns", _and(EBMD_FILE_COLUMNS[rel])))
+            if rel in EBMD_FILE_COLUMNS else None)
     if rel == "phenotypes/credible_sets.tsv.gz":
-        return LICENCE, [tp("ebmd", "columns %s, rows of phenotype eBMD" % ", ".join(EBMD_COLUMNS)),
+        return LICENCE, [ebmd,
                          tp("gwas", "columns beta_marginal, se_marginal, chisq_marginal of the other phenotypes (from their GWAS summary statistics)"), ukb]
     if rel in ("phenotypes/candidate_genes.tsv.gz", "phenotypes/candidate_genes_all.tsv.gz"):
-        return LICENCE, [tp("ebmd", "column driver_pip of the eBMD rows (the PIP of the release); cislink_pip and the ranks of the eBMD rows are computed from those PIPs"), ukb]
+        return LICENCE, [ebmd, ukb]
     if rel == "phenotypes/credible_set_summary.tsv":
-        return LICENCE, [tp("ebmd", "columns max_pip, pip_sum, low_conf and lead_chisq_marginal of the eBMD rows"), ukb]
+        return LICENCE, [ebmd, ukb]
     if rel == "phenotypes/loci.tsv":
-        return LICENCE, [tp("gwas", "association statistics of the lead variants (from the GWAS summary statistics)"), ukb]
+        return LICENCE, [ebmd, tp("gwas", "lead_chisq_marginal of the other phenotypes (from their GWAS summary statistics)"), ukb]
     if rel.startswith("phenotypes/") or rel.startswith("cislink_credible_sets/"):
         return LICENCE, [ukb]
     if rel.startswith("variant_annotation/"):
