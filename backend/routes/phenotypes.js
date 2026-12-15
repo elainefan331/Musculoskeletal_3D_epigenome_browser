@@ -3,6 +3,7 @@ import { Phenotype, Locus, CredibleSetVariant, LocusGene, LocusGeneAll, LocusAss
 import ElementGene from "../models/elementGene.js";
 import { PromoterContact } from "../models/hicTables.js";
 import PredictedLink from "../models/predictedLink.js";
+import { unranked } from "../models/purity.js";
 import fs from "fs";
 import path from "path";
 import zlib from "zlib";
@@ -116,12 +117,15 @@ router.get("/loci/:locusId", async (req, res) => {
             LocusGene.find({ locus_id: locusId }, { _id: 0, __v: 0 }).sort({ rank: 1, score: -1 }).lean(),
             LocusGeneAll.find({ locus_id: locusId }, { _id: 0, __v: 0 }).sort({ rank: 1, score: -1 }).lean(),
         ]);
-        // candidate genes below the first four or five of their credible set and cell type; a set of more than 1,000
-        // variants (capped_gt1000) has no ranked genes, so none of its rows are sent
-        const listed = new Set(genes.map((g) => `${g.cs_uid}|${g.cell}|${g.gene}`));
-        const more_genes = all.filter((g) => !g.capped_gt1000 && !listed.has(`${g.cs_uid}|${g.cell}|${g.gene}`));
-        const hic = await locusHic(variants, [...genes, ...more_genes]);
-        return res.status(200).json({ phenotype, locus, variants, genes, more_genes, hic });
+        // a set without a gene ranking (low purity, or more than 1,000 variants in exports made before the purity
+        // rule) sends none of its gene rows; candidate genes below the first four or five of their set and cell type
+        // go to more_genes
+        const noRanking = new Set((locus.credible_sets || []).filter(unranked).map((s) => s.cs_uid));
+        const ranked = genes.filter((g) => !noRanking.has(g.cs_uid));
+        const listed = new Set(ranked.map((g) => `${g.cs_uid}|${g.cell}|${g.gene}`));
+        const more_genes = all.filter((g) => !noRanking.has(g.cs_uid) && !listed.has(`${g.cs_uid}|${g.cell}|${g.gene}`));
+        const hic = await locusHic(variants, [...ranked, ...more_genes]);
+        return res.status(200).json({ phenotype, locus, variants, genes: ranked, more_genes, hic });
     } catch (error) {
         console.error(error);
         return res.status(500).send("Server error");
@@ -205,14 +209,18 @@ router.get("/loci/:locusId/assoc", async (req, res) => {
 
 router.get("/genes/:gene", async (req, res) => {
     try {
-        const rows = await LocusGene.find({ gene: req.params.gene }, { _id: 0 }).lean();
+        const found = await LocusGene.find({ gene: req.params.gene }, { _id: 0 }).lean();
         const [phenotypes, loci] = await Promise.all([
-            Phenotype.find({ phenotype_id: { $in: [...new Set(rows.map((r) => r.phenotype_id))] } },
+            Phenotype.find({ phenotype_id: { $in: [...new Set(found.map((r) => r.phenotype_id))] } },
                 { _id: 0, phenotype_id: 1, name: 1, tier: 1, ranking: 1, default_cell: 1 }).lean(),
-            Locus.find({ locus_id: { $in: [...new Set(rows.map((r) => r.locus_id))] } },
-                { _id: 0, locus_id: 1, chrom: 1, start: 1, end: 1, lead_rsid: 1, top_log_pvalue: 1 }).lean(),
+            Locus.find({ locus_id: { $in: [...new Set(found.map((r) => r.locus_id))] } },
+                { _id: 0, locus_id: 1, chrom: 1, start: 1, end: 1, lead_rsid: 1, top_log_pvalue: 1, credible_sets: 1 }).lean(),
         ]);
-        return res.status(200).json({ rows, phenotypes, loci });
+        // a credible set without a gene ranking (low purity; size cap of older exports) does not list the gene
+        const noRanking = new Set(loci.flatMap((l) => l.credible_sets || []).filter(unranked).map((s) => s.cs_uid));
+        const rows = found.filter((r) => !noRanking.has(r.cs_uid));
+        for (const l of loci) delete l.credible_sets;
+        return res.status(200).json({ rows, phenotypes, loci: loci.filter((l) => rows.some((r) => r.locus_id === l.locus_id)) });
     } catch (error) {
         console.error(error);
         return res.status(500).send("Server error");
@@ -226,17 +234,18 @@ router.get("/:id", async (req, res) => {
         if (!phenotype) {
             return res.status(404).send("Phenotype not found");
         }
-        // credible sets are read only for their size flag and left out of the answer
+        // credible sets are read only for whether they have a gene ranking and left out of the answer
         const loci = await Locus.find({ phenotype_id: id }, { _id: 0 }).sort({ top_log_pvalue: -1 }).lean();
-        // top-ranked gene of each locus in each cell type: the first-ranked gene of its credible sets (default
+        const noRanking = loci.flatMap((l) => l.credible_sets || []).filter(unranked).map((s) => s.cs_uid);
+        // top-ranked gene of each locus in each cell type: the first-ranked gene of its ranked credible sets (default
         // ranking of the phenotype); with several credible sets, the one with the strongest evidence
         const top = await LocusGene.aggregate([
-            { $match: { phenotype_id: id, rank: 1 } },
+            { $match: { phenotype_id: id, rank: 1, cs_uid: { $nin: noRanking } } },
             { $sort: { combined: -1, cislink_pip: -1, score: -1 } },
             { $group: { _id: { locus_id: "$locus_id", cell: "$cell" }, gene: { $first: "$gene" }, score: { $first: "$score" } } },
         ]);
         const candidates = await LocusGene.aggregate([
-            { $match: { phenotype_id: id } },
+            { $match: { phenotype_id: id, cs_uid: { $nin: noRanking } } },
             { $group: { _id: "$locus_id", genes: { $addToSet: "$gene" } } },
         ]);
         const genesByLocus = Object.fromEntries(candidates.map((c) => [c._id, c.genes]));
@@ -245,8 +254,12 @@ router.get("/:id", async (req, res) => {
             (byLocus[t._id.locus_id] ??= {})[t._id.cell] = { gene: t.gene, score: t.score };
         }
         for (const l of loci) {
-            // credible sets of more than 1,000 variants have no gene ranking
-            l.capped_sets = (l.credible_sets || []).filter((s) => s.capped_gt1000).length;
+            // credible sets without a gene ranking: low purity, or (exports made before the purity rule) more than
+            // 1,000 variants; capped_sets is kept for pages built before the purity rule
+            const sets = l.credible_sets || [];
+            l.unranked_sets = sets.filter(unranked).length;
+            l.low_purity_sets = sets.filter((s) => unranked(s) && (s.low_purity !== undefined || s.purity_status !== undefined)).length;
+            l.capped_sets = l.unranked_sets;
             delete l.credible_sets;
             l.top_genes = byLocus[l.locus_id] || {};
             l.candidate_genes = genesByLocus[l.locus_id] || [];

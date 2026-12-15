@@ -100,12 +100,12 @@ LICENSE_TEXT = "\n\n".join(textwrap.fill(p, 116, break_long_words=False, break_o
 # 2026-12-15). hMSC: Roadmap Epigenomics imputed marks of bone-marrow-derived MSC (E026); osteoblasts: ENCODE
 # replicate-pooled p-value signal. Release path under tracks/ -> (source under ifar/, accession, project, label).
 DATA_TRACKS = {
-    "hMSC/E026-H3K27ac.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K27ac.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (Roadmap imputed), bone-marrow MSC (E026)"),
-    "hMSC/E026-H3K4me1.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K4me1.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (Roadmap imputed), bone-marrow MSC (E026)"),
-    "hMSC/E026-H3K4me3.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K4me3.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (Roadmap imputed), bone-marrow MSC (E026)"),
-    "Osteoblast/ENCFF251FJD_Osteoblast_H3K27ac_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF251FJD.bigWig", "ENCFF251FJD (ENCSR000APH)", "encode", "observed (ENCODE), replicates pooled"),
-    "Osteoblast/ENCFF718SXV_Osteoblast_H3K4me1_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF718SXV.bigWig", "ENCFF718SXV (ENCSR000APJ)", "encode", "observed (ENCODE), replicates pooled"),
-    "Osteoblast/ENCFF836TBC_Osteoblast_H3K4me3_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF836TBC.bigWig", "ENCFF836TBC (ENCSR000ATH)", "encode", "observed (ENCODE), replicates pooled"),
+    "hMSC/E026-H3K27ac.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K27ac.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not measured in the atlas's hMSC; the track CisLink-Extended uses"),
+    "hMSC/E026-H3K4me1.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K4me1.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not measured in the atlas's hMSC; the track CisLink-Extended uses"),
+    "hMSC/E026-H3K4me3.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K4me3.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not measured in the atlas's hMSC; the track CisLink-Extended uses"),
+    "Osteoblast/ENCFF251FJD_Osteoblast_H3K27ac_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF251FJD.bigWig", "ENCFF251FJD (ENCSR000APH)", "encode", "observed (ENCODE): replicates pooled; the track CisLink-Extended uses"),
+    "Osteoblast/ENCFF718SXV_Osteoblast_H3K4me1_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF718SXV.bigWig", "ENCFF718SXV (ENCSR000APJ)", "encode", "observed (ENCODE): replicates pooled; the track CisLink-Extended uses"),
+    "Osteoblast/ENCFF836TBC_Osteoblast_H3K4me3_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF836TBC.bigWig", "ENCFF836TBC (ENCSR000ATH)", "encode", "observed (ENCODE): replicates pooled; the track CisLink-Extended uses"),
 }
 
 # Signal tracks of hMSC and osteoblasts on the website server, identified by MD5 on the ENCODE portal (2026-12-15):
@@ -345,6 +345,38 @@ D["excluded"] = {"(columns)": ("string", "Chr Start End Ref Alt RSID variantID o
 # ---------------------------------------------------------------------------------------------------------------
 
 
+# Whether a track is measured or predicted, and its source, for the release descriptions. Decided per file name, not
+# by a word in it: ChromHMM18.observed6marks is a segmentation of observed marks, ChromHMM25.predicted12marks and the
+# Roadmap "imputed12marks" files are segmentations of marks predicted by ChromImpute. The osteocyte-lineage signal
+# tracks served by the website are the ENCODE files; the release names the identical file by md5.
+ROADMAP = {"hMSC": "E026", "Osteoblast": "E129", "Myoblast": "E120", "Myotube": "E121"}
+# website-server files left out of the release (user decision 2026-12-15): on GRCh37 (chromosome ends checked against
+# the hg19 sizes on 2026-12-15), not used by the site, which shows the GRCh38 lift-over of the same states
+EXCLUDED_TRACKS = {"hMSC/E026_25_imputed12marks_dense.bed"}
+
+
+def track_kind(cell, name):
+    n = name.lower()
+    if "imputed12marks" in n:
+        lift = ", lifted to GRCh38" if "hg38lift" in n else ""
+        return f"predicted (ChromImpute): Roadmap Epigenomics {ROADMAP[cell]} 25-state chromatin states of 12 imputed marks{lift}"
+    if "chromhmm25" in n and "predicted12marks" in n:
+        return "predicted (ChromImpute): 25-state chromatin states of 12 marks predicted by ChromImpute"
+    if ".predicted." in n:
+        return "predicted (ChromImpute)"
+    if "chromhmm18" in n and "observed6marks" in n:
+        return "observed (ENCODE): 18-state chromatin states of 6 observed marks"
+    if ".observed.encode_" in n:
+        return "observed (ENCODE)"
+    if cell == "Osteocyte" and n.startswith("atac_seq"):
+        # site_tracks/make_tracks.sh from phenotype_search/osteocyte_snatac (scripts/snatac_pval.sh)
+        return ("observed (ENCODE snATAC-seq ENCSR146VJA, fragments ENCFF723UHM): pseudo-bulk of 6,582 cells, "
+                "MACS2 -log10 P, made by this study")
+    if cell == "Osteocyte":
+        return "observed (ENCODE)"
+    return "observed"
+
+
 def md5(path, block=1 << 24):
     h = hashlib.md5()
     with open(path, "rb") as f:
@@ -557,8 +589,7 @@ class Release:
         for cell in ["Myoblast", "Myotube", "Osteocyte"]:
             for p in sorted((st / cell).glob("*")):
                 if p.suffix.lower() in (".bigwig", ".bed", ".bb") and p.is_file():
-                    pred = "predicted" in p.name.lower() or "ChromHMM25" in p.name
-                    jobs.append((f"tracks/{cell}/{p.name}", p, "Signal tracks", f"{cell} track {p.name}" + (" (predicted)" if pred else ""), "bigWig" if p.suffix.lower() == ".bigwig" else "BED", "website tracks", None, "GRCh38"))
+                    jobs.append((f"tracks/{cell}/{p.name}", p, "Signal tracks", f"{cell} track {p.name}, {track_kind(cell, p.name)}", "bigWig" if p.suffix.lower() == ".bigwig" else "BED", "website tracks", None, "GRCh38"))
         for key, (path, acc, src, label) in DATA_TRACKS.items():
             cell, name = key.split("/")
             jobs.append((f"tracks/{key}", d.parent.parent / path, "Signal tracks", f"{cell} track {name}, {label}", "bigWig",
@@ -567,8 +598,7 @@ class Release:
         for p in sorted(oc.glob("human_osteocyte_*")):
             if ".ens075." in p.name:
                 continue  # A5: ens075 not released
-            kind = "predicted (ChromImpute)" if ".predicted." in p.name else "observed (ENCODE)"
-            jobs.append((f"tracks/osteocyte_lineage_all_marks/{p.name}", p, "Osteocyte-lineage tracks", f"Osteocyte-lineage chromatin track, {kind}: {p.name}", "bigWig / bigBed", "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)", None, "GRCh38"))
+            jobs.append((f"tracks/osteocyte_lineage_all_marks/{p.name}", p, "Osteocyte-lineage tracks", f"Osteocyte-lineage chromatin track {p.name}, {track_kind('Osteocyte', p.name)}", "bigWig / bigBed", "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)", None, "GRCh38"))
         for e in jobs:
             rel, src = e[0], e[1]
             dst = self.root / rel
@@ -577,6 +607,10 @@ class Release:
                 shutil.copyfile(src, dst)
         with ProcessPoolExecutor(self.workers) as exe:
             sums = list(exe.map(md5, [str(e[1]) for e in jobs]))
+        # a website track that is byte-identical to an osteocyte-lineage file says so
+        lineage = {s: rel for (rel, *_), s in zip(jobs, sums) if rel.startswith("tracks/osteocyte_lineage_all_marks/")}
+        jobs = [(rel, src, cat, desc + (f"; identical to {lineage[s]}" if not rel.startswith("tracks/osteocyte_lineage") and s in lineage else ""), *rest)
+                for (rel, src, cat, desc, *rest), s in zip(jobs, sums)]
         for (rel, src, cat, desc, fmt, ana, dic, coord), s in zip(jobs, sums):
             self.add(rel, cat, desc, fmt, ana, D.get(dic, {}) if dic else {}, status="included" if copy else "listed", source=src,
                      date=dt.date.fromtimestamp(src.stat().st_mtime).isoformat(), size=src.stat().st_size, md5sum=s,
@@ -588,10 +622,12 @@ class Release:
                 if not path.startswith("bigwig/hMSC/") and not path.startswith("bigwig/Osteoblast/"):
                     continue
                 name = path.split("/", 1)[1]
-                if name in REPLACED_TRACKS:
+                if name in EXCLUDED_TRACKS or name in REPLACED_TRACKS:
                     continue
-                self.add(f"tracks/{name}", "Signal tracks", f"Track {name} (copied from the website server at release)", "bigWig / BED", "website tracks", {}, status="listed",
-                         source=f"msk-backend:frontend/public/igv/{path}", size=int(size), md5sum=s if isinstance(s, str) and len(s) == 32 else None, note="GRCh38")
+                cell = name.split("/")[0]
+                self.add(f"tracks/{name}", "Signal tracks", f"{cell} track {name.split('/', 1)[1]}, {track_kind(cell, name.split('/', 1)[1])} (copied from the website server at release)", "bigWig / BED", "website tracks", {}, status="listed",
+                         source=f"msk-backend:frontend/public/igv/{path}", size=int(size), md5sum=s if isinstance(s, str) and len(s) == 32 else None,
+                         note="GRCh38")
         self.hic_maps()
 
     def hic_maps(self):

@@ -80,8 +80,9 @@ const About = () => {
       <p className="about-content">
         CisLink scores rank candidate genes; they are not probabilities of regulation in these cells. A Hi-C contact is
         a measured association between two regions, not evidence that one regulates the other. Osteocyte-lineage cells
-        are immature, and several of their tracks are predicted. Credible sets of more than 1,000 variants are shown
-        without a gene ranking.
+        are immature, and several of their tracks are predicted. Genes are not ranked for a low-purity credible set, one
+        in which some pair of variants has |r| below 0.5 (the purity threshold of SuSiE and FinnGen), because such a
+        set does not point to one signal.
       </p>
 
       <h2 className="about-subheader">Citation</h2>
