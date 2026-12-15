@@ -31,5 +31,5 @@ loci → 95% credible sets → predicted target genes (CisLink-Base) in the five
 
 ## License
 
-The website code (frontend and backend) is released under the MIT License (`LICENSE`). The licence of the atlas data
-on the Downloads page is stated with the data release.
+Code: MIT (`LICENSE`; the website's frontend and backend). Data: CC BY 4.0 for the atlas's own outputs; third-party
+data remain under their original terms (see the data release LICENSE).
