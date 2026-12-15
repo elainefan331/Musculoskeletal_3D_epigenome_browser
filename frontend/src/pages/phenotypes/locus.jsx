@@ -166,7 +166,7 @@ const Locus = () => {
         const text = purityLabel(s) || notRankedText(s);
         return nShown === 1 ? `${text}.` : `Credible set #${s.n} (${s.n_variants.toLocaleString()} variants): ${text.charAt(0).toLowerCase()}${text.slice(1)}.`;
     });
-    // ranked sets shown whose purity could not be assessed or was computed from ancestry-weighted LD: a note too
+    // ranked sets shown whose purity could not be assessed or is approximate (multi-ancestry study): a note too
     const purityNotes = locus.credible_sets.map((s, i) => ({ ...s, n: i + 1 }))
         .filter((s) => !notRanked(s) && (csFilter === "all" || s.cs_uid === csFilter) && purityNote(s))
         .map((s) => `${nShown === 1 ? "" : `Credible set #${s.n}: `}${purityNote(s)}.`);
@@ -265,8 +265,9 @@ const Locus = () => {
                         {" Genes are ranked only for credible sets whose purity, the smallest absolute correlation |r| between"
                             + " two of its variants, is at least 0.5 (the threshold of SuSiE and FinnGen), whatever the set's size;"
                             + " a low-purity set keeps its variants, PIPs and Hi-C contacts but gets no ranking. Purity uses UK"
-                            + " Biobank LD, or the 1000 Genomes population of the study's ancestry; for multi-ancestry studies it"
-                            + " uses LD weighted by the ancestries' shares of the sample and is approximate. If LD is missing for"
+                            + " Biobank LD when the study includes Europeans and otherwise the pan-UK Biobank LD of its main"
+                            + " ancestry (1000 Genomes for PICS sets); for multi-ancestry studies it uses one ancestry's LD and is"
+                            + " approximate. If LD is missing for"
                             + " variants carrying more than 20% of a set's PIP, purity is not assessable and the set is ranked."}
                     </details>
                 </div>

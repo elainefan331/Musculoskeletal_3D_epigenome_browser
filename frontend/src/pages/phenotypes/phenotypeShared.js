@@ -34,7 +34,7 @@ export const CAPPED_TEXT = "Credible set too large (> 1,000 variants); candidate
 // purity cannot be assessed (LD missing for variants carrying more than 20% of the PIP) is ranked and labelled.
 export const LOW_PURITY_TEXT = "Low-purity credible set; candidate genes not ranked";
 export const NOT_ASSESSABLE_TEXT = "Purity not assessable (LD missing for variants carrying > 20% of the PIP)";
-export const APPROX_LD_TEXT = "approximate (ancestry-weighted LD)";
+export const APPROX_LD_TEXT = "approximate (single-ancestry LD for a multi-ancestry study)";
 
 export const hasPurity = (s) => !!s && (s.low_purity !== undefined || s.purity_status !== undefined);
 const isLow = (s) => s.low_purity === true || s.purity_status === "low";
@@ -42,10 +42,12 @@ const isLow = (s) => s.low_purity === true || s.purity_status === "low";
 export const notRanked = (s) => (hasPurity(s) ? isLow(s) : !!s?.capped_gt1000);
 export const notRankedText = (s) => (hasPurity(s) ? LOW_PURITY_TEXT : CAPPED_TEXT);
 const fmtPurity = (p) => (typeof p === "number" ? p.toFixed(2) : null);
-const approx = (s) => /weighted|approximate/i.test(s?.purity_ld_source || "");
+// a multi-ancestry study's purity uses the LD of one ancestry (A35 plan, section 11.4) and is marked approximate in
+// its LD source
+const approx = (s) => /approximate/i.test(s?.purity_ld_source || "");
 
-// how a credible set's purity is shown next to its size, e.g. "purity 0.83", "purity 0.71, approximate (ancestry-
-// weighted LD)", "Low-purity credible set (purity 0.21); candidate genes not ranked"; "" when the export has no purity
+// how a credible set's purity is shown next to its size, e.g. "purity 0.83", "purity 0.71, approximate (single-
+// ancestry LD for a multi-ancestry study)", "Low-purity credible set (purity 0.21); candidate genes not ranked"; "" when the export has no purity
 // (then the size cap text is used for capped sets)
 export const purityLabel = (s) => {
     if (!hasPurity(s)) return s?.capped_gt1000 ? CAPPED_TEXT : "";
@@ -56,5 +58,5 @@ export const purityLabel = (s) => {
     return p ? `purity ${p}${ld}` : "";
 };
 
-// the label of a set that needs a note: not ranked, purity not assessable, or purity from ancestry-weighted LD
+// the label of a set that needs a note: not ranked, purity not assessable, or approximate purity (multi-ancestry study)
 export const purityNote = (s) => (notRanked(s) || s?.purity_status === "not_assessable" || approx(s) ? purityLabel(s) : "");
