@@ -220,6 +220,8 @@ D["excluded"] = {"(columns)": ("string", "Chr Start End Ref Alt RSID variantID o
 # Roadmap "imputed12marks" files are segmentations of marks predicted by ChromImpute. The osteocyte-lineage signal
 # tracks served by the website are the ENCODE files; the release names the identical file by md5.
 ROADMAP = {"hMSC": "E026", "Osteoblast": "E129", "Myoblast": "E120", "Myotube": "E121"}
+# website-server files on GRCh37 (chromosome ends checked against the hg19 sizes on 2026-12-15); not used by the site
+GRCH37_TRACKS = {"hMSC/E026_25_imputed12marks_dense.bed"}
 
 
 def track_kind(cell, name):
@@ -236,7 +238,9 @@ def track_kind(cell, name):
     if ".observed.encode_" in n:
         return "observed (ENCODE)"
     if cell == "Osteocyte" and n.startswith("atac_seq"):
-        return "observed (ENCODE snATAC-seq, pseudo-bulk)"
+        # site_tracks/make_tracks.sh from phenotype_search/osteocyte_snatac (scripts/snatac_pval.sh)
+        return ("observed (ENCODE snATAC-seq ENCSR146VJA, fragments ENCFF723UHM): pseudo-bulk of 6,582 cells, "
+                "MACS2 -log10 P, made by this study")
     if cell == "Osteocyte":
         return "observed (ENCODE)"
     return "observed"
@@ -484,7 +488,8 @@ class Release:
                 name = path.split("/", 1)[1]
                 cell = name.split("/")[0]
                 self.add(f"tracks/{name}", "Signal tracks", f"{cell} track {name.split('/', 1)[1]}, {track_kind(cell, name.split('/', 1)[1])} (copied from the website server at release)", "bigWig / BED", "website tracks", {}, status="listed",
-                         source=f"msk-backend:frontend/public/igv/{path}", size=int(size), md5sum=s if isinstance(s, str) and len(s) == 32 else None, note="GRCh38")
+                         source=f"msk-backend:frontend/public/igv/{path}", size=int(size), md5sum=s if isinstance(s, str) and len(s) == 32 else None,
+                         note="GRCh37 (hg19); the website uses the GRCh38 lift-over" if name in GRCH37_TRACKS else "GRCh38")
         self.hic_maps()
 
     def hic_maps(self):

@@ -2214,7 +2214,7 @@
   {
    "path": "tracks/Osteocyte/ATAC_seq_Osteocyte_pvalue.bigwig",
    "category": "Signal tracks",
-   "description": "Osteocyte track ATAC_seq_Osteocyte_pvalue.bigwig, observed (ENCODE snATAC-seq, pseudo-bulk)",
+   "description": "Osteocyte track ATAC_seq_Osteocyte_pvalue.bigwig, observed (ENCODE snATAC-seq ENCSR146VJA, fragments ENCFF723UHM): pseudo-bulk of 6,582 cells, MACS2 -log10 P, made by this study",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
@@ -2334,7 +2334,7 @@
    "size": 59463725,
    "md5": "1548f66e1bbb2bfb2d3d3aba39a19c71",
    "date": null,
-   "note": "GRCh38",
+   "note": "GRCh37 (hg19); the website uses the GRCh38 lift-over",
    "columns": []
   },
   {
