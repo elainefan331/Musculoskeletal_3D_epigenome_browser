@@ -26,3 +26,9 @@ loci → 95% credible sets → predicted target genes (CisLink-Base) in the five
 - The locus plot uses LocusZoom.js; its gene track is fetched from the University of Michigan LocusZoom API.
 - The locus page's IGV view reads its gene track from `frontend/public/igv/annotation/gencode_v29_protein_coding_genes.bed.gz`
   on the server (one row per protein-coding gene, GENCODE v29; made by `phenotype_search/scripts/gene_track_bed.py`).
+
+## License
+
+The website code (frontend and backend) is released under the MIT License (`LICENSE`). The atlas data on the
+Downloads page are released separately under CC BY 4.0, as stated in the data release (`LICENSE` and `README.md` of
+the release).
