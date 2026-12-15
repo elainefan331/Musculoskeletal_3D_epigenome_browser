@@ -18,17 +18,22 @@ const About = () => {
 
       <h2 className="about-subheader">Cell types and data</h2>
       <ul className="about-list">
-        <li><strong>Mesenchymal stem cells (hMSC):</strong> Hi-C; ATAC-seq and RNA-seq over osteogenic differentiation
-          (days 1, 4, 7 and 10); histone marks and CTCF from ENCODE.</li>
-        <li><strong>Osteoblasts</strong> (differentiated from hMSC): Hi-C, ATAC-seq and RNA-seq; histone marks and CTCF
-          from ENCODE.</li>
+        <li><strong>Mesenchymal stem cells (hMSC):</strong> Hi-C, ATAC-seq and RNA-seq of primary MSC from this study
+          (ATAC-seq and RNA-seq over osteogenic differentiation, days 1, 4, 7 and 10); histone marks are Roadmap
+          Epigenomics imputed tracks of bone-marrow-derived MSC (E026), shown as predicted; CTCF from ChIP-seq of primary
+          bone-marrow MSC (GEO GSE144195).</li>
+        <li><strong>Osteoblasts</strong> (differentiated from hMSC): Hi-C, ATAC-seq and RNA-seq from this study; histone
+          marks, CTCF and DNase-seq from ENCODE osteoblasts (H3K9ac imputed by Roadmap Epigenomics, E129).</li>
         <li><strong>Osteocyte-lineage cells:</strong> Hi-C of cultured cells; ENCODE H9-derived cells for histone marks,
           CTCF, DNase-seq, single-nucleus ATAC-seq and RNA-seq; five further histone marks imputed and marked as
           predicted. These cells do not express the mature osteocyte markers SOST, DMP1 or FGF23, hence
           &ldquo;osteocyte-lineage&rdquo;.</li>
-        <li><strong>Skeletal myoblasts and myotubes:</strong> Hi-C and ATAC-seq; histone marks, CTCF and RNA-seq from
-          public data.</li>
+        <li><strong>Skeletal myoblasts and myotubes:</strong> Hi-C and ATAC-seq from this study; histone marks and CTCF
+          from ENCODE; RNA-seq from public data.</li>
       </ul>
+      <p className="about-content">
+        The histone-mark tracks shown in the genome views are the files CisLink-Extended uses for each cell type.
+      </p>
       <p className="about-content">
         Hi-C maps are analysed at 5-kb resolution: chromatin loops, and significant contacts between promoters (at the
         start of every transcript of protein-coding genes) and candidate regulatory elements. Genome build GRCh38;

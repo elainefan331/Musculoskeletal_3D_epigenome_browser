@@ -95,20 +95,30 @@ LICENSE_PARAGRAPHS = [
 ]
 LICENSE_TEXT = "\n\n".join(textwrap.fill(p, 116, break_long_words=False, break_on_hyphens=False) for p in LICENSE_PARAGRAPHS) + "\n"
 
-# signal tracks of hMSC and osteoblasts on the website server, identified by MD5 on the ENCODE portal (2026-12-15):
-# file accession, experiment, project. The hMSC tracks are Roadmap Epigenomics data of H1-derived mesenchymal stem
-# cells, distributed by the ENCODE portal; the osteoblast tracks are ENCODE data.
+# Histone-mark tracks of hMSC and osteoblasts shown by the website: the files CisLink-Extended uses
+# (phenotype_search/cislink/{hMSC,osteoblast}_ext.yaml; the yaml's bedGraphs are these bigWigs, checked on chr21,
+# 2026-12-15). hMSC: Roadmap Epigenomics imputed marks of bone-marrow-derived MSC (E026); osteoblasts: ENCODE
+# replicate-pooled p-value signal. Release path under tracks/ -> (source under ifar/, accession, project, label).
+DATA_TRACKS = {
+    "hMSC/E026-H3K27ac.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K27ac.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (Roadmap imputed), bone-marrow MSC (E026)"),
+    "hMSC/E026-H3K4me1.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K4me1.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (Roadmap imputed), bone-marrow MSC (E026)"),
+    "hMSC/E026-H3K4me3.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K4me3.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (Roadmap imputed), bone-marrow MSC (E026)"),
+    "Osteoblast/ENCFF251FJD_Osteoblast_H3K27ac_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF251FJD.bigWig", "ENCFF251FJD (ENCSR000APH)", "encode", "observed (ENCODE), replicates pooled"),
+    "Osteoblast/ENCFF718SXV_Osteoblast_H3K4me1_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF718SXV.bigWig", "ENCFF718SXV (ENCSR000APJ)", "encode", "observed (ENCODE), replicates pooled"),
+    "Osteoblast/ENCFF836TBC_Osteoblast_H3K4me3_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF836TBC.bigWig", "ENCFF836TBC (ENCSR000ATH)", "encode", "observed (ENCODE), replicates pooled"),
+}
+
+# Signal tracks of hMSC and osteoblasts on the website server, identified by MD5 on the ENCODE portal (2026-12-15):
+# file accession, experiment, project. Released only when the website shows them: the hMSC marks and DNase-seq
+# (Roadmap data of H1-derived MSC, E006, not CisLink inputs) and the osteoblast replicate-1 marks were replaced by
+# DATA_TRACKS on 2026-12-15 (user decision) and stay on the server unreleased.
 SERVER_TRACK_SOURCES = {
     "Osteoblast/DNase_seq_Osteoblast.bigWig": ("ENCFF300IKA", "ENCSR000ELJ", "encode"),
-    "Osteoblast/H3K27ac_Osteoblast_pvalue.bigWig": ("ENCFF048BRN", "ENCSR000APH", "encode"),
-    "Osteoblast/H3K4me1_Osteoblast_pvalue.bigWig": ("ENCFF103BYE", "ENCSR000APJ", "encode"),
-    "Osteoblast/H3K4me3_Osteoblast_pvalue.bigWig": ("ENCFF327MED", "ENCSR000ATH", "encode"),
-    "hMSC/DNase_seq_hMSC.bigWig": ("ENCFF387STL", "ENCSR731QLJ", "roadmap"),
-    "hMSC/H3K27ac_hMSC_pvalue.bigWig": ("ENCFF223NOV", "ENCSR013KEC", "roadmap"),
-    "hMSC/H3K4me1_hMSC_pvalue.bigWig": ("ENCFF648BRC", "ENCSR065HOR", "roadmap"),
-    "hMSC/H3K4me3_hMSC_pvalue.bigWig": ("ENCFF611FKW", "ENCSR501JET", "roadmap"),
-    "hMSC/ENCFF757SDY_hMSC_H3K9ac_pvalue.bigWig": ("ENCFF757SDY", "ENCSR701KJD", "roadmap"),
 }
+REPLACED_TRACKS = {"hMSC/DNase_seq_hMSC.bigWig", "hMSC/H3K27ac_hMSC_pvalue.bigWig", "hMSC/H3K4me1_hMSC_pvalue.bigWig",
+                   "hMSC/H3K4me3_hMSC_pvalue.bigWig", "hMSC/ENCFF757SDY_hMSC_H3K9ac_pvalue.bigWig",
+                   "Osteoblast/H3K27ac_Osteoblast_pvalue.bigWig", "Osteoblast/H3K4me1_Osteoblast_pvalue.bigWig",
+                   "Osteoblast/H3K4me3_Osteoblast_pvalue.bigWig"}
 
 
 def file_terms(rel):
@@ -141,6 +151,10 @@ def file_terms(rel):
         n = name.lower()
         cell = rel.split("/")[1]
         key = rel.split("/", 1)[1]
+        if key in DATA_TRACKS:
+            _, acc, src, _ = DATA_TRACKS[key]
+            what = "Roadmap Epigenomics imputed signal" if src == "roadmap" else "ENCODE data"
+            return THIRD_PARTY[src]["terms"], [tp(src, f"the whole file ({what}: {acc})")]
         if key in SERVER_TRACK_SOURCES:
             acc, exp, src = SERVER_TRACK_SOURCES[key]
             what = "Roadmap Epigenomics data via the ENCODE portal" if src == "roadmap" else "ENCODE data"
@@ -545,6 +559,10 @@ class Release:
                 if p.suffix.lower() in (".bigwig", ".bed", ".bb") and p.is_file():
                     pred = "predicted" in p.name.lower() or "ChromHMM25" in p.name
                     jobs.append((f"tracks/{cell}/{p.name}", p, "Signal tracks", f"{cell} track {p.name}" + (" (predicted)" if pred else ""), "bigWig" if p.suffix.lower() == ".bigwig" else "BED", "website tracks", None, "GRCh38"))
+        for key, (path, acc, src, label) in DATA_TRACKS.items():
+            cell, name = key.split("/")
+            jobs.append((f"tracks/{key}", d.parent.parent / path, "Signal tracks", f"{cell} track {name}, {label}", "bigWig",
+                         "website tracks (CisLink-Extended input)", None, "GRCh38"))
         oc = d / "osteocyte_imputation/oc_predict/browser"
         for p in sorted(oc.glob("human_osteocyte_*")):
             if ".ens075." in p.name:
@@ -570,6 +588,8 @@ class Release:
                 if not path.startswith("bigwig/hMSC/") and not path.startswith("bigwig/Osteoblast/"):
                     continue
                 name = path.split("/", 1)[1]
+                if name in REPLACED_TRACKS:
+                    continue
                 self.add(f"tracks/{name}", "Signal tracks", f"Track {name} (copied from the website server at release)", "bigWig / BED", "website tracks", {}, status="listed",
                          source=f"msk-backend:frontend/public/igv/{path}", size=int(size), md5sum=s if isinstance(s, str) and len(s) == 32 else None, note="GRCh38")
         self.hic_maps()

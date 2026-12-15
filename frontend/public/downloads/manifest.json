@@ -11,8 +11,8 @@
    "bytes": 727395508
   },
   "listed": {
-   "files": 175,
-   "bytes": 72145169399
+   "files": 173,
+   "bytes": 70874851752
   },
   "pending": {
    "files": 5,
@@ -2531,67 +2531,70 @@
    "columns": []
   },
   {
-   "path": "tracks/Osteoblast/H3K27ac_Osteoblast_pvalue.bigWig",
+   "path": "tracks/Osteoblast/ENCFF251FJD_Osteoblast_H3K27ac_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/H3K27ac_Osteoblast_pvalue.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
+   "description": "Osteoblast track ENCFF251FJD_Osteoblast_H3K27ac_pvalue.bigWig, observed (ENCODE), replicates pooled",
+   "format": "bigWig",
+   "analysis": "website tracks (CisLink-Extended input)",
    "licence": "ENCODE's terms of use",
    "third_party": [
     {
-     "scope": "the whole file (ENCODE data: ENCFF048BRN, experiment ENCSR000APH)",
+     "scope": "the whole file (ENCODE data: ENCFF251FJD (ENCSR000APH))",
      "source": "ENCODE",
      "terms": "ENCODE's terms of use"
     }
    ],
    "status": "listed",
-   "size": 516213485,
-   "md5": "8ea89968d3fb007c9024e88613086ef4",
-   "date": null,
+   "size": 778079287,
+   "md5": "41988bb5b66f202405f3238542288812",
+   "date": "2026-10-01",
    "note": "GRCh38",
-   "columns": []
+   "dictionary": {},
+   "source": "/mnt/10T-backup-mingju/ifar/ENCODE/observed_hg38/ENCFF251FJD.bigWig"
   },
   {
-   "path": "tracks/Osteoblast/H3K4me1_Osteoblast_pvalue.bigWig",
+   "path": "tracks/Osteoblast/ENCFF718SXV_Osteoblast_H3K4me1_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/H3K4me1_Osteoblast_pvalue.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
+   "description": "Osteoblast track ENCFF718SXV_Osteoblast_H3K4me1_pvalue.bigWig, observed (ENCODE), replicates pooled",
+   "format": "bigWig",
+   "analysis": "website tracks (CisLink-Extended input)",
    "licence": "ENCODE's terms of use",
    "third_party": [
     {
-     "scope": "the whole file (ENCODE data: ENCFF103BYE, experiment ENCSR000APJ)",
+     "scope": "the whole file (ENCODE data: ENCFF718SXV (ENCSR000APJ))",
      "source": "ENCODE",
      "terms": "ENCODE's terms of use"
     }
    ],
    "status": "listed",
-   "size": 558807643,
-   "md5": "5c4ccf9770b471b7b8d16f840a63aed0",
-   "date": null,
+   "size": 787533474,
+   "md5": "39333ba890ab17f48d7a8e209a43e254",
+   "date": "2026-10-01",
    "note": "GRCh38",
-   "columns": []
+   "dictionary": {},
+   "source": "/mnt/10T-backup-mingju/ifar/ENCODE/observed_hg38/ENCFF718SXV.bigWig"
   },
   {
-   "path": "tracks/Osteoblast/H3K4me3_Osteoblast_pvalue.bigWig",
+   "path": "tracks/Osteoblast/ENCFF836TBC_Osteoblast_H3K4me3_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Track Osteoblast/H3K4me3_Osteoblast_pvalue.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
+   "description": "Osteoblast track ENCFF836TBC_Osteoblast_H3K4me3_pvalue.bigWig, observed (ENCODE), replicates pooled",
+   "format": "bigWig",
+   "analysis": "website tracks (CisLink-Extended input)",
    "licence": "ENCODE's terms of use",
    "third_party": [
     {
-     "scope": "the whole file (ENCODE data: ENCFF327MED, experiment ENCSR000ATH)",
+     "scope": "the whole file (ENCODE data: ENCFF836TBC (ENCSR000ATH))",
      "source": "ENCODE",
      "terms": "ENCODE's terms of use"
     }
    ],
    "status": "listed",
-   "size": 505045117,
-   "md5": "c6ac34c6b6b0037f64666345bd02c99c",
-   "date": null,
+   "size": 1119997173,
+   "md5": "cb6ba1defad3d8f09ef5166799325143",
+   "date": "2026-10-01",
    "note": "GRCh38",
-   "columns": []
+   "dictionary": {},
+   "source": "/mnt/10T-backup-mingju/ifar/ENCODE/observed_hg38/ENCFF836TBC.bigWig"
   },
   {
    "path": "tracks/Osteoblast/Osteoblast_rep1PE_stranded_genome_plusAll.bw",
@@ -2771,25 +2774,70 @@
    "columns": []
   },
   {
-   "path": "tracks/hMSC/DNase_seq_hMSC.bigWig",
+   "path": "tracks/hMSC/E026-H3K27ac.imputed.pval.signal.hg38.bigwig",
    "category": "Signal tracks",
-   "description": "Track hMSC/DNase_seq_hMSC.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
+   "description": "hMSC track E026-H3K27ac.imputed.pval.signal.hg38.bigwig, predicted (Roadmap imputed), bone-marrow MSC (E026)",
+   "format": "bigWig",
+   "analysis": "website tracks (CisLink-Extended input)",
    "licence": "Roadmap Epigenomics' terms of use",
    "third_party": [
     {
-     "scope": "the whole file (Roadmap Epigenomics data via the ENCODE portal: ENCFF387STL, experiment ENCSR731QLJ)",
+     "scope": "the whole file (Roadmap Epigenomics imputed signal: E026)",
      "source": "Roadmap Epigenomics",
      "terms": "Roadmap Epigenomics' terms of use"
     }
    ],
    "status": "listed",
-   "size": 739174432,
-   "md5": "090dc269390c50752763ed8b5251d44d",
-   "date": null,
+   "size": 359957922,
+   "md5": "ad2b8f89174bfe3b6b9d19b16254c035",
+   "date": "2018-04-14",
    "note": "GRCh38",
-   "columns": []
+   "dictionary": {},
+   "source": "/mnt/10T-backup-mingju/ifar/chromHMM/E026_hMSC/signal/E026-H3K27ac.imputed.pval.signal.hg38.bigwig"
+  },
+  {
+   "path": "tracks/hMSC/E026-H3K4me1.imputed.pval.signal.hg38.bigwig",
+   "category": "Signal tracks",
+   "description": "hMSC track E026-H3K4me1.imputed.pval.signal.hg38.bigwig, predicted (Roadmap imputed), bone-marrow MSC (E026)",
+   "format": "bigWig",
+   "analysis": "website tracks (CisLink-Extended input)",
+   "licence": "Roadmap Epigenomics' terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (Roadmap Epigenomics imputed signal: E026)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
+    }
+   ],
+   "status": "listed",
+   "size": 380601802,
+   "md5": "d03b3ab27c67a3747e43e9039e7da243",
+   "date": "2018-04-14",
+   "note": "GRCh38",
+   "dictionary": {},
+   "source": "/mnt/10T-backup-mingju/ifar/chromHMM/E026_hMSC/signal/E026-H3K4me1.imputed.pval.signal.hg38.bigwig"
+  },
+  {
+   "path": "tracks/hMSC/E026-H3K4me3.imputed.pval.signal.hg38.bigwig",
+   "category": "Signal tracks",
+   "description": "hMSC track E026-H3K4me3.imputed.pval.signal.hg38.bigwig, predicted (Roadmap imputed), bone-marrow MSC (E026)",
+   "format": "bigWig",
+   "analysis": "website tracks (CisLink-Extended input)",
+   "licence": "Roadmap Epigenomics' terms of use",
+   "third_party": [
+    {
+     "scope": "the whole file (Roadmap Epigenomics imputed signal: E026)",
+     "source": "Roadmap Epigenomics",
+     "terms": "Roadmap Epigenomics' terms of use"
+    }
+   ],
+   "status": "listed",
+   "size": 349434534,
+   "md5": "d63fa6e1e2d7a4eb34af6267940930e2",
+   "date": "2018-04-14",
+   "note": "GRCh38",
+   "dictionary": {},
+   "source": "/mnt/10T-backup-mingju/ifar/chromHMM/E026_hMSC/signal/E026-H3K4me3.imputed.pval.signal.hg38.bigwig"
   },
   {
    "path": "tracks/hMSC/E026_25_imputed12marks_dense.bed",
@@ -2808,90 +2856,6 @@
    "status": "listed",
    "size": 59463725,
    "md5": "1548f66e1bbb2bfb2d3d3aba39a19c71",
-   "date": null,
-   "note": "GRCh38",
-   "columns": []
-  },
-  {
-   "path": "tracks/hMSC/ENCFF757SDY_hMSC_H3K9ac_pvalue.bigWig",
-   "category": "Signal tracks",
-   "description": "Track hMSC/ENCFF757SDY_hMSC_H3K9ac_pvalue.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "Roadmap Epigenomics' terms of use",
-   "third_party": [
-    {
-     "scope": "the whole file (Roadmap Epigenomics data via the ENCODE portal: ENCFF757SDY, experiment ENCSR701KJD)",
-     "source": "Roadmap Epigenomics",
-     "terms": "Roadmap Epigenomics' terms of use"
-    }
-   ],
-   "status": "listed",
-   "size": 425954080,
-   "md5": "ad51ffb6e29bc5e7cbc250f542f3b6da",
-   "date": null,
-   "note": "GRCh38",
-   "columns": []
-  },
-  {
-   "path": "tracks/hMSC/H3K27ac_hMSC_pvalue.bigWig",
-   "category": "Signal tracks",
-   "description": "Track hMSC/H3K27ac_hMSC_pvalue.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "Roadmap Epigenomics' terms of use",
-   "third_party": [
-    {
-     "scope": "the whole file (Roadmap Epigenomics data via the ENCODE portal: ENCFF223NOV, experiment ENCSR013KEC)",
-     "source": "Roadmap Epigenomics",
-     "terms": "Roadmap Epigenomics' terms of use"
-    }
-   ],
-   "status": "listed",
-   "size": 1204318655,
-   "md5": "0a133c43b888ae769597e9c366f330de",
-   "date": null,
-   "note": "GRCh38",
-   "columns": []
-  },
-  {
-   "path": "tracks/hMSC/H3K4me1_hMSC_pvalue.bigWig",
-   "category": "Signal tracks",
-   "description": "Track hMSC/H3K4me1_hMSC_pvalue.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "Roadmap Epigenomics' terms of use",
-   "third_party": [
-    {
-     "scope": "the whole file (Roadmap Epigenomics data via the ENCODE portal: ENCFF648BRC, experiment ENCSR065HOR)",
-     "source": "Roadmap Epigenomics",
-     "terms": "Roadmap Epigenomics' terms of use"
-    }
-   ],
-   "status": "listed",
-   "size": 734514482,
-   "md5": "1dadbe006666f6f2f1a78b9f9f8a4005",
-   "date": null,
-   "note": "GRCh38",
-   "columns": []
-  },
-  {
-   "path": "tracks/hMSC/H3K4me3_hMSC_pvalue.bigWig",
-   "category": "Signal tracks",
-   "description": "Track hMSC/H3K4me3_hMSC_pvalue.bigWig (copied from the website server at release)",
-   "format": "bigWig / BED",
-   "analysis": "website tracks",
-   "licence": "Roadmap Epigenomics' terms of use",
-   "third_party": [
-    {
-     "scope": "the whole file (Roadmap Epigenomics data via the ENCODE portal: ENCFF611FKW, experiment ENCSR501JET)",
-     "source": "Roadmap Epigenomics",
-     "terms": "Roadmap Epigenomics' terms of use"
-    }
-   ],
-   "status": "listed",
-   "size": 361893945,
-   "md5": "1305a71537923249712540375aac5cb5",
    "date": null,
    "note": "GRCh38",
    "columns": []

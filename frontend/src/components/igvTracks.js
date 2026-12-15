@@ -6,18 +6,31 @@ const BASE = `${API}/public/igv/bigwig`;
 
 const wig = (name, url, color) => ({ name, url, type: "wig", format: "bigwig", ...(color ? { color } : {}) });
 const states = (name, url) => ({ name, url, type: "annotation", format: "bed", displayMode: "EXPANDED" });
-const marks = (cell, label) => [
-    wig(`H3K27ac (${label})`, `${BASE}/${cell}/H3K27ac_${cell}_pvalue.bigWig`, "rgb(252, 202, 3)"),
-    wig(`H3K4me1 (${label})`, `${BASE}/${cell}/H3K4me1_${cell}_pvalue.bigWig`, "rgb(252, 202, 3)"),
-    wig(`H3K4me3 (${label})`, `${BASE}/${cell}/H3K4me3_${cell}_pvalue.bigWig`, "rgb(252, 74, 3)"),
-];
+// The histone marks shown are the files CisLink-Extended uses for the cell type (A36, 2026-12-15): hMSC, Roadmap
+// Epigenomics imputed marks of bone-marrow MSC (E026); osteoblasts, ENCODE replicate-pooled signal; myoblasts,
+// myotubes and osteocyte-lineage cells, the ENCODE files under the default names.
+const MARK_FILES = {
+    hMSC: { file: (m) => `E026-${m}.imputed.pval.signal.hg38.bigwig`, note: ", predicted (Roadmap imputed), bone-marrow MSC (E026)" },
+    Osteoblast: { file: (m) => `${{ H3K27ac: "ENCFF251FJD", H3K4me1: "ENCFF718SXV", H3K4me3: "ENCFF836TBC" }[m]}_Osteoblast_${m}_pvalue.bigWig`, note: "" },
+};
+const markFile = (cell, m) => (MARK_FILES[cell] ? MARK_FILES[cell].file(m) : `${m}_${cell}_pvalue.bigWig`);
+const marks = (cell, label) => {
+    const note = MARK_FILES[cell]?.note ?? "";
+    return [
+        wig(`H3K27ac${note} (${label})`, `${BASE}/${cell}/${markFile(cell, "H3K27ac")}`, "rgb(252, 202, 3)"),
+        wig(`H3K4me1${note} (${label})`, `${BASE}/${cell}/${markFile(cell, "H3K4me1")}`, "rgb(252, 202, 3)"),
+        wig(`H3K4me3${note} (${label})`, `${BASE}/${cell}/${markFile(cell, "H3K4me3")}`, "rgb(252, 74, 3)"),
+    ];
+};
 const atac = (cell, label, name = "ATAC-seq") => wig(`${name} (${label})`, `${BASE}/${cell}/ATAC_seq_${cell}_pvalue.bigwig`);
 const dnase = (cell, label) => wig(`DNase-seq (${label})`, `${BASE}/${cell}/DNase_seq_${cell}.bigWig`);
 // 25-state ChromHMM model of the Roadmap Epigenomics imputed marks
 const roadmapStates = (cell, label) => states(`Chromatin states (${label})`, `${BASE}/${cell}/imputed12marks_hg38lift_dense.bed`);
 
 const SIGNAL = {
-    hMSC: (c, l) => [atac(c, l), dnase(c, l), roadmapStates(c, l), ...marks(c, l)],
+    // hMSC: no DNase-seq track; CisLink's accessibility input is the atlas's own ATAC-seq (the earlier DNase-seq was of
+    // H1-derived MSC, E006)
+    hMSC: (c, l) => [atac(c, l), roadmapStates(c, l), ...marks(c, l)],
     Osteoblast: (c, l) => [atac(c, l), dnase(c, l), roadmapStates(c, l), ...marks(c, l)],
     // accessibility of osteocyte-lineage cells is a pseudo-bulk of ENCODE single-nucleus ATAC-seq; their chromatin
     // states are a 25-state segmentation of 12 predicted marks
