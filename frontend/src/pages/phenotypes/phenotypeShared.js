@@ -135,3 +135,7 @@ export const SET_CHIPS_LEGEND = "SuSiE, in-sample / out-of-sample LD: fine-mappe
     + "no single group of 90% or more); purity: the smallest |r| between two variants of the set, below 0.5 = low purity, genes not ranked; "
     + "approximate purity: single-ancestry LD for a multi-ancestry study; purity not assessable: LD missing for variants carrying more than 20% "
     + "of the PIP (the set is ranked). Hover a label for the set's details.";
+
+// How a lead or driving variant is named on the site: its rsID, or, when it has none, the A22-normalised variant ID
+// (e.g. 17-44347931-TTAACTCAGGCA-T), never the ID as the fine-mapping wrote it (e.g. 17:44347931_TTAACTCAGGCA_T)
+export const variantName = (rsid, id) => (typeof rsid === "string" && /^rs\d+$/.test(rsid) ? rsid : id || "");

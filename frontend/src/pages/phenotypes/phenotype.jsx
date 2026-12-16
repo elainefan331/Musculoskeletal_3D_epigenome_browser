@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CELLS, T70, T50, scoreColor, textColor, fmtScore, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, CAPPED_SHORT, LOW_PURITY_TEXT, fmSummary, SET_CHIPS_LEGEND } from "./phenotypeShared.js";
+import { CELLS, T70, T50, scoreColor, textColor, fmtScore, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, CAPPED_SHORT, LOW_PURITY_TEXT, fmSummary, SET_CHIPS_LEGEND, variantName } from "./phenotypeShared.js";
+import VariantLink from "./VariantLink.jsx";
 import "./phenotypes.css";
 
 const PAGE_SIZE = 25;
@@ -25,7 +26,7 @@ const Phenotype = () => {
         if (!data) return [];
         const q = filter.trim().toUpperCase();
         if (!q) return data.loci;
-        return data.loci.filter((l) => l.lead_rsid?.toUpperCase().includes(q)
+        return data.loci.filter((l) => variantName(l.lead_rsid, l.lead_variant_hg38).toUpperCase().includes(q)
             || l.candidate_genes.some((g) => g.toUpperCase() === q || (q.length > 2 && g.toUpperCase().startsWith(q))));
     }, [data, filter]);
 
@@ -76,7 +77,7 @@ const Phenotype = () => {
                             <tr key={l.locus_id}>
                                 <td><Link className="phenotype-link" to={`/loci/${l.locus_id}`}>{l.locus_id}</Link></td>
                                 <td>{l.chrom}:{l.start.toLocaleString()}-{l.end.toLocaleString()}</td>
-                                <td>{l.lead_rsid}</td>
+                                <td><VariantLink rsid={l.lead_rsid} id={l.lead_variant_hg38} /></td>
                                 <td>{l.top_log_pvalue?.toFixed(1)}</td>
                                 <td>{l.n_credible_sets}</td>
                                 {(l.unranked_sets ?? l.capped_sets) > 0 && (l.unranked_sets ?? l.capped_sets) === l.n_credible_sets && Object.keys(l.top_genes).length === 0

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CELLS, scoreColor, textColor, fmtScore, BASE_MARKS_TEXT } from "../phenotypes/phenotypeShared";
 import BaseScore from "../phenotypes/BaseScore.jsx";
+import VariantLink from "../phenotypes/VariantLink.jsx";
 
 // Fine-mapped loci at which the gene is a listed candidate target gene: one row per credible set, with the gene's
 // rank and CisLink score in each of the five cell types.
@@ -72,7 +73,7 @@ const GeneLoci = ({ gene, celltype }) => {
                                             <td><Link className="phenotype-link" to={`/loci/${s.locus_id}?celltype=${celltype}`}>{s.locus_id}</Link></td>
                                             <td>{s.cs_uid.split("|").pop()}</td>
                                             <td>{l ? `${l.chrom}:${Number(l.start).toLocaleString("en-US")}` : ""}</td>
-                                            <td>{l?.lead_rsid || ""}</td>
+                                            <td>{l ? <VariantLink rsid={l.lead_rsid} id={l.lead_variant_hg38} celltype={celltype} /> : ""}</td>
                                             {CELLS.map((c) => {
                                                 const r = s.cells[c.key];
                                                 return (

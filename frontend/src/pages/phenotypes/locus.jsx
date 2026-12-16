@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import LocusPlotPanel from "../../components/LocusPlotPanel.jsx";
 import IgvLocus from "../../components/IgvLocus.jsx";
-import { CELLS, scoreColor, textColor, notRanked, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, pipHeader, setChips, SET_CHIPS_LEGEND } from "./phenotypeShared.js";
+import { CELLS, scoreColor, textColor, notRanked, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, pipHeader, setChips, SET_CHIPS_LEGEND, variantName } from "./phenotypeShared.js";
+import VariantLink from "./VariantLink.jsx";
 import SetChips from "./SetChips.jsx";
 import BaseScore from "./BaseScore.jsx";
 import "./phenotypes.css";
@@ -170,7 +171,7 @@ const Locus = () => {
         return nShown === 1 ? `${text.charAt(0).toUpperCase()}${text.slice(1)}.` : `Credible set #${s.n}: ${text}.`;
     });
     // number (#1, #2, ...) and lead of each credible set, for the gene table's set column
-    const setNo = Object.fromEntries(locus.credible_sets.map((s, i) => [s.cs_uid, { n: i + 1, lead: s.lead_rsid }]));
+    const setNo = Object.fromEntries(locus.credible_sets.map((s, i) => [s.cs_uid, { n: i + 1, lead: variantName(s.lead_rsid, s.lead_variant_hg38) }]));
     const allSets = csFilter === "all" && locus.credible_sets.length > 1;
     const rankName = combined ? RANK_COMBINED : RANK_PIP;
     // the column the rows are ordered by: shaded, so the order can be read off the table
@@ -188,7 +189,7 @@ const Locus = () => {
                 {" "}· {locus.locus_id}
             </h1>
             <p className="phenotype-note">
-                {locus.chrom}:{locus.start.toLocaleString()}-{locus.end.toLocaleString()} (GRCh38) · lead {locus.lead_rsid}
+                {locus.chrom}:{locus.start.toLocaleString()}-{locus.end.toLocaleString()} (GRCh38) · lead <VariantLink rsid={locus.lead_rsid} id={locus.lead_variant_hg38} celltype={cell.igv} />
                 {" "}· -log10 p {locus.top_log_pvalue?.toFixed(1)} · {locus.n_credible_sets} credible set(s)
             </p>
 
@@ -225,7 +226,7 @@ const Locus = () => {
                         <option value="all">All credible sets</option>
                         {locus.credible_sets.map((s, i) => (
                             <option key={s.cs_uid} value={s.cs_uid}>
-                                {`#${i + 1}: lead ${s.lead_rsid}, ${s.n_variants.toLocaleString()} variant${s.n_variants === 1 ? "" : "s"}, max PIP ${s.max_pip.toFixed(2)}${typeof s.purity === "number" ? `, purity ${s.purity.toFixed(2)}` : s.purity_status === "not_assessable" ? ", purity not assessable" : ""}${notRanked(s) ? " (genes not ranked)" : ""}`}
+                                {`#${i + 1}: lead ${variantName(s.lead_rsid, s.lead_variant_hg38)}, ${s.n_variants.toLocaleString()} variant${s.n_variants === 1 ? "" : "s"}, max PIP ${s.max_pip.toFixed(2)}${typeof s.purity === "number" ? `, purity ${s.purity.toFixed(2)}` : s.purity_status === "not_assessable" ? ", purity not assessable" : ""}${notRanked(s) ? " (genes not ranked)" : ""}`}
                             </option>
                         ))}
                     </select>
@@ -315,7 +316,7 @@ const Locus = () => {
                                     );
                                 })}
                                 <td title={hicTitle(hicFor(r))}>{hicText(hicFor(r))}</td>
-                                <td>{r.sel.driver_variant}</td>
+                                <td><VariantLink id={r.sel.driver_variant} celltype={cell.igv} /></td>
                                 <td>{r.sel.driver_pip?.toFixed(3)}</td>
                                 <td>{r.sel.distance?.toLocaleString()}</td>
                                 <td>{r.is_nearest ? "yes" : ""}</td>
@@ -351,7 +352,7 @@ const Locus = () => {
                     <div key={s.cs_uid} className="credible-set">
                         <button className="credible-set-toggle"
                             onClick={() => setOpenSets({ ...openSets, [s.cs_uid]: !open })}>
-                            {open ? "▾" : "▸"} #{i + 1} · lead {s.lead_rsid} · {s.n_variants.toLocaleString()} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
+                            {open ? "▾" : "▸"} #{i + 1} · lead {variantName(s.lead_rsid, s.lead_variant_hg38)} · {s.n_variants.toLocaleString()} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
                             {" "}· span {s.span_kb.toFixed(1)} kb{s.nearest_gene ? ` · nearest gene ${s.nearest_gene}` : ""}
                             <SetChips set={s} />
                         </button>

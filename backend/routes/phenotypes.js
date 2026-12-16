@@ -214,7 +214,7 @@ router.get("/genes/:gene", async (req, res) => {
             Phenotype.find({ phenotype_id: { $in: [...new Set(found.map((r) => r.phenotype_id))] } },
                 { _id: 0, phenotype_id: 1, name: 1, tier: 1, ranking: 1, default_cell: 1 }).lean(),
             Locus.find({ locus_id: { $in: [...new Set(found.map((r) => r.locus_id))] } },
-                { _id: 0, locus_id: 1, chrom: 1, start: 1, end: 1, lead_rsid: 1, top_log_pvalue: 1, credible_sets: 1 }).lean(),
+                { _id: 0, locus_id: 1, chrom: 1, start: 1, end: 1, lead_rsid: 1, lead_variant_hg38: 1, top_log_pvalue: 1, credible_sets: 1 }).lean(),
         ]);
         // a credible set without a gene ranking (low purity; size cap of older exports) does not list the gene
         const noRanking = new Set(loci.flatMap((l) => l.credible_sets || []).filter(unranked).map((s) => s.cs_uid));
