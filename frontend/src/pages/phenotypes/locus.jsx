@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import LocusPlotPanel from "../../components/LocusPlotPanel.jsx";
 import IgvLocus from "../../components/IgvLocus.jsx";
-import { CELLS, scoreColor, textColor, notRanked, notRankedText, purityLabel, purityNote, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, hasFm, fmLabel, pipHeader } from "./phenotypeShared.js";
+import { CELLS, scoreColor, textColor, notRanked, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, pipHeader, setChips, SET_CHIPS_LEGEND } from "./phenotypeShared.js";
+import SetChips from "./SetChips.jsx";
 import BaseScore from "./BaseScore.jsx";
 import "./phenotypes.css";
 
@@ -163,14 +164,11 @@ const Locus = () => {
     const plotCaption = cappedShown.length === 0 ? null
         : nShown === 1 || cappedShown.length === nShown ? "Hi-C contacts are shown as measured data; genes are not ranked for this set."
             : `Hi-C contacts are shown as measured data; genes are not ranked for credible set${cappedShown.length === 1 ? "" : "s"} ${cappedShown.map((s) => `#${s.n}`).join(", ")}.`;
+    // the set's warning label (low purity, or the size cap of older exports), e.g. "low purity 0.21 — genes not ranked"
     const cappedNotes = cappedShown.map((s) => {
-        const text = purityLabel(s) || notRankedText(s);
-        return nShown === 1 ? `${text}.` : `Credible set #${s.n} (${s.n_variants.toLocaleString()} variants): ${text.charAt(0).toLowerCase()}${text.slice(1)}.`;
+        const text = setChips(s).find((c) => /genes not ranked/.test(c.text))?.text ?? "genes not ranked";
+        return nShown === 1 ? `${text.charAt(0).toUpperCase()}${text.slice(1)}.` : `Credible set #${s.n}: ${text}.`;
     });
-    // ranked sets shown whose purity could not be assessed or is approximate (multi-ancestry study): a note too
-    const purityNotes = locus.credible_sets.map((s, i) => ({ ...s, n: i + 1 }))
-        .filter((s) => !notRanked(s) && (csFilter === "all" || s.cs_uid === csFilter) && purityNote(s))
-        .map((s) => `${nShown === 1 ? "" : `Credible set #${s.n}: `}${purityNote(s)}.`);
     // number (#1, #2, ...) and lead of each credible set, for the gene table's set column
     const setNo = Object.fromEntries(locus.credible_sets.map((s, i) => [s.cs_uid, { n: i + 1, lead: s.lead_rsid }]));
     const allSets = csFilter === "all" && locus.credible_sets.length > 1;
@@ -251,7 +249,6 @@ const Locus = () => {
                 </label>
             </div>
             {cappedNotes.map((n) => <p key={n} className="phenotype-note capped-set-note">{n}</p>)}
-            {purityNotes.map((n) => <p key={n} className="phenotype-note purity-note">{n}</p>)}
             {showRanking && (
                 <div className="ranking-caption">
                     Genes are ranked by <strong>{rankName}</strong>: {combined
@@ -354,10 +351,9 @@ const Locus = () => {
                     <div key={s.cs_uid} className="credible-set">
                         <button className="credible-set-toggle"
                             onClick={() => setOpenSets({ ...openSets, [s.cs_uid]: !open })}>
-                            {open ? "▾" : "▸"} #{i + 1}: lead {s.lead_rsid} · {s.n_variants.toLocaleString()} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
+                            {open ? "▾" : "▸"} #{i + 1} · lead {s.lead_rsid} · {s.n_variants.toLocaleString()} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
                             {" "}· span {s.span_kb.toFixed(1)} kb{s.nearest_gene ? ` · nearest gene ${s.nearest_gene}` : ""}
-                            {hasFm(s) ? ` · ${fmLabel(s)}` : s.ld_source?.startsWith("UKB 40k") ? " · LD from a 40k UK Biobank subsample" : ""}
-                            {purityLabel(s) ? ` · ${purityLabel(s).charAt(0).toLowerCase()}${purityLabel(s).slice(1)}` : ""}
+                            <SetChips set={s} />
                         </button>
                         {open && (
                             <table className="table phenotype-table">
@@ -384,6 +380,7 @@ const Locus = () => {
                     </div>
                 );
             })}
+            {locus.credible_sets.some((s) => setChips(s).length > 0) && <p className="phenotype-note set-chips-legend">{SET_CHIPS_LEGEND}</p>}
 
             <h2 className="phenotype-h2">3D view</h2>
             <div className="phenotype-toolbar">
