@@ -55,7 +55,9 @@ export const notRankedText = (s) => (hasPurity(s) ? LOW_PURITY_TEXT : CAPPED_TEX
 const fmtPurity = (p) => (typeof p === "number" ? p.toFixed(2) : null);
 // a multi-ancestry study's purity uses the LD of one ancestry (A35 plan, section 11.4) and is marked approximate in
 // its LD source
-const approx = (s) => /approximate/i.test(s?.purity_ld_source || "");
+// a multi-ancestry study's purity is approximate: population "multi-ancestry" in exports with fm_* fields; before
+// them, a purity LD source marked approximate
+const approx = (s) => (s?.fm_method ? s.population === "multi-ancestry" : /approximate/i.test(s?.purity_ld_source || ""));
 
 // how a credible set's purity is shown next to its size, e.g. "purity 0.83", "purity 0.71, approximate (single-
 // ancestry LD for a multi-ancestry study)", "Low-purity credible set (purity 0.21); candidate genes not ranked"; "" when the export has no purity
@@ -71,3 +73,40 @@ export const purityLabel = (s) => {
 
 // the label of a set that needs a note: not ranked, purity not assessable, or approximate purity (multi-ancestry study)
 export const purityNote = (s) => (notRanked(s) || s?.purity_status === "not_assessable" || approx(s) ? purityLabel(s) : "");
+
+// Fine-mapping of a credible set (A36 design, decision 7): fixed fields written by the exports of both tiers, turned
+// into page text here and nowhere else. fm_method SuSiE | ABF | PICS; fm_ld in-sample | out-of-sample | none;
+// fm_ld_source the LD panel; fm_confidence one of four levels (Open Targets' credible-set confidence); fm_flags
+// ';'-separated codes; population EUR | AFR | AMR | EAS | SAS | multi-ancestry. Exports made before these fields have
+// none of them, and the phenotype's `finemapping` text stays the only description.
+export const FM_FLAG_TEXT = {
+    ld_mismatch_abf: "LD mismatch; fine-mapped with ABF",
+    sumstats_not_genome_wide: "summary statistics not genome-wide; fine-mapped with ABF",
+    in_ld_mismatch_abf_locus: "inside an LD-mismatch ABF locus",
+    locus_from_mvp: "locus from MVP fine-mapping",
+    ld_ukb_40k: "LD from a 40k UK Biobank subsample",
+    ld_same_cohort: "UK Biobank LD reference, same cohort as the GWAS",
+    ukb_release_hwe: "contains a variant flagged in the UK Biobank release (LD with an HWE-failing variant)",
+    multi_ancestry_eur_ld: "multi-ancestry study; LD from 1000 Genomes EUR",
+};
+const FM_CONFIDENCE_TEXT = {
+    "SuSiE, in-sample LD": "SuSiE, in-sample LD",
+    "SuSiE, out-of-sample LD": "SuSiE, out-of-sample LD",
+    "ABF, single causal variant": "ABF, single causal variant assumed (approximate; multiple signals may be missed)",
+    "PICS, lead variant and LD": "PICS, lead variant and LD (approximate)",
+};
+export const hasFm = (s) => !!s && s.fm_method !== undefined && s.fm_method !== null;
+export const fmFlags = (s) => String(s?.fm_flags ?? "").split(";").map((f) => f.trim()).filter(Boolean);
+// e.g. "SuSiE, out-of-sample LD (UKB 337k (Broad)); UK Biobank LD reference, same cohort as the GWAS; EUR"
+export const fmLabel = (s) => {
+    if (!hasFm(s)) return "";
+    const conf = FM_CONFIDENCE_TEXT[s.fm_confidence] ?? s.fm_confidence ?? s.fm_method;
+    const ld = s.fm_ld_source ? ` (LD: ${s.fm_ld_source})` : "";
+    const flags = fmFlags(s).map((f) => FM_FLAG_TEXT[f] ?? f);
+    return [`${conf}${ld}`, ...flags, s.population ? `population ${s.population}` : ""].filter(Boolean).join("; ");
+};
+// the PIP column of a set's variant table names the method that gave the PIPs
+export const pipHeader = (s) => `PIP (${hasFm(s) ? s.fm_method : "SuSiE"})`;
+// methods of a phenotype's credible sets, for the phenotype page, e.g. "SuSiE, out-of-sample LD: 40 sets; ABF: 12 sets"
+export const fmSummary = (counts) => Object.entries(counts || {}).sort((a, b) => b[1] - a[1])
+    .map(([k, n]) => `${FM_CONFIDENCE_TEXT[k] ?? k}: ${n.toLocaleString()} set${n === 1 ? "" : "s"}`).join("; ");

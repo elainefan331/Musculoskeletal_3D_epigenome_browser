@@ -253,6 +253,12 @@ router.get("/:id", async (req, res) => {
         for (const t of top) {
             (byLocus[t._id.locus_id] ??= {})[t._id.cell] = { gene: t.gene, score: t.score, used_all_variants: t.used_all_variants === true };
         }
+        // methods of the phenotype's credible sets (exports with fm_* fields), for the page header
+        const fmCounts = {};
+        for (const s of loci.flatMap((l) => l.credible_sets || [])) {
+            if (s.fm_confidence) fmCounts[s.fm_confidence] = (fmCounts[s.fm_confidence] || 0) + 1;
+        }
+        if (Object.keys(fmCounts).length > 0) phenotype.fm_counts = fmCounts;
         for (const l of loci) {
             // credible sets without a gene ranking: low purity, or (exports made before the purity rule) more than
             // 1,000 variants; capped_sets is kept for pages built before the purity rule

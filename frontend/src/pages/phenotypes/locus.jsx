@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import LocusPlotPanel from "../../components/LocusPlotPanel.jsx";
 import IgvLocus from "../../components/IgvLocus.jsx";
-import { CELLS, scoreColor, textColor, notRanked, notRankedText, purityLabel, purityNote, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT } from "./phenotypeShared.js";
+import { CELLS, scoreColor, textColor, notRanked, notRankedText, purityLabel, purityNote, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, hasFm, fmLabel, pipHeader } from "./phenotypeShared.js";
 import BaseScore from "./BaseScore.jsx";
 import "./phenotypes.css";
 
@@ -356,13 +356,13 @@ const Locus = () => {
                             onClick={() => setOpenSets({ ...openSets, [s.cs_uid]: !open })}>
                             {open ? "▾" : "▸"} #{i + 1}: lead {s.lead_rsid} · {s.n_variants.toLocaleString()} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
                             {" "}· span {s.span_kb.toFixed(1)} kb{s.nearest_gene ? ` · nearest gene ${s.nearest_gene}` : ""}
-                            {s.ld_source?.startsWith("UKB 40k") ? " · LD from a 40k UK Biobank subsample" : ""}
+                            {hasFm(s) ? ` · ${fmLabel(s)}` : s.ld_source?.startsWith("UKB 40k") ? " · LD from a 40k UK Biobank subsample" : ""}
                             {purityLabel(s) ? ` · ${purityLabel(s).charAt(0).toLowerCase()}${purityLabel(s).slice(1)}` : ""}
                         </button>
                         {open && (
                             <table className="table phenotype-table">
                                 <thead>
-                                    <tr><th>RSID</th><th>VARIANT (GRCh38)</th><th>PIP (SuSiE)</th>{hasFinemap && <th>PIP (FINEMAP)</th>}<th>MAF</th></tr>
+                                    <tr><th>RSID</th><th>VARIANT (GRCh38)</th><th>{pipHeader(s).toUpperCase()}</th>{hasFinemap && <th>PIP (FINEMAP)</th>}<th>MAF</th></tr>
                                 </thead>
                                 <tbody>
                                     {vs.slice(0, VARIANTS_SHOWN).map((v) => (

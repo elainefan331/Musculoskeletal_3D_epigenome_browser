@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CELLS, T70, T50, scoreColor, textColor, fmtScore, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, CAPPED_TEXT, LOW_PURITY_TEXT } from "./phenotypeShared.js";
+import { CELLS, T70, T50, scoreColor, textColor, fmtScore, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, CAPPED_TEXT, LOW_PURITY_TEXT, fmSummary } from "./phenotypeShared.js";
 import "./phenotypes.css";
 
 const PAGE_SIZE = 25;
@@ -40,7 +40,9 @@ const Phenotype = () => {
             <h1 className="phenotype-h1">{phenotype.name}</h1>
             <p className="phenotype-note">
                 {phenotype.n_loci} loci, {phenotype.n_credible_sets} 95% credible sets. Fine-mapping: {phenotype.finemapping}
-                {" "}(N = {phenotype.finemapping_n?.toLocaleString()}). Locus plots: {phenotype.locus_plot_sumstats}.
+                {" "}(N = {phenotype.finemapping_n?.toLocaleString()}).
+                {phenotype.fm_counts ? ` Credible sets by method: ${fmSummary(phenotype.fm_counts)}.` : ""}
+                {" "}Locus plots: {phenotype.locus_plot_sumstats}.
                 {" "}<a className="phenotype-link" target="_blank" rel="noreferrer"
                     href={`https://msk.hugeamp.org/phenotype.html?phenotype=${phenotype.mskkp_phenotype}`}>
                     View in the Musculoskeletal Knowledge Portal</a>
