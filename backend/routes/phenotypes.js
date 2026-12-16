@@ -3,6 +3,7 @@ import { Phenotype, Locus, CredibleSetVariant, LocusGene, LocusGeneAll, LocusAss
 import ElementGene from "../models/elementGene.js";
 import { PromoterContact } from "../models/hicTables.js";
 import PredictedLink from "../models/predictedLink.js";
+import VariantGeneCislink from "../models/variantGeneCislink.js";
 import { unranked } from "../models/purity.js";
 import fs from "fs";
 import path from "path";
@@ -104,6 +105,32 @@ router.get("/", async (req, res) => {
     }
 });
 
+// CisLink-Extended of each listed gene of a credible set, per cell (A36 design, decision 4): the highest score among the
+// variants the ranking uses (PIP above 0.1, or all variants when the set has none), with that variant; for
+// osteocyte-lineage cells also with the osteoblast's measured marks. { cs_uid: { gene: { <cell>: [score, variant] } } }
+const EXT_CELLS = ["hMSC", "osteoblast", "osteocyte", "osteocyte_obmarks", "myoblast", "myotube"];
+const locusExtended = async (variants, genes) => {
+    const strong = new Set(variants.filter((v) => v.pip > 0.1).map((v) => v.cs_uid));
+    const used = variants.filter((v) => v.pip > 0.1 || !strong.has(v.cs_uid));
+    const sets = {};
+    for (const v of used) (sets[v.variant_hg38] ??= []).push(v.cs_uid);
+    const wanted = new Set(genes.map((g) => `${g.cs_uid}|${g.gene}`));
+    const rows = await VariantGeneCislink.find({ variant_hg38: { $in: Object.keys(sets) }, gene: { $in: [...new Set(genes.map((g) => g.gene))] } },
+        { _id: 0, variant_hg38: 1, gene: 1, ...Object.fromEntries(EXT_CELLS.map((c) => [`ext_${c}`, 1])) }).lean();
+    const out = {};
+    for (const r of rows) {
+        for (const cs of sets[r.variant_hg38]) {
+            if (!wanted.has(`${cs}|${r.gene}`)) continue;
+            const e = ((out[cs] ??= {})[r.gene] ??= {});
+            for (const c of EXT_CELLS) {
+                const s = r[`ext_${c}`];
+                if (s !== undefined && (e[c] === undefined || s > e[c][0])) e[c] = [s, r.variant_hg38];
+            }
+        }
+    }
+    return out;
+};
+
 router.get("/loci/:locusId", async (req, res) => {
     const { locusId } = req.params;
     try {
@@ -124,8 +151,8 @@ router.get("/loci/:locusId", async (req, res) => {
         const ranked = genes.filter((g) => !noRanking.has(g.cs_uid));
         const listed = new Set(ranked.map((g) => `${g.cs_uid}|${g.cell}|${g.gene}`));
         const more_genes = all.filter((g) => !noRanking.has(g.cs_uid) && !listed.has(`${g.cs_uid}|${g.cell}|${g.gene}`));
-        const hic = await locusHic(variants, [...ranked, ...more_genes]);
-        return res.status(200).json({ phenotype, locus, variants, genes: ranked, more_genes, hic });
+        const [hic, extended] = await Promise.all([locusHic(variants, [...ranked, ...more_genes]), locusExtended(variants, [...ranked, ...more_genes])]);
+        return res.status(200).json({ phenotype, locus, variants, genes: ranked, more_genes, hic, extended });
     } catch (error) {
         console.error(error);
         return res.status(500).send("Server error");
