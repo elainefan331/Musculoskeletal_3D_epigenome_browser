@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import IgvVariant from "../../components/IgvVariant";
+import VariantCislink from "./VariantCislink.jsx";
 import { CELLS, purityNote, BASE_MARKS_TEXT } from "../phenotypes/phenotypeShared";
 import BaseScore from "../phenotypes/BaseScore.jsx";
 import "./variants.css";
@@ -389,6 +390,10 @@ const Variants = () => {
             </>
           )}
         </div>
+      )}
+
+      {data && showallele && (data.cislinkScores || []).some((r) => r.variant_hg38 === showallele.variantID) && (
+        <VariantCislink rows={data.cislinkScores.filter((r) => r.variant_hg38 === showallele.variantID)} celltype={celltype} />
       )}
 
       {data && showallele && (

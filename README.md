@@ -29,6 +29,23 @@ loci → 95% credible sets → predicted target genes (CisLink-Base) in the five
 - The locus page's IGV view reads its gene track from `frontend/public/igv/annotation/gencode_v29_protein_coding_genes.bed.gz`
   on the server (one row per protein-coding gene, GENCODE v29; made by `phenotype_search/scripts/gene_track_bed.py`).
 
+## Per-variant CisLink scores
+
+The variant page's "CisLink scores of this variant" table and `/v1/variants/:id` (`cislinkScores`) read the
+collection named by `CISLINK_VARIANT_COLLECTION` (default `variant_gene_cislink`): CisLink-Base and CisLink-Extended of
+every credible-set variant for every protein-coding gene within 1 Mb, five cell types, from
+`MSK_browser/data/phenotype_search/variant_gene_scores.tsv.gz`. Load a new version into a new collection, check it,
+then switch:
+
+```bash
+df -h /                       # about 140 bytes per row stored, plus indexes (5M rows: < 1 GB)
+cd backend && node scripts/import_variant_gene_cislink.js /path/to/variant_gene_scores.tsv.gz variant_gene_cislink_v1
+# prints document count and sizes; "checks passed" = rows and non-empty values per column match the file
+# then set CISLINK_VARIANT_COLLECTION=variant_gene_cislink_v1 in backend/.env and restart the backend
+```
+
+The script refuses to load into an existing collection, so the one in use is never changed in place.
+
 ## License
 
 Code: MIT (`LICENSE`; the website's frontend and backend). Data: CC BY 4.0 for the atlas's own outputs; third-party

@@ -22,6 +22,10 @@ export const db_URI = `mongodb://${db_user}:${db_password}@${MONGO_URI}/${db_nam
 // until the new one has been checked.
 export const VARIANT_COLLECTION = process.env.VARIANT_COLLECTION || "variant";
 
+// Collection of the per-variant CisLink scores (A36 section 4), loaded the same way: a new versioned collection
+// (variant_gene_cislink_v1, _v2, ...) by scripts/import_variant_gene_cislink.js, checked, then selected here.
+export const CISLINK_VARIANT_COLLECTION = process.env.CISLINK_VARIANT_COLLECTION || "variant_gene_cislink";
+
 // Frontend Configuration
 export const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
 
