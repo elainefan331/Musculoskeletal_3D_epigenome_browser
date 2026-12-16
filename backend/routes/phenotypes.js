@@ -3,6 +3,7 @@ import { Phenotype, Locus, CredibleSetVariant, LocusGene, LocusGeneAll, LocusAss
 import ElementGene from "../models/elementGene.js";
 import { PromoterContact } from "../models/hicTables.js";
 import PredictedLink from "../models/predictedLink.js";
+import { attachObmarks } from "../models/osteocyteObmarks.js";
 import { unranked } from "../models/purity.js";
 import fs from "fs";
 import path from "path";
@@ -177,8 +178,10 @@ router.get("/loci/:locusId/elements", async (req, res) => {
             PredictedLink.find(window,
                 { _id: 0, gene: 1, tss: 1, el_start: 1, el_end: 1, extended_percentile: 1, extended_rank_in_gene: 1, n_elements_of_gene: 1, hic_status: 1 }).lean(),
         ]);
+        await attachObmarks(cell, predictedRows.map((r) => Object.assign(r, { chr: window.chr })));
         const predicted = predictedRows.map((r) => ({ gene: r.gene, tss: r.tss, start: r.el_start, end: r.el_end,
-            extended_percentile: r.extended_percentile, extended_rank_in_gene: r.extended_rank_in_gene, n_elements_of_gene: r.n_elements_of_gene, hic_status: r.hic_status }));
+            extended_percentile: r.extended_percentile, extended_rank_in_gene: r.extended_rank_in_gene, n_elements_of_gene: r.n_elements_of_gene, hic_status: r.hic_status,
+            ...(r.obmarks ? { obmarks: r.obmarks } : {}) }));
         const elements = {};
         const interactions = [];
         for (const r of rows) {

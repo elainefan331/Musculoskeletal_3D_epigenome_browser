@@ -4,6 +4,7 @@ import Disease2variant from "../models/disease2variant.js";
 import VariantModel, { variantShape, toApiVariant } from "../models/variant.js";
 import ElementGene from "../models/elementGene.js";
 import PredictedLink from "../models/predictedLink.js";
+import { attachObmarks, ObmarksOnly } from "../models/osteocyteObmarks.js";
 import { CredibleSetVariant } from "../models/phenotypeSearch.js";
 import { loopsIn } from "./hic.js";
 import path from "path";
@@ -115,6 +116,12 @@ router.get("/:id/elements", async (req, res) => {
       PredictedLink.find({ gene: req.params.id, cell: celltype }, fields).lean(),
     ]);
     const elements = [...measured, ...predicted.map((p) => ({ ...p, class: "predicted" }))];
+    // osteocyte-lineage: the values with the osteoblast's measured marks and the ◇ marker of each pair (A36), and the
+    // links that reach the top 2% only with those marks (listed apart on the gene page)
+    await attachObmarks(celltype, elements.map((e) => Object.assign(e, { gene: req.params.id })));
+    for (const e of elements) delete e.gene;
+    const obmarksOnly = celltype === "Osteocyte"
+      ? await ObmarksOnly.find({ gene: req.params.id }, { _id: 0, gene: 0 }).sort({ extended_percentile_obmarks: -1 }).lean() : [];
     const { n_tss, n_promoter_bins } = elements[0] || {};
     for (const e of elements) {
       delete e.n_tss;
@@ -148,7 +155,7 @@ router.get("/:id/elements", async (req, res) => {
       const range = await igvRange(celltype, gene);
       loops = await loopsIn(celltype, `chr${gene.Chr}`, range.locusStart, range.locusEnd, true);
     }
-    return res.status(200).json({ counts, n_tss, n_promoter_bins, elements, loops });
+    return res.status(200).json({ counts, n_tss, n_promoter_bins, elements, loops, obmarksOnly });
   } catch (error) {
     return res.status(500).send("Sever error");
   }

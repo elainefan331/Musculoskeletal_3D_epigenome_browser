@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { LocusPlot } from "locusplot";
+import { obmarksTitle } from "../pages/phenotypes/phenotypeShared.js";
 
 // Regional association plot of one locus (locusplot): -log10 p coloured by r2 to the locus lead, credible-set PIPs,
 // tracks of the chosen cell type (candidate elements and their Hi-C interactions with promoters) and genes.
@@ -96,9 +97,9 @@ const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, s
                 colors: { "CisLink-predicted link": "#9a9a9a" },
                 arcs: tracks.predicted.filter((a) => allArcs || near(a)).map((a) => ({
                     from: a.tss, to: [a.start, a.end], gene: a.gene, group: "CisLink-predicted link",
-                    percentile: a.extended_percentile, rank: a.extended_rank_in_gene, n: a.n_elements_of_gene,
+                    percentile: a.extended_percentile, rank: a.extended_rank_in_gene, n: a.n_elements_of_gene, obmarks: a.obmarks,
                 })),
-                renderTooltip: (a) => <><strong>{a.gene}</strong> – element (CisLink-predicted link)<br />CisLink-Extended percentile {a.percentile?.toFixed(1)}<br />rank {a.rank} of {a.n} elements of the gene<br />no significant Hi-C interaction</>,
+                renderTooltip: (a) => <><strong>{a.gene}</strong> – element (CisLink-predicted link)<br />CisLink-Extended percentile {a.percentile?.toFixed(1)}<br />rank {a.rank} of {a.n} elements of the gene<br />no significant Hi-C interaction{a.obmarks ? <><br />{obmarksTitle(a.obmarks)}</> : null}</>,
                 onClick: onGeneClick ? (a) => onGeneClick(a.gene) : undefined,
             }]),
         ];

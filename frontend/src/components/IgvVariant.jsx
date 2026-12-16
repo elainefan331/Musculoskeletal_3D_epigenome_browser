@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import igv from "igv";
 import { signalTracks, rnaTracks, geneTrack, ccreTrack, loopTrack, ARC } from "./igvTracks";
+import { obmarksTitle } from "../pages/phenotypes/phenotypeShared.js";
 
 // Genome view of a variant in one cell type: the Hi-C interactions between its candidate element (or its 5-kb bin)
 // and gene promoters, CisLink-predicted links of its element (grey, separate track), chromatin loops, the variant, its
@@ -25,7 +26,7 @@ const IgvVariant = ({ variant, celltype, cellLabel, data }) => {
                 chr, start: Math.min(tss - 1, s), end: Math.max(tss, e),
                 chr1: chr, start1: s, end1: e, chr2: chr, start2: tss - 1, end2: tss,
                 value: g.class === "predicted" ? g.extended_percentile : g.hic_ratio,
-                name: g.class === "predicted" ? `${g.gene}: CisLink-Extended percentile ${g.extended_percentile}; no significant Hi-C interaction`
+                name: g.class === "predicted" ? `${g.gene}: CisLink-Extended percentile ${g.extended_percentile}; no significant Hi-C interaction${g.obmarks ? `. ${obmarksTitle(g.obmarks)}` : ""}`
                     : `${g.gene}: observed/expected ${g.hic_ratio}; q ${g.q}`,
             };
         }).sort((a, b) => a.start - b.start);
