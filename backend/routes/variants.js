@@ -2,7 +2,7 @@ import express from "express";
 import VariantModel, { variantShape, toApiVariant, VARIANT_FIELDS, VARIANT_CELL } from "../models/variant.js";
 import Api_category from "../models/api_category.js";
 import { CredibleSetVariant, LocusGene, Locus, Phenotype } from "../models/phenotypeSearch.js";
-import { unranked, PURITY_FIELDS } from "../models/purity.js";
+import { unranked, PURITY_FIELDS, FM_FIELDS } from "../models/purity.js";
 import VariantGeneCislink from "../models/variantGeneCislink.js";
 import { CELLTYPES, elementPairsAt, predictedAt, binContactsAt, loopsIn, nearestTss } from "./hic.js";
 
@@ -369,12 +369,12 @@ router.get("/:id", async (req, res) => {
     // locus's set list
     if (credibleSets.length > 0) {
       const loci = await Locus.find({ locus_id: { $in: [...new Set(credibleSets.map((c) => c.locus_id))] } },
-        { _id: 0, "credible_sets.cs_uid": 1, ...Object.fromEntries(PURITY_FIELDS.map((f) => [`credible_sets.${f}`, 1])) }).lean();
+        { _id: 0, "credible_sets.cs_uid": 1, ...Object.fromEntries([...PURITY_FIELDS, ...FM_FIELDS].map((f) => [`credible_sets.${f}`, 1])) }).lean();
       const sets = new Map(loci.flatMap((l) => l.credible_sets || []).map((s) => [s.cs_uid, s]));
       for (const c of credibleSets) {
         const s = sets.get(c.cs_uid);
         if (!s) continue;
-        for (const f of PURITY_FIELDS) if (s[f] !== undefined) c[f] = s[f];
+        for (const f of [...PURITY_FIELDS, ...FM_FIELDS]) if (s[f] !== undefined) c[f] = s[f];
         c.unranked = unranked(s);
       }
     }

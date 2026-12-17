@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CELLS, T70, T50, scoreColor, textColor, fmtScore, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, CAPPED_TEXT, LOW_PURITY_TEXT } from "./phenotypeShared.js";
+import { CELLS, T70, T50, scoreColor, textColor, fmtScore, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, CAPPED_SHORT, LOW_PURITY_TEXT, fmSummary, SET_CHIPS_LEGEND, variantName } from "./phenotypeShared.js";
+import VariantLink from "./VariantLink.jsx";
 import "./phenotypes.css";
 
 const PAGE_SIZE = 25;
@@ -25,7 +26,7 @@ const Phenotype = () => {
         if (!data) return [];
         const q = filter.trim().toUpperCase();
         if (!q) return data.loci;
-        return data.loci.filter((l) => l.lead_rsid?.toUpperCase().includes(q)
+        return data.loci.filter((l) => variantName(l.lead_rsid, l.lead_variant_hg38).toUpperCase().includes(q)
             || l.candidate_genes.some((g) => g.toUpperCase() === q || (q.length > 2 && g.toUpperCase().startsWith(q))));
     }, [data, filter]);
 
@@ -40,7 +41,9 @@ const Phenotype = () => {
             <h1 className="phenotype-h1">{phenotype.name}</h1>
             <p className="phenotype-note">
                 {phenotype.n_loci} loci, {phenotype.n_credible_sets} 95% credible sets. Fine-mapping: {phenotype.finemapping}
-                {" "}(N = {phenotype.finemapping_n?.toLocaleString()}). Locus plots: {phenotype.locus_plot_sumstats}.
+                {" "}(N = {phenotype.finemapping_n?.toLocaleString()}).
+                {phenotype.fm_counts ? <>{" "}<span title={SET_CHIPS_LEGEND}>Credible sets by method: {fmSummary(phenotype.fm_counts)}.</span></> : ""}
+                {" "}Locus plots: {phenotype.locus_plot_sumstats}.
                 {" "}<a className="phenotype-link" target="_blank" rel="noreferrer"
                     href={`https://msk.hugeamp.org/phenotype.html?phenotype=${phenotype.mskkp_phenotype}`}>
                     View in the Musculoskeletal Knowledge Portal</a>
@@ -74,14 +77,14 @@ const Phenotype = () => {
                             <tr key={l.locus_id}>
                                 <td><Link className="phenotype-link" to={`/loci/${l.locus_id}`}>{l.locus_id}</Link></td>
                                 <td>{l.chrom}:{l.start.toLocaleString()}-{l.end.toLocaleString()}</td>
-                                <td>{l.lead_rsid}</td>
+                                <td><VariantLink rsid={l.lead_rsid} id={l.lead_variant_hg38} chrom={l.chrom} pos={l.lead_pos38} /></td>
                                 <td>{l.top_log_pvalue?.toFixed(1)}</td>
                                 <td>{l.n_credible_sets}</td>
                                 {(l.unranked_sets ?? l.capped_sets) > 0 && (l.unranked_sets ?? l.capped_sets) === l.n_credible_sets && Object.keys(l.top_genes).length === 0
                                     ? (() => {
                                         // every credible set of the locus is without a gene ranking: low purity (or the
                                         // size cap of exports made before the purity rule)
-                                        const text = l.low_purity_sets > 0 ? LOW_PURITY_TEXT : CAPPED_TEXT;
+                                        const text = l.low_purity_sets > 0 ? LOW_PURITY_TEXT : CAPPED_SHORT;
                                         return <td colSpan={CELLS.length} className="capped-set-note" title={text}>{text}</td>;
                                     })()
                                     : CELLS.map((c) => {

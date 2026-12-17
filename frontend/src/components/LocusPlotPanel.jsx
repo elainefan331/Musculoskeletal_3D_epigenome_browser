@@ -12,6 +12,11 @@ import { LocusPlot } from "locusplot";
 const BIN = 5000;   // resolution of the Hi-C interaction calls
 const PRINT = { widthMm: 170 };   // downloads: 170 mm wide (journal full width), white background; PNG at 300 dpi
 
+// the locus lead is not in the LD panel, so r² is not available (no stand-in reference)
+export const r2Unavailable = (assoc) => !!assoc && (assoc.r2_status === "lead_not_in_panel"
+    || (assoc.ld_ref_pos !== undefined && assoc.ld_ref_pos !== null && assoc.ld_ref_pos !== assoc.lead_pos)
+    || (assoc.r2 || []).every((r) => r === null || r === undefined));
+
 const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, selectedSet = "all", tracks, cellLabel, topGenes, fileName, exportTitle, caption, onVariantClick, onGeneClick }) => {
     const [allArcs, setAllArcs] = useState(false);
     // a download is drawn with a title and arc labels (both left out on screen, where tooltips give the values):
@@ -39,18 +44,21 @@ const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, s
         return m;
     }, [csVariants, setNumber]);
 
+    // r² is shown only to the locus lead itself: when the lead is not in the LD panel (r2_status, or in older exports an
+    // r² reference that is another variant) the points are not coloured and the caption says so
+    const noR2 = r2Unavailable(assoc);
     const variants = useMemo(() => assoc.pos.map((p, i) => ({
         pos: p,
         // the normalised variantID, the same as in the credible sets and the variant annotation
         id: assoc.variant ? assoc.variant[i] : `${assoc.chrom}:${p}_${assoc.nea[i]}/${assoc.ea[i]}`,
         label: String(assoc.rsid[i]).startsWith("rs") ? assoc.rsid[i] : undefined,
         logP: assoc.log_pvalue[i],
-        r2: assoc.r2[i],
+        r2: noR2 ? null : assoc.r2[i],
         pip: assoc.pip[i],
-        ref: p === assoc.ld_ref_pos,
+        ref: p === assoc.lead_pos,
         // set membership is drawn for variants that have a PIP in the plotted data
         cs: assoc.pip[i] !== null && assoc.variant && setOf.has(assoc.variant[i]) ? setOf.get(assoc.variant[i]) : undefined,
-    })), [assoc, setOf]);
+    })), [assoc, setOf, noR2]);
 
     const sets = useMemo(() => (credibleSets || []).map((c, i) => (
         { id: i + 1, label: `#${i + 1} (${c.n_variants} variant${c.n_variants === 1 ? "" : "s"})` }
@@ -132,6 +140,8 @@ const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, s
                 chrom={assoc.chrom} start={win?.start ?? assoc.start} end={win?.end ?? assoc.end} build="GRCh38"
                 variants={variants} genes={plotGenes}
                 credibleSets={sets} labelLeadVariants
+                // the r² reference is the locus lead (same wording as the locus page caption); locusplot 0.3.5
+                ldLegendTitle="r² to locus lead"
                 tracks={plotTracks} highlightGenes={topGenes}
                 title={exporting ? exportTitle : undefined}
                 fileName={fileName}
