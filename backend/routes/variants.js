@@ -3,6 +3,7 @@ import VariantModel, { variantShape, toApiVariant, VARIANT_FIELDS, VARIANT_CELL 
 import Api_category from "../models/api_category.js";
 import { CredibleSetVariant, LocusGene, Locus, Phenotype } from "../models/phenotypeSearch.js";
 import { unranked, PURITY_FIELDS, FM_FIELDS } from "../models/purity.js";
+import VariantGeneCislink from "../models/variantGeneCislink.js";
 import { CELLTYPES, elementPairsAt, predictedAt, binContactsAt, loopsIn, nearestTss } from "./hic.js";
 
 const router = express.Router();
@@ -354,13 +355,15 @@ router.get("/:id", async (req, res) => {
     const chr = `chr${variant[0].chr}`;
     const pos = variant[0].pos;
     const variantIDs = variant.map((v) => v.variantID);
-    const [genes, credibleSets, loops] = await Promise.all([
+    // CisLink-Base and CisLink-Extended of the variant (credible-set variants only) for every gene within 1 Mb, all cells
+    const [genes, credibleSets, loops, cislinkScores] = await Promise.all([
       linkedGenes(celltype, chr, pos, variantIDs),
       CredibleSetVariant.find(
         { variant_hg38: { $in: variantIDs } },
         { _id: 0, phenotype_id: 1, locus_id: 1, cs_uid: 1, cs_id: 1, pip: 1, rsid: 1, variant_hg38: 1 }
       ).sort({ pip: -1 }).lean(),
       loopsIn(celltype, chr, pos - 1, pos),
+      VariantGeneCislink.find({ variant_hg38: { $in: variantIDs } }, { _id: 0, __v: 0 }).lean(),
     ]);
     // whether each credible set has a gene ranking (purity, or the size cap of older exports) and its purity, from the
     // locus's set list
@@ -391,7 +394,7 @@ router.get("/:id", async (req, res) => {
     const padding = points.length > 1 ? 10000 : 50000;
     const igv = { start: Math.max(1, Math.min(...points) - padding), end: Math.max(...points) + padding };
     const igvLoops = await loopsIn(celltype, chr, igv.start, igv.end, true);
-    return res.status(200).json({ variant, chr, pos, credibleSets, element, genes, loops, igv, igvLoops });
+    return res.status(200).json({ variant, chr, pos, credibleSets, element, genes, loops, igv, igvLoops, cislinkScores });
   } catch (error) {
     console.log(error.message);
     return res.status(500).send("Server error");
