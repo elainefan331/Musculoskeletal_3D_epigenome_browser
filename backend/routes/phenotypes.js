@@ -208,9 +208,13 @@ router.get("/loci/:locusId/assoc", async (req, res) => {
     }
 });
 
-// GRCh38 position of a locus's lead: that of the credible set whose lead has the largest chi-square (loci.tsv has no
-// position; needed to name a lead that has neither an rsID nor a normalised ID)
+// GRCh38 position of a locus's lead (needed to name a lead that has neither an rsID nor a normalised ID): loci.tsv's
+// lead_pos38, else the position in the lead's chr-pos-ref-alt ID, else (older exports, where the locus lead was a set
+// lead) that of the credible set whose lead has the largest chi-square
 const leadPos = (l) => {
+    if (typeof l.lead_pos38 === "number") return l.lead_pos38;
+    const m = /^(?:chr)?[0-9XYM]+-(\d+)-/.exec(String(l.lead_variant_hg38 ?? ""));
+    if (m) return Number(m[1]);
     const s = (l.credible_sets || []).filter((x) => typeof x.lead_pos38 === "number")
         .sort((a, b) => (b.lead_chisq_marginal ?? 0) - (a.lead_chisq_marginal ?? 0))[0];
     return s?.lead_pos38;
