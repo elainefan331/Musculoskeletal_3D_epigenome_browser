@@ -89,6 +89,11 @@ export const geneTrack = {
     displayMode: "EXPANDED", color: "rgb(0, 0, 150)", height: 90,
 };
 
+// The data tracks of one cell type, the same in every genome view of the site (gene, variant and locus pages): signal
+// tracks, RNA-seq where the cell type has it, and ENCODE cCREs. One list, so that names, observed/predicted labels,
+// sources and files cannot differ between pages.
+export const cellTracks = (cell, label = cell) => [...signalTracks(cell, label), ...rnaTracks(cell, label), ccreTrack];
+
 export const ccreTrack = {
     name: "ENCODE cCREs", type: "annotation", format: "bb", url: `${API}/public/igv/encodeCcreCombined.bb`, displayMode: "EXPANDED",
 };

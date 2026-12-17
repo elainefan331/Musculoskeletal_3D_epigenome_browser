@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import igv from "igv";
-import { signalTracks, rnaTracks, geneTrack, ccreTrack, loopTrack, ARC } from "./igvTracks";
+import { cellTracks, geneTrack, loopTrack, ARC } from "./igvTracks";
 import { obmarksTitle } from "../pages/phenotypes/phenotypeShared.js";
 
 // Genome view of a variant in one cell type: the Hi-C interactions between its candidate element (or its 5-kb bin)
@@ -62,7 +62,7 @@ const IgvVariant = ({ variant, celltype, cellLabel, data }) => {
                     features: [{ chr, start: element.el_start, end: element.el_end, name: "candidate element" }],
                 }] : []),
                 geneTrack,
-                ...[...signalTracks(celltype, label), ...rnaTracks(celltype, label), ccreTrack].map((t) => ({ ...t, height: 50 })),
+                ...cellTracks(celltype, label).map((t) => ({ ...t, height: 50 })),
             ],
         };
         igv.createBrowser(div, options)

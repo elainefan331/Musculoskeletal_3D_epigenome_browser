@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import igv from 'igv';
-import { signalTracks, geneTrack, ccreTrack, loopTrack, ARC } from './igvTracks';
+import { cellTracks, geneTrack, loopTrack, ARC } from './igvTracks';
 import { obmarksTitle } from "../pages/phenotypes/phenotypeShared.js";
 
 // Genome view of a gene in one cell type: distal cis-regulatory interactions of its promoters, CisLink-predicted links
@@ -37,7 +37,7 @@ const IgvGene = ({gene, celltype, cellLabel, Igvrange, elements, loops}) => {
         const elementFeatures = (elements || []).map((e) => ({
             chr: e.chr, start: e.el_start, end: e.el_end, name: e.class, color: elementColor[e.class],
         })).sort((a, b) => a.start - b.start);
-        const signal = [...signalTracks(celltype, label), ccreTrack];
+        const signal = cellTracks(celltype, label);
         const options = {
             genome: "hg38",
             locus: locus,
