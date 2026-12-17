@@ -140,6 +140,8 @@ const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, s
                 chrom={assoc.chrom} start={win?.start ?? assoc.start} end={win?.end ?? assoc.end} build="GRCh38"
                 variants={variants} genes={plotGenes}
                 credibleSets={sets} labelLeadVariants
+                // the r² reference is the locus lead (same wording as the locus page caption); locusplot 0.3.5
+                ldLegendTitle="r² to locus lead"
                 tracks={plotTracks} highlightGenes={topGenes}
                 title={exporting ? exportTitle : undefined}
                 fileName={fileName}
