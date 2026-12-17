@@ -188,11 +188,14 @@ D["phenotypes"] = {
 }
 D["loci"] = {
     "phenotype_id": ("string", "phenotype"), "locus_id": ("string", "locus identifier"), "chrom": ("string", "chromosome"),
-    "start": ("integer", "first credible-set lead variant position, 1-based"), "end": ("integer", "last credible-set lead variant position, 1-based"),
+    "start": ("integer", "first position of the locus's credible-set variants, 1-based"),
+    "end": ("integer", "last position of the locus's credible-set variants, 1-based"),
     "n_credible_sets": ("integer", "credible sets merged into the locus (leads within 1 Mb)"),
     "region": ("string", "fine-mapping region (chr:start-end)"),
-    "lead_variant_hg38": ("string", "lead variant chr-pos-ref-alt as written by the fine-mapping"),
-    "lead_rsid": ("string", "rsID of the lead variant"), "lead_chisq_marginal": ("float", "marginal chi-square of the lead variant"),
+    "lead_variant_hg38": ("string", "locus lead chr-pos-ref-alt: the lowest-p variant within start-end in the summary "
+                                    "statistics of the locus plot (PICS phenotypes: the credible-set lead with the largest chi-square)"),
+    "lead_rsid": ("string", "rsID of the locus lead"),
+    "lead_log_pvalue": ("float", "-log10 p of the locus lead in those summary statistics"), "lead_chisq_marginal": ("float", "marginal chi-square of the lead variant"),
 }
 CS_COLS = {
     "phenotype_id": ("string", "phenotype"), "cs_uid": ("string", "credible-set identifier (phenotype|region|set)"),

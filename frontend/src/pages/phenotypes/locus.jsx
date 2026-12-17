@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import LocusPlotPanel from "../../components/LocusPlotPanel.jsx";
+import LocusPlotPanel, { r2Unavailable } from "../../components/LocusPlotPanel.jsx";
 import IgvLocus from "../../components/IgvLocus.jsx";
 import { CELLS, scoreColor, textColor, notRanked, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, pipHeader, setChips, SET_CHIPS_LEGEND, variantName, positionName } from "./phenotypeShared.js";
 import VariantLink from "./VariantLink.jsx";
@@ -196,7 +196,11 @@ const Locus = () => {
 
             <h2 className="phenotype-h2">Regional association</h2>
             <p className="phenotype-note">
-                Colour: r² to the lead variant (1000 Genomes EUR, for display); marker shape: credible set. Second panel:
+                Locus lead: the variant with the lowest p in the summary statistics drawn here, within the span of the
+                locus&apos;s credible sets (named in the header with its −log10 p; each credible set also has its own lead).
+                Colour: r² to the locus lead (1000 Genomes EUR, for display)
+                {assoc && r2Unavailable(assoc) ? <strong> — the lead is not in the LD panel, so r² is not available and the points are grey</strong> : null};
+                marker shape: credible set. Second panel:
                 posterior inclusion probability (PIP) of credible-set variants. Tracks: candidate elements of {cell.label}{" "}
                 that are linked to a gene, and their significant Hi-C interactions with promoters. Genes ranked first for a
                 credible set in {cell.label} are in red. Drag to pan; use the buttons, a double-click, the keyboard, or
