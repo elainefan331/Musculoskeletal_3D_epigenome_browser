@@ -193,11 +193,14 @@ D["loci"] = {
     "n_credible_sets": ("integer", "credible sets merged into the locus (leads within 1 Mb)"),
     "region": ("string", "fine-mapping region (chr:start-end)"),
     "lead_variant_hg38": ("string", "locus lead chr-pos-ref-alt: the lowest-p variant within start-end in the summary "
-                                    "statistics of the locus plot (PICS phenotypes: the credible-set lead with the largest chi-square)"),
+                                    "statistics of the locus plot, else the credible-set lead with the largest chi-square (see lead_source)"),
     "lead_rsid": ("string", "rsID of the locus lead"),
     "lead_pos38": ("integer", "GRCh38 position of the locus lead"),
     "lead_log_pvalue": ("float", "-log10 p of the locus lead in those summary statistics"),
     "lead_chisq_marginal": ("float", "z² of the locus lead in the plotted summary statistics (PICS: the set lead's statistic)"),
+    "lead_source": ("string", "how the locus lead was chosen: plotted_min_p (lowest p of the plotted summary statistics "
+                              "within start-end); set_lead_no_plotted_variant_in_bounds (no plotted variant within start-end: "
+                              "the credible-set lead with the largest chi-square); set_lead_no_plot (no locus plot, e.g. PICS)"),
 }
 CS_COLS = {
     "phenotype_id": ("string", "phenotype"), "cs_uid": ("string", "credible-set identifier (phenotype|region|set)"),
