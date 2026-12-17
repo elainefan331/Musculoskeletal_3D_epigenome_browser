@@ -18,7 +18,8 @@ const Locus = () => {
     const [params] = useSearchParams();
     const navigate = useNavigate();
     const [data, setData] = useState(null);
-    const [assoc, setAssoc] = useState(null);
+    // undefined while loading; null when the phenotype has no locus-plot data (Tier 2 PICS terms: lead variants only)
+    const [assoc, setAssoc] = useState(undefined);
     const [plotGenes, setPlotGenes] = useState([]);
     const [plotTracks, setPlotTracks] = useState(null);
     const [error, setError] = useState("");
@@ -210,7 +211,10 @@ const Locus = () => {
                     exportTitle={`${phenotype.name}, ${locus.locus_id}, ${cell.label}${csFilter === "all" ? "" : `, credible set #${locus.credible_sets.findIndex((c) => c.cs_uid === csFilter) + 1}`}`}
                     onVariantClick={toVariant} onGeneClick={(g) => navigate(`/genes/${g}?celltype=${cell.igv}`)}
                 />
-            ) : <p>Loading the locus plot...</p>}
+            ) : assoc === null ? <p className="phenotype-note">No regional association plot for this locus
+                {locus.credible_sets.length > 0 && locus.credible_sets.every((s) => s.fm_method === "PICS")
+                    ? ": the phenotype has no genome-wide summary statistics in the atlas (fine-mapped from its lead variants with PICS)" : ""};
+                its credible sets and candidate genes are shown below.</p> : <p>Loading the locus plot...</p>}
             {plotWindow && (plotWindow.widened || plotWindow.outside.length > 0) ? (
                 <p className="phenotype-note">
                     {plotWindow.widened ? "The window is widened beyond the association data to show the genes the evidence points to. " : ""}

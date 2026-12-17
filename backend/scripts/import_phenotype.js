@@ -64,10 +64,13 @@ for (const M of [Phenotype, Locus, CredibleSetVariant, LocusGene, LocusGeneAll, 
     await M.deleteMany({ phenotype_id: id });
 }
 
-// locus plot data: one JSON per locus; the locus table takes its top -log10 p from it
+// locus plot data: one JSON per locus; the locus table takes its top -log10 p from it. A phenotype without it (Tier 2
+// PICS terms, which have only lead variants) has no locus plot; its top -log10 p then comes from p_marginal of the
+// credible-set variants (below).
 const assoc = [];
 const topLogP = {};
-for await (const line of readline.createInterface({ input: fs.createReadStream(path.join(dir, "locus_assoc.jsonl")) })) {
+const assocFile = path.join(dir, "locus_assoc.jsonl");
+for await (const line of fs.existsSync(assocFile) ? readline.createInterface({ input: fs.createReadStream(assocFile) }) : []) {
     const a = JSON.parse(line);
     if (!Array.isArray(a.variant_norm)) throw new Error("locus_assoc.jsonl: no variant_norm; give the export_norm/ directory");
     const { variant_norm, ...rest } = a;
@@ -75,6 +78,24 @@ for await (const line of readline.createInterface({ input: fs.createReadStream(p
     topLogP[a.locus_id] = Math.max(...a.log_pvalue);
 }
 
+// -log10 of the two-sided normal p for |z|: erfc(z / sqrt 2) with the Numerical Recipes erfcc approximation (fractional
+// error below 1.2e-7 everywhere), computed in logs so that large z do not underflow
+const log10TwoSidedP = (z) => {
+    const x = z / Math.SQRT2;
+    const s = 1 / (1 + 0.5 * x);
+    const lnErfc = Math.log(s) - x * x - 1.26551223 + s * (1.00002368 + s * (0.37409196 + s * (0.09678418 + s * (-0.18628806
+        + s * (0.27886807 + s * (-1.13520398 + s * (1.48851587 + s * (-0.82215223 + s * 0.17087277))))))));
+    return -lnErfc / Math.LN10;
+};
+const variantRows = await readTsv("credible_sets.tsv");
+if (!fs.existsSync(assocFile)) {
+    for (const v of variantRows) {
+        // -log10 p from p_marginal, else from z_marginal or chisq_marginal (1 df) as a two-sided normal tail
+        const z = typeof v.z_marginal === "number" ? Math.abs(v.z_marginal) : typeof v.chisq_marginal === "number" ? Math.sqrt(v.chisq_marginal) : null;
+        const lp = typeof v.p_marginal === "number" && v.p_marginal > 0 ? -Math.log10(v.p_marginal) : z === null ? null : log10TwoSidedP(z);
+        if (lp !== null) topLogP[v.locus_id] = Math.max(topLogP[v.locus_id] ?? 0, lp);
+    }
+}
 const sets = (await readTsv("credible_set_summary.tsv")).map((s) => normalised(s, "lead_variant_hg38", "credible_set_summary.tsv"));
 const setsByLocus = {};
 for (const s of sets) {
@@ -86,7 +107,7 @@ const loci = (await readTsv("loci.tsv")).map((l) => normalised(l, "lead_variant_
     top_log_pvalue: topLogP[l.locus_id] ?? null,
     credible_sets: (setsByLocus[l.locus_id] || []).sort((a, b) => b.max_pip - a.max_pip),
 }));
-const variants = (await readTsv("credible_sets.tsv"))
+const variants = variantRows
     .map((v) => normalised(normalised(v, "variant_hg38", "credible_sets.tsv"), "pos38", "credible_sets.tsv"))
     .map((v) => ({ ...v, phenotype_id: id }));
 const genes = (await readTsv("locus_genes.tsv")).map((g) => ({ ...normalised(g, "driver_variant", "locus_genes.tsv"), phenotype_id: id }));
