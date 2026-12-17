@@ -81,6 +81,13 @@ const About = () => {
 
       <h2 className="about-subheader">Interpreting the results</h2>
       <p className="about-content">
+        Each credible set states how it was fine-mapped, in four levels as in Open Targets: SuSiE with in-sample LD
+        (eBMD from the UK Biobank fine-mapping release; Million Veteran Program sets), SuSiE with out-of-sample LD (the
+        atlas&apos;s own SuSiE, with UK Biobank or pan-UK Biobank LD), ABF (a single causal variant assumed;
+        approximate) and PICS (lead variant and LD; approximate). Flags such as &ldquo;LD mismatch; fine-mapped with
+        ABF&rdquo; and the population are shown with the set.
+      </p>
+      <p className="about-content">
         Two CisLink models score variant–gene and element–gene pairs. <strong>CisLink-Base</strong> uses
         open chromatin, Hi-C contacts and distance; it needs no histone marks, so it is available alike in every cell
         type, and the atlas ranks candidate genes with it (CisLink-Base × PoPS, or × PIP for phenotypes without PoPS
