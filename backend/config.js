@@ -22,6 +22,10 @@ export const db_URI = `mongodb://${db_user}:${db_password}@${MONGO_URI}/${db_nam
 // until the new one has been checked.
 export const VARIANT_COLLECTION = process.env.VARIANT_COLLECTION || "variant";
 
+// Collection of the per-variant CisLink scores (A36 section 4), loaded the same way: a new versioned collection
+// (variant_gene_cislink_v1, _v2, ...) by scripts/import_variant_gene_cislink.js, checked, then selected here.
+export const CISLINK_VARIANT_COLLECTION = process.env.CISLINK_VARIANT_COLLECTION || "variant_gene_cislink";
+
 // Osteocyte-lineage CisLink-Extended with the osteoblast's measured marks (A36): loaded into new collections by
 // scripts/import_osteocyte_obmarks.js and selected here.
 export const OBMARKS_PAIRS_COLLECTION = process.env.OSTEOCYTE_OBMARKS_PAIRS || "osteocyte_obmarks_pairs";

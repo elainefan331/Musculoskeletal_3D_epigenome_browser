@@ -2,7 +2,8 @@ import express from "express";
 import VariantModel, { variantShape, toApiVariant, VARIANT_FIELDS, VARIANT_CELL } from "../models/variant.js";
 import Api_category from "../models/api_category.js";
 import { CredibleSetVariant, LocusGene, Locus, Phenotype } from "../models/phenotypeSearch.js";
-import { unranked, PURITY_FIELDS } from "../models/purity.js";
+import { unranked, PURITY_FIELDS, FM_FIELDS } from "../models/purity.js";
+import VariantGeneCislink from "../models/variantGeneCislink.js";
 import { attachObmarks } from "../models/osteocyteObmarks.js";
 import { CELLTYPES, elementPairsAt, predictedAt, binContactsAt, loopsIn, nearestTss } from "./hic.js";
 
@@ -355,24 +356,26 @@ router.get("/:id", async (req, res) => {
     const chr = `chr${variant[0].chr}`;
     const pos = variant[0].pos;
     const variantIDs = variant.map((v) => v.variantID);
-    const [genes, credibleSets, loops] = await Promise.all([
+    // CisLink-Base and CisLink-Extended of the variant (credible-set variants only) for every gene within 1 Mb, all cells
+    const [genes, credibleSets, loops, cislinkScores] = await Promise.all([
       linkedGenes(celltype, chr, pos, variantIDs),
       CredibleSetVariant.find(
         { variant_hg38: { $in: variantIDs } },
         { _id: 0, phenotype_id: 1, locus_id: 1, cs_uid: 1, cs_id: 1, pip: 1, rsid: 1, variant_hg38: 1 }
       ).sort({ pip: -1 }).lean(),
       loopsIn(celltype, chr, pos - 1, pos),
+      VariantGeneCislink.find({ variant_hg38: { $in: variantIDs } }, { _id: 0, __v: 0 }).lean(),
     ]);
     // whether each credible set has a gene ranking (purity, or the size cap of older exports) and its purity, from the
     // locus's set list
     if (credibleSets.length > 0) {
       const loci = await Locus.find({ locus_id: { $in: [...new Set(credibleSets.map((c) => c.locus_id))] } },
-        { _id: 0, "credible_sets.cs_uid": 1, ...Object.fromEntries(PURITY_FIELDS.map((f) => [`credible_sets.${f}`, 1])) }).lean();
+        { _id: 0, "credible_sets.cs_uid": 1, ...Object.fromEntries([...PURITY_FIELDS, ...FM_FIELDS].map((f) => [`credible_sets.${f}`, 1])) }).lean();
       const sets = new Map(loci.flatMap((l) => l.credible_sets || []).map((s) => [s.cs_uid, s]));
       for (const c of credibleSets) {
         const s = sets.get(c.cs_uid);
         if (!s) continue;
-        for (const f of PURITY_FIELDS) if (s[f] !== undefined) c[f] = s[f];
+        for (const f of [...PURITY_FIELDS, ...FM_FIELDS]) if (s[f] !== undefined) c[f] = s[f];
         c.unranked = unranked(s);
       }
     }
@@ -392,7 +395,7 @@ router.get("/:id", async (req, res) => {
     const padding = points.length > 1 ? 10000 : 50000;
     const igv = { start: Math.max(1, Math.min(...points) - padding), end: Math.max(...points) + padding };
     const igvLoops = await loopsIn(celltype, chr, igv.start, igv.end, true);
-    return res.status(200).json({ variant, chr, pos, credibleSets, element, genes, loops, igv, igvLoops });
+    return res.status(200).json({ variant, chr, pos, credibleSets, element, genes, loops, igv, igvLoops, cislinkScores });
   } catch (error) {
     console.log(error.message);
     return res.status(500).send("Server error");
