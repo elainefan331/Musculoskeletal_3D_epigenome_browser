@@ -199,7 +199,8 @@ const Locus = () => {
                 {locus.lead_source === "set_lead_no_plotted_variant_in_bounds"
                     ? <>Locus lead: no variant of the summary statistics drawn here lies within the span of the locus&apos;s
                         credible sets, so the lead is the credible-set lead with the strongest fine-mapping association
-                        (named in the header with its −log10 p).</>
+                        (named in the header; its −log10 p there is from the fine-mapping statistics, and it is not among the
+                        points drawn).</>
                     : <>Locus lead: the variant with the lowest p in the summary statistics drawn here, within the span of
                         the locus&apos;s credible sets (named in the header with its −log10 p; each credible set also has its
                         own lead).</>}{" "}
