@@ -35,6 +35,13 @@ const loadGenes = async () => {
             });
         }
     }
+    // a name with two records on one chromosome (GENCODE v29 has a few, e.g. PRSS50): one gene, the longer record, so
+    // that the plot names it once
+    for (const [c, list] of Object.entries(out)) {
+        const byName = new Map();
+        for (const g of list) if (!byName.has(g.name) || g.end - g.start > byName.get(g.name).end - byName.get(g.name).start) byName.set(g.name, g);
+        out[c] = list.filter((g) => byName.get(g.name) === g);
+    }
     genesByChrom = out;
     return out;
 };
