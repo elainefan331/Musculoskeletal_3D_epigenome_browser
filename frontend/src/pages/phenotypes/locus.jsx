@@ -202,7 +202,7 @@ const Locus = () => {
                         (named in the header with its −log10 p).</>
                     : <>Locus lead: the variant with the lowest p in the summary statistics drawn here, within the span of
                         the locus&apos;s credible sets (named in the header with its −log10 p; each credible set also has its
-                        own lead).</>}
+                        own lead).</>}{" "}
                 Colour: r² to the locus lead (1000 Genomes EUR, for display)
                 {assoc && r2Unavailable(assoc) ? <strong> — the lead is not in the LD panel, so r² is not available and the points are grey</strong> : null};
                 marker shape: credible set. Second panel:
