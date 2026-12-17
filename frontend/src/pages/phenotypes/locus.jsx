@@ -1,10 +1,36 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import LocusPlotPanel from "../../components/LocusPlotPanel.jsx";
+import LocusPlotPanel, { r2Unavailable } from "../../components/LocusPlotPanel.jsx";
 import IgvLocus from "../../components/IgvLocus.jsx";
-import { CELLS, scoreColor, textColor, notRanked, notRankedText, purityLabel, purityNote, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT } from "./phenotypeShared.js";
+import { CELLS, scoreColor, textColor, notRanked, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, pipHeader, setChips, SET_CHIPS_LEGEND, variantName, positionName } from "./phenotypeShared.js";
+import VariantLink from "./VariantLink.jsx";
+import SetChips from "./SetChips.jsx";
 import BaseScore from "./BaseScore.jsx";
+import { EXT_T70, EXT_T50 } from "./phenotypeShared.js";
 import "./phenotypes.css";
+
+// CisLink-Extended of a gene in one cell, under its CisLink-Base score (A36 decision 4): E (bold) at Extended's
+// 70%-recall threshold, E★ at its 50%-recall threshold, nothing below; the score and its variant in the tooltip.
+// Osteocyte-lineage cells: both versions' scores, without markers (decision 2).
+const ExtIndicator = ({ e, cell }) => {
+    if (!e) return null;
+    if (cell === "osteocyte") {
+        const [a, b] = [e.osteocyte?.[0], e.osteocyte_obmarks?.[0]];
+        if (a === undefined && b === undefined) return null;
+        return (
+            <div className="ext-indicator" title="CisLink-Extended, osteocyte-lineage: with ChromImpute-predicted marks / with the osteoblast's measured marks (no threshold markers)">
+                Ext {a?.toFixed(2) ?? "–"} / {b?.toFixed(2) ?? "–"}
+            </div>
+        );
+    }
+    const x = e[cell];
+    if (!x || x[0] < EXT_T70) return null;
+    return (
+        <div className="ext-indicator" style={{ fontWeight: "bold" }} title={`CisLink-Extended ${x[0].toFixed(3)} (variant ${x[1]})`}>
+            E{x[0] >= EXT_T50 ? "★" : ""}
+        </div>
+    );
+};
 
 const VARIANTS_SHOWN = 10;
 const MAX_WINDOW = 2_000_000;   // the plot window is widened to show target genes up to this width
@@ -16,7 +42,8 @@ const Locus = () => {
     const [params] = useSearchParams();
     const navigate = useNavigate();
     const [data, setData] = useState(null);
-    const [assoc, setAssoc] = useState(null);
+    // undefined while loading; null when the phenotype has no locus-plot data (Tier 2 PICS terms: lead variants only)
+    const [assoc, setAssoc] = useState(undefined);
     const [plotGenes, setPlotGenes] = useState([]);
     const [plotTracks, setPlotTracks] = useState(null);
     const [error, setError] = useState("");
@@ -26,6 +53,8 @@ const Locus = () => {
     const [sortKey, setSortKey] = useState("rank");
     const [openSets, setOpenSets] = useState({});
     const [showAll, setShowAll] = useState(false);
+    // "Show CisLink-Extended" (A36 decision 4): off by default
+    const [showExt, setShowExt] = useState(false);
 
     useEffect(() => {
         setData(null);
@@ -163,16 +192,13 @@ const Locus = () => {
     const plotCaption = cappedShown.length === 0 ? null
         : nShown === 1 || cappedShown.length === nShown ? "Hi-C contacts are shown as measured data; genes are not ranked for this set."
             : `Hi-C contacts are shown as measured data; genes are not ranked for credible set${cappedShown.length === 1 ? "" : "s"} ${cappedShown.map((s) => `#${s.n}`).join(", ")}.`;
+    // the set's warning label (low purity, or the size cap of older exports), e.g. "low purity 0.21 — genes not ranked"
     const cappedNotes = cappedShown.map((s) => {
-        const text = purityLabel(s) || notRankedText(s);
-        return nShown === 1 ? `${text}.` : `Credible set #${s.n} (${s.n_variants.toLocaleString()} variants): ${text.charAt(0).toLowerCase()}${text.slice(1)}.`;
+        const text = setChips(s).find((c) => /genes not ranked/.test(c.text))?.text ?? "genes not ranked";
+        return nShown === 1 ? `${text.charAt(0).toUpperCase()}${text.slice(1)}.` : `Credible set #${s.n}: ${text}.`;
     });
-    // ranked sets shown whose purity could not be assessed or is approximate (multi-ancestry study): a note too
-    const purityNotes = locus.credible_sets.map((s, i) => ({ ...s, n: i + 1 }))
-        .filter((s) => !notRanked(s) && (csFilter === "all" || s.cs_uid === csFilter) && purityNote(s))
-        .map((s) => `${nShown === 1 ? "" : `Credible set #${s.n}: `}${purityNote(s)}.`);
     // number (#1, #2, ...) and lead of each credible set, for the gene table's set column
-    const setNo = Object.fromEntries(locus.credible_sets.map((s, i) => [s.cs_uid, { n: i + 1, lead: s.lead_rsid }]));
+    const setNo = Object.fromEntries(locus.credible_sets.map((s, i) => [s.cs_uid, { n: i + 1, lead: variantName(s.lead_rsid, s.lead_variant_hg38) || positionName(s.chrom ?? locus.chrom, s.lead_pos38) }]));
     const allSets = csFilter === "all" && locus.credible_sets.length > 1;
     const rankName = combined ? RANK_COMBINED : RANK_PIP;
     // the column the rows are ordered by: shaded, so the order can be read off the table
@@ -190,13 +216,23 @@ const Locus = () => {
                 {" "}· {locus.locus_id}
             </h1>
             <p className="phenotype-note">
-                {locus.chrom}:{locus.start.toLocaleString()}-{locus.end.toLocaleString()} (GRCh38) · lead {locus.lead_rsid}
+                {locus.chrom}:{locus.start.toLocaleString()}-{locus.end.toLocaleString()} (GRCh38) · lead <VariantLink rsid={locus.lead_rsid} id={locus.lead_variant_hg38} celltype={cell.igv} chrom={locus.chrom} pos={locus.lead_pos38} />
                 {" "}· -log10 p {locus.top_log_pvalue?.toFixed(1)} · {locus.n_credible_sets} credible set(s)
             </p>
 
             <h2 className="phenotype-h2">Regional association</h2>
             <p className="phenotype-note">
-                Colour: r² to the lead variant (1000 Genomes EUR, for display); marker shape: credible set. Second panel:
+                {locus.lead_source === "set_lead_no_plotted_variant_in_bounds"
+                    ? <>Locus lead: no variant of the summary statistics drawn here lies within the span of the locus&apos;s
+                        credible sets, so the lead is the credible-set lead with the strongest fine-mapping association
+                        (named in the header; its −log10 p there is from the fine-mapping statistics, and it is not among the
+                        points drawn).</>
+                    : <>Locus lead: the variant with the lowest p in the summary statistics drawn here, within the span of
+                        the locus&apos;s credible sets (named in the header with its −log10 p; each credible set also has its
+                        own lead).</>}{" "}
+                Colour: r² to the locus lead (1000 Genomes EUR, for display)
+                {assoc && r2Unavailable(assoc) ? <strong> — the lead is not in the LD panel, so r² is not available and the points are grey</strong> : null};
+                marker shape: credible set. Second panel:
                 posterior inclusion probability (PIP) of credible-set variants. Tracks: candidate elements of {cell.label}{" "}
                 that are linked to a gene, and their significant Hi-C interactions with promoters. Genes ranked first for a
                 credible set in {cell.label} are in red. Drag to pan; use the buttons, a double-click, the keyboard, or
@@ -211,7 +247,10 @@ const Locus = () => {
                     exportTitle={`${phenotype.name}, ${locus.locus_id}, ${cell.label}${csFilter === "all" ? "" : `, credible set #${locus.credible_sets.findIndex((c) => c.cs_uid === csFilter) + 1}`}`}
                     onVariantClick={toVariant} onGeneClick={(g) => navigate(`/genes/${g}?celltype=${cell.igv}`)}
                 />
-            ) : <p>Loading the locus plot...</p>}
+            ) : assoc === null ? <p className="phenotype-note">No regional association plot for this locus
+                {locus.credible_sets.length > 0 && locus.credible_sets.every((s) => s.fm_method === "PICS")
+                    ? ": the phenotype has no genome-wide summary statistics in the atlas (fine-mapped from its lead variants with PICS)" : ""};
+                its credible sets and candidate genes are shown below.</p> : <p>Loading the locus plot...</p>}
             {plotWindow && (plotWindow.widened || plotWindow.outside.length > 0) ? (
                 <p className="phenotype-note">
                     {plotWindow.widened ? "The window is widened beyond the association data to show the genes the evidence points to. " : ""}
@@ -227,7 +266,7 @@ const Locus = () => {
                         <option value="all">All credible sets</option>
                         {locus.credible_sets.map((s, i) => (
                             <option key={s.cs_uid} value={s.cs_uid}>
-                                {`#${i + 1}: lead ${s.lead_rsid}, ${s.n_variants.toLocaleString()} variant${s.n_variants === 1 ? "" : "s"}, max PIP ${s.max_pip.toFixed(2)}${typeof s.purity === "number" ? `, purity ${s.purity.toFixed(2)}` : s.purity_status === "not_assessable" ? ", purity not assessable" : ""}${notRanked(s) ? " (genes not ranked)" : ""}`}
+                                {`#${i + 1}: lead ${variantName(s.lead_rsid, s.lead_variant_hg38) || positionName(s.chrom ?? locus.chrom, s.lead_pos38)}, ${s.n_variants.toLocaleString()} variant${s.n_variants === 1 ? "" : "s"}, max PIP ${s.max_pip.toFixed(2)}${typeof s.purity === "number" ? `, purity ${s.purity.toFixed(2)}` : s.purity_status === "not_assessable" ? ", purity not assessable" : ""}${notRanked(s) ? " (genes not ranked)" : ""}`}
                             </option>
                         ))}
                     </select>
@@ -241,6 +280,10 @@ const Locus = () => {
                     <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
                     {" "}Show all candidate genes
                 </label>
+                <label title="CisLink-Extended in each cell, against its own thresholds: E at its 70%-recall threshold (0.269), E★ at its 50%-recall threshold (0.565); osteocyte-lineage cells show both versions' scores">
+                    <input type="checkbox" checked={showExt} onChange={(e) => setShowExt(e.target.checked)} />
+                    {" "}Show CisLink-Extended
+                </label>
                 <label>Sort by{" "}
                     <select value={sortKey} onChange={(e) => setSortKey(e.target.value)}>
                         <option value="rank">{`Rank (${rankName})`}</option>
@@ -251,7 +294,6 @@ const Locus = () => {
                 </label>
             </div>
             {cappedNotes.map((n) => <p key={n} className="phenotype-note capped-set-note">{n}</p>)}
-            {purityNotes.map((n) => <p key={n} className="phenotype-note purity-note">{n}</p>)}
             {showRanking && (
                 <div className="ranking-caption">
                     Genes are ranked by <strong>{rankName}</strong>: {combined
@@ -314,11 +356,12 @@ const Locus = () => {
                                         <td key={c.key} className={`heat-cell${c.key === cellKey ? " heat-cell-selected" : ""}`}
                                             style={{ background: scoreColor(s), color: textColor(s) }}>
                                             <BaseScore score={s} />
+                                            {showExt && <ExtIndicator e={data.extended?.[r.cells[c.key]?.cs_uid ?? r.sel.cs_uid]?.[r.gene]} cell={c.key} />}
                                         </td>
                                     );
                                 })}
                                 <td title={hicTitle(hicFor(r))}>{hicText(hicFor(r))}</td>
-                                <td>{r.sel.driver_variant}</td>
+                                <td><VariantLink id={r.sel.driver_variant} celltype={cell.igv} /></td>
                                 <td>{r.sel.driver_pip?.toFixed(3)}</td>
                                 <td>{r.sel.distance?.toLocaleString()}</td>
                                 <td>{r.is_nearest ? "yes" : ""}</td>
@@ -337,7 +380,10 @@ const Locus = () => {
                 with “Show all candidate genes”.
                 The table can also be sorted by {RANK_PIP}, by the CisLink-Base score of the driving variant (the value
                 in the cell-type columns, which ignores PIP){combined ? " or by PoPS" : ""}.
-                Cell columns: CisLink-Base score of the driving variant; {BASE_MARKS_TEXT}. Hi-C: the strongest measured evidence in the chosen cell type
+                Cell columns: CisLink-Base score of the driving variant; {BASE_MARKS_TEXT}. With “Show CisLink-Extended”,
+                each cell also shows CisLink-Extended against its own thresholds: E at its 70%-recall threshold (0.269), E★
+                at its 50%-recall threshold (0.565), from the highest score among the set&apos;s variants used for the ranking;
+                osteocyte-lineage cells show the scores with predicted and with osteoblast marks, without markers. Hi-C: the strongest measured evidence in the chosen cell type
                 between a variant of the credible set shown in the row and the gene, as on the variant page: the
                 variant lies in a candidate element of the gene (promoter; distal with a significant interaction,
                 × observed / expected; proximal), or, for a variant outside the elements with gene pairs, its 5-kb
@@ -354,22 +400,21 @@ const Locus = () => {
                     <div key={s.cs_uid} className="credible-set">
                         <button className="credible-set-toggle"
                             onClick={() => setOpenSets({ ...openSets, [s.cs_uid]: !open })}>
-                            {open ? "▾" : "▸"} #{i + 1}: lead {s.lead_rsid} · {s.n_variants.toLocaleString()} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
+                            {open ? "▾" : "▸"} #{i + 1} · lead {variantName(s.lead_rsid, s.lead_variant_hg38) || positionName(s.chrom ?? locus.chrom, s.lead_pos38)} · {s.n_variants.toLocaleString()} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
                             {" "}· span {s.span_kb.toFixed(1)} kb{s.nearest_gene ? ` · nearest gene ${s.nearest_gene}` : ""}
-                            {s.ld_source?.startsWith("UKB 40k") ? " · LD from a 40k UK Biobank subsample" : ""}
-                            {purityLabel(s) ? ` · ${purityLabel(s).charAt(0).toLowerCase()}${purityLabel(s).slice(1)}` : ""}
+                            <SetChips set={s} />
                         </button>
                         {open && (
                             <table className="table phenotype-table">
                                 <thead>
-                                    <tr><th>RSID</th><th>VARIANT (GRCh38)</th><th>PIP (SuSiE)</th>{hasFinemap && <th>PIP (FINEMAP)</th>}<th>MAF</th></tr>
+                                    <tr><th>RSID</th><th>VARIANT (GRCh38)</th><th>{pipHeader(s).toUpperCase()}</th>{hasFinemap && <th>PIP (FINEMAP)</th>}<th>MAF</th></tr>
                                 </thead>
                                 <tbody>
                                     {vs.slice(0, VARIANTS_SHOWN).map((v) => (
-                                        <tr key={v.variant_hg38}>
+                                        <tr key={v.variant_hg38 ?? `${v.chr38}:${v.pos38}`}>
                                             <td>{/* opened by the variantID: the fine-mapping's rsID can be one dbSNP 157 has merged or gives to another allele */}
-                                                <Link className="phenotype-link" to={`/variants/${v.variant_hg38}?celltype=${cell.igv}`}>{v.rsid}</Link></td>
-                                            <td>{v.variant_hg38}</td>
+                                                {v.variant_hg38 ? <Link className="phenotype-link" to={`/variants/${v.variant_hg38}?celltype=${cell.igv}`}>{v.rsid || v.variant_hg38}</Link> : (v.rsid || "")}</td>
+                                            <td>{v.variant_hg38 || <span title="Position only (GRCh38): no rsID and no match in the variant annotation">{positionName(v.chr38, v.pos38)}</span>}</td>
                                             <td>{v.pip.toFixed(3)}</td>
                                             {hasFinemap && <td>{v.pip_finemap?.toFixed(3)}</td>}
                                             <td>{v.maf?.toFixed(4)}</td>
@@ -384,6 +429,7 @@ const Locus = () => {
                     </div>
                 );
             })}
+            {locus.credible_sets.some((s) => setChips(s).length > 0) && <p className="phenotype-note set-chips-legend">{SET_CHIPS_LEGEND}</p>}
 
             <h2 className="phenotype-h2">3D view</h2>
             <div className="phenotype-toolbar">

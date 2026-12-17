@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import igv from 'igv';
 import { cellTracks, geneTrack, loopTrack, ARC } from './igvTracks';
+import { obmarksTitle } from "../pages/phenotypes/phenotypeShared.js";
 
 // Genome view of a gene in one cell type: distal cis-regulatory interactions of its promoters, CisLink-predicted links
 // (top 2% of CisLink-Extended without a significant interaction; a separate grey track, so they are not read as
@@ -30,7 +31,7 @@ const IgvGene = ({gene, celltype, cellLabel, Igvrange, elements, loops}) => {
         const predictedArcs = (elements || []).filter((e) => e.class === "predicted").map((e) => ({
             chr: e.chr, start: Math.min(e.tss - 1, e.el_start), end: Math.max(e.tss, e.el_end),
             chr1: e.chr, start1: e.tss - 1, end1: e.tss, chr2: e.chr, start2: e.el_start, end2: e.el_end,
-            value: e.extended_percentile, name: `CisLink-Extended percentile ${e.extended_percentile}; no significant Hi-C interaction`,
+            value: e.extended_percentile, name: `CisLink-Extended percentile ${e.extended_percentile}; no significant Hi-C interaction${e.obmarks ? `. ${obmarksTitle(e.obmarks)}` : ""}`,
         })).sort((a, b) => a.start - b.start);
         const elementColor = { promoter: "rgb(252, 74, 3)", proximal: "rgb(240, 160, 30)", distal: "rgb(34, 78, 140)", predicted: "rgb(150, 150, 150)" };
         const elementFeatures = (elements || []).map((e) => ({

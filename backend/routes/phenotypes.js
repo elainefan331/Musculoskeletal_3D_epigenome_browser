@@ -3,6 +3,8 @@ import { Phenotype, Locus, CredibleSetVariant, LocusGene, LocusGeneAll, LocusAss
 import ElementGene from "../models/elementGene.js";
 import { PromoterContact } from "../models/hicTables.js";
 import PredictedLink from "../models/predictedLink.js";
+import VariantGeneCislink from "../models/variantGeneCislink.js";
+import { attachObmarks } from "../models/osteocyteObmarks.js";
 import { unranked } from "../models/purity.js";
 import fs from "fs";
 import path from "path";
@@ -104,6 +106,32 @@ router.get("/", async (req, res) => {
     }
 });
 
+// CisLink-Extended of each listed gene of a credible set, per cell (A36 design, decision 4): the highest score among the
+// variants the ranking uses (PIP above 0.1, or all variants when the set has none), with that variant; for
+// osteocyte-lineage cells also with the osteoblast's measured marks. { cs_uid: { gene: { <cell>: [score, variant] } } }
+const EXT_CELLS = ["hMSC", "osteoblast", "osteocyte", "osteocyte_obmarks", "myoblast", "myotube"];
+const locusExtended = async (variants, genes) => {
+    const strong = new Set(variants.filter((v) => v.pip > 0.1).map((v) => v.cs_uid));
+    const used = variants.filter((v) => v.pip > 0.1 || !strong.has(v.cs_uid));
+    const sets = {};
+    for (const v of used) (sets[v.variant_hg38] ??= []).push(v.cs_uid);
+    const wanted = new Set(genes.map((g) => `${g.cs_uid}|${g.gene}`));
+    const rows = await VariantGeneCislink.find({ variant_hg38: { $in: Object.keys(sets) }, gene: { $in: [...new Set(genes.map((g) => g.gene))] } },
+        { _id: 0, variant_hg38: 1, gene: 1, ...Object.fromEntries(EXT_CELLS.map((c) => [`ext_${c}`, 1])) }).lean();
+    const out = {};
+    for (const r of rows) {
+        for (const cs of sets[r.variant_hg38]) {
+            if (!wanted.has(`${cs}|${r.gene}`)) continue;
+            const e = ((out[cs] ??= {})[r.gene] ??= {});
+            for (const c of EXT_CELLS) {
+                const s = r[`ext_${c}`];
+                if (s !== undefined && (e[c] === undefined || s > e[c][0])) e[c] = [s, r.variant_hg38];
+            }
+        }
+    }
+    return out;
+};
+
 router.get("/loci/:locusId", async (req, res) => {
     const { locusId } = req.params;
     try {
@@ -111,6 +139,7 @@ router.get("/loci/:locusId", async (req, res) => {
         if (!locus) {
             return res.status(404).send("Locus not found");
         }
+        locus.lead_pos38 = leadPos(locus);
         const [phenotype, variants, genes, all] = await Promise.all([
             Phenotype.findOne({ phenotype_id: locus.phenotype_id }, { _id: 0 }).lean(),
             CredibleSetVariant.find({ locus_id: locusId }, { _id: 0 }).sort({ pip: -1 }).lean(),
@@ -124,8 +153,8 @@ router.get("/loci/:locusId", async (req, res) => {
         const ranked = genes.filter((g) => !noRanking.has(g.cs_uid));
         const listed = new Set(ranked.map((g) => `${g.cs_uid}|${g.cell}|${g.gene}`));
         const more_genes = all.filter((g) => !noRanking.has(g.cs_uid) && !listed.has(`${g.cs_uid}|${g.cell}|${g.gene}`));
-        const hic = await locusHic(variants, [...ranked, ...more_genes]);
-        return res.status(200).json({ phenotype, locus, variants, genes: ranked, more_genes, hic });
+        const [hic, extended] = await Promise.all([locusHic(variants, [...ranked, ...more_genes]), locusExtended(variants, [...ranked, ...more_genes])]);
+        return res.status(200).json({ phenotype, locus, variants, genes: ranked, more_genes, hic, extended });
     } catch (error) {
         console.error(error);
         return res.status(500).send("Server error");
@@ -177,8 +206,10 @@ router.get("/loci/:locusId/elements", async (req, res) => {
             PredictedLink.find(window,
                 { _id: 0, gene: 1, tss: 1, el_start: 1, el_end: 1, extended_percentile: 1, extended_rank_in_gene: 1, n_elements_of_gene: 1, hic_status: 1 }).lean(),
         ]);
+        await attachObmarks(cell, predictedRows.map((r) => Object.assign(r, { chr: window.chr })));
         const predicted = predictedRows.map((r) => ({ gene: r.gene, tss: r.tss, start: r.el_start, end: r.el_end,
-            extended_percentile: r.extended_percentile, extended_rank_in_gene: r.extended_rank_in_gene, n_elements_of_gene: r.n_elements_of_gene, hic_status: r.hic_status }));
+            extended_percentile: r.extended_percentile, extended_rank_in_gene: r.extended_rank_in_gene, n_elements_of_gene: r.n_elements_of_gene, hic_status: r.hic_status,
+            ...(r.obmarks ? { obmarks: r.obmarks } : {}) }));
         const elements = {};
         const interactions = [];
         for (const r of rows) {
@@ -207,6 +238,18 @@ router.get("/loci/:locusId/assoc", async (req, res) => {
     }
 });
 
+// GRCh38 position of a locus's lead (needed to name a lead that has neither an rsID nor a normalised ID): loci.tsv's
+// lead_pos38, else the position in the lead's chr-pos-ref-alt ID, else (older exports, where the locus lead was a set
+// lead) that of the credible set whose lead has the largest chi-square
+const leadPos = (l) => {
+    if (typeof l.lead_pos38 === "number") return l.lead_pos38;
+    const m = /^(?:chr)?[0-9XYM]+-(\d+)-/.exec(String(l.lead_variant_hg38 ?? ""));
+    if (m) return Number(m[1]);
+    const s = (l.credible_sets || []).filter((x) => typeof x.lead_pos38 === "number")
+        .sort((a, b) => (b.lead_chisq_marginal ?? 0) - (a.lead_chisq_marginal ?? 0))[0];
+    return s?.lead_pos38;
+};
+
 router.get("/genes/:gene", async (req, res) => {
     try {
         const found = await LocusGene.find({ gene: req.params.gene }, { _id: 0 }).lean();
@@ -214,12 +257,15 @@ router.get("/genes/:gene", async (req, res) => {
             Phenotype.find({ phenotype_id: { $in: [...new Set(found.map((r) => r.phenotype_id))] } },
                 { _id: 0, phenotype_id: 1, name: 1, tier: 1, ranking: 1, default_cell: 1 }).lean(),
             Locus.find({ locus_id: { $in: [...new Set(found.map((r) => r.locus_id))] } },
-                { _id: 0, locus_id: 1, chrom: 1, start: 1, end: 1, lead_rsid: 1, top_log_pvalue: 1, credible_sets: 1 }).lean(),
+                { _id: 0, locus_id: 1, chrom: 1, start: 1, end: 1, lead_rsid: 1, lead_variant_hg38: 1, top_log_pvalue: 1, credible_sets: 1 }).lean(),
         ]);
         // a credible set without a gene ranking (low purity; size cap of older exports) does not list the gene
         const noRanking = new Set(loci.flatMap((l) => l.credible_sets || []).filter(unranked).map((s) => s.cs_uid));
         const rows = found.filter((r) => !noRanking.has(r.cs_uid));
-        for (const l of loci) delete l.credible_sets;
+        for (const l of loci) {
+            l.lead_pos38 = leadPos(l);
+            delete l.credible_sets;
+        }
         return res.status(200).json({ rows, phenotypes, loci: loci.filter((l) => rows.some((r) => r.locus_id === l.locus_id)) });
     } catch (error) {
         console.error(error);
@@ -253,9 +299,16 @@ router.get("/:id", async (req, res) => {
         for (const t of top) {
             (byLocus[t._id.locus_id] ??= {})[t._id.cell] = { gene: t.gene, score: t.score, used_all_variants: t.used_all_variants === true };
         }
+        // methods of the phenotype's credible sets (exports with fm_* fields), for the page header
+        const fmCounts = {};
+        for (const s of loci.flatMap((l) => l.credible_sets || [])) {
+            if (s.fm_confidence) fmCounts[s.fm_confidence] = (fmCounts[s.fm_confidence] || 0) + 1;
+        }
+        if (Object.keys(fmCounts).length > 0) phenotype.fm_counts = fmCounts;
         for (const l of loci) {
             // credible sets without a gene ranking: low purity, or (exports made before the purity rule) more than
             // 1,000 variants; capped_sets is kept for pages built before the purity rule
+            l.lead_pos38 = leadPos(l);
             const sets = l.credible_sets || [];
             l.unranked_sets = sets.filter(unranked).length;
             l.low_purity_sets = sets.filter((s) => unranked(s) && (s.low_purity !== undefined || s.purity_status !== undefined)).length;

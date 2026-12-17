@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Pagination from "../../components/Pagination/Pagination";
+import MarksDiamond from "../phenotypes/MarksDiamond.jsx";
+import { MARKS_TEXT } from "../phenotypes/phenotypeShared.js";
 
 const CLASSES = [
     { key: "promoter", label: "Promoter" },
@@ -84,6 +86,9 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
                         element-gene pairs of {cellLabel}, and the element&apos;s rank among the elements scored for {gene}.{" "}
                         <strong>CisLink-predicted links</strong>: links in the top 2% of CisLink-Extended in {cellLabel} that have no significant
                         Hi-C interaction; they are predictions, not measured contacts.
+                        {celltype === "Osteocyte" ? <>{" "}{MARKS_TEXT}: the link enters or leaves the top 2% of the cell type, or
+                            the first rank among the gene&apos;s elements, when the osteoblast&apos;s measured histone marks replace the
+                            five predicted by ChromImpute (hover for the values).</> : null}
                     </p>
                     <div className="gene-elements-filter">
                         {[{ key: "all", label: "All", n: elements.length }, ...CLASSES.filter((c) => c.key !== "predicted").map((c) => ({ ...c, n: counts[c.key] })),
@@ -134,7 +139,7 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
                                         <td>{e.class === "distal" ? (e.loop ? "yes" : "—") : ""}</td>
                                         <td>{e.confidence === "high" ? <span className="gene-elements-high">High confidence</span> : e.confidence === "standard" ? "Standard"
                                             : e.class === "predicted" ? <span className="gene-elements-muted" title="What Hi-C shows for this pair">CisLink-predicted link; Hi-C: {HIC_STATUS[e.hic_status] || e.hic_status}</span> : ""}</td>
-                                        <td>{e.extended_percentile === undefined ? "" : fmtPercentile(e.extended_percentile)}</td>
+                                        <td>{e.extended_percentile === undefined ? "" : fmtPercentile(e.extended_percentile)}<MarksDiamond o={e.obmarks} /></td>
                                         <td>{e.extended_rank_in_gene === undefined ? "" : <>{e.extended_rank_in_gene} <span className="gene-elements-muted">of {e.n_elements_of_gene}</span></>}</td>
                                         <td>
                                             {(e.variants || []).map((v, i) => (
@@ -153,6 +158,36 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
                             </tbody>
                         </table>
                     </div>
+                    {celltype === "Osteocyte" && (data.obmarksOnly || []).length > 0 && (
+                        <details className="obmarks-only">
+                            <summary>Links in the top 2% only with osteoblast marks ({data.obmarksOnly.length})</summary>
+                            <p className="phenotype-note">
+                                Element-gene pairs without a listed Hi-C pair that reach the top 2% of CisLink-Extended in
+                                osteocyte-lineage cells only when the osteoblast&apos;s measured histone marks replace the five
+                                predicted ones. They are not shown in the table or the genome view, which use the predicted marks.
+                            </p>
+                            <div className="table-wrapper">
+                                <table className="table gene-elements-table">
+                                    <thead>
+                                        <tr><th>Element (GRCh38)</th><th>Distance to nearest TSS</th><th>Percentile, osteoblast marks</th>
+                                            <th>Rank in gene, osteoblast marks</th><th>Percentile, predicted marks</th><th>Hi-C</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        {data.obmarksOnly.map((o) => (
+                                            <tr key={`${o.chr}:${o.el_start}`}>
+                                                <td>{o.chr}:{fmtInt(o.el_start + 1)}-{fmtInt(o.el_end)}</td>
+                                                <td>{o.distance_nearest_tss === undefined ? "" : fmtDistance(o.distance_nearest_tss)}</td>
+                                                <td>{fmtPercentile(o.extended_percentile_obmarks)}</td>
+                                                <td>{o.extended_rank_in_gene_obmarks} <span className="gene-elements-muted">of {o.n_elements_of_gene_obmarks}</span></td>
+                                                <td>{fmtPercentile(o.extended_percentile)}</td>
+                                                <td>{HIC_STATUS[o.hic_status] || o.hic_status}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </details>
+                    )}
                     <div className="pagination-container">
                         <Pagination key={`${shown}-${celltype}`} itemsPerPage={PAGE} items={rows} onPageChange={setOffset} />
                         <div className="items-per-page-options-container">
