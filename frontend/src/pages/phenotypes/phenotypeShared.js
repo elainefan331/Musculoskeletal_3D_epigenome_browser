@@ -139,3 +139,5 @@ export const SET_CHIPS_LEGEND = "SuSiE, in-sample / out-of-sample LD: fine-mappe
 // How a lead or driving variant is named on the site: its rsID, or, when it has none, the A22-normalised variant ID
 // (e.g. 17-44347931-TTAACTCAGGCA-T), never the ID as the fine-mapping wrote it (e.g. 17:44347931_TTAACTCAGGCA_T)
 export const variantName = (rsid, id) => (typeof rsid === "string" && /^rs\d+$/.test(rsid) ? rsid : id || "");
+// a variant known only by its position (a PICS lead missing from the LD panel, so never normalised): "chr6:137,678,426"
+export const positionName = (chrom, pos) => (chrom && typeof pos === "number" ? `${String(chrom).startsWith("chr") ? chrom : `chr${chrom}`}:${pos.toLocaleString("en-US")}` : "");

@@ -77,7 +77,7 @@ const Phenotype = () => {
                             <tr key={l.locus_id}>
                                 <td><Link className="phenotype-link" to={`/loci/${l.locus_id}`}>{l.locus_id}</Link></td>
                                 <td>{l.chrom}:{l.start.toLocaleString()}-{l.end.toLocaleString()}</td>
-                                <td><VariantLink rsid={l.lead_rsid} id={l.lead_variant_hg38} /></td>
+                                <td><VariantLink rsid={l.lead_rsid} id={l.lead_variant_hg38} chrom={l.chrom} pos={l.lead_pos38} /></td>
                                 <td>{l.top_log_pvalue?.toFixed(1)}</td>
                                 <td>{l.n_credible_sets}</td>
                                 {(l.unranked_sets ?? l.capped_sets) > 0 && (l.unranked_sets ?? l.capped_sets) === l.n_credible_sets && Object.keys(l.top_genes).length === 0

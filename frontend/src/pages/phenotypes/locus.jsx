@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import LocusPlotPanel from "../../components/LocusPlotPanel.jsx";
 import IgvLocus from "../../components/IgvLocus.jsx";
-import { CELLS, scoreColor, textColor, notRanked, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, pipHeader, setChips, SET_CHIPS_LEGEND, variantName } from "./phenotypeShared.js";
+import { CELLS, scoreColor, textColor, notRanked, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, pipHeader, setChips, SET_CHIPS_LEGEND, variantName, positionName } from "./phenotypeShared.js";
 import VariantLink from "./VariantLink.jsx";
 import SetChips from "./SetChips.jsx";
 import BaseScore from "./BaseScore.jsx";
@@ -171,7 +171,7 @@ const Locus = () => {
         return nShown === 1 ? `${text.charAt(0).toUpperCase()}${text.slice(1)}.` : `Credible set #${s.n}: ${text}.`;
     });
     // number (#1, #2, ...) and lead of each credible set, for the gene table's set column
-    const setNo = Object.fromEntries(locus.credible_sets.map((s, i) => [s.cs_uid, { n: i + 1, lead: variantName(s.lead_rsid, s.lead_variant_hg38) }]));
+    const setNo = Object.fromEntries(locus.credible_sets.map((s, i) => [s.cs_uid, { n: i + 1, lead: variantName(s.lead_rsid, s.lead_variant_hg38) || positionName(s.chrom ?? locus.chrom, s.lead_pos38) }]));
     const allSets = csFilter === "all" && locus.credible_sets.length > 1;
     const rankName = combined ? RANK_COMBINED : RANK_PIP;
     // the column the rows are ordered by: shaded, so the order can be read off the table
@@ -189,7 +189,7 @@ const Locus = () => {
                 {" "}· {locus.locus_id}
             </h1>
             <p className="phenotype-note">
-                {locus.chrom}:{locus.start.toLocaleString()}-{locus.end.toLocaleString()} (GRCh38) · lead <VariantLink rsid={locus.lead_rsid} id={locus.lead_variant_hg38} celltype={cell.igv} />
+                {locus.chrom}:{locus.start.toLocaleString()}-{locus.end.toLocaleString()} (GRCh38) · lead <VariantLink rsid={locus.lead_rsid} id={locus.lead_variant_hg38} celltype={cell.igv} chrom={locus.chrom} pos={locus.lead_pos38} />
                 {" "}· -log10 p {locus.top_log_pvalue?.toFixed(1)} · {locus.n_credible_sets} credible set(s)
             </p>
 
@@ -226,7 +226,7 @@ const Locus = () => {
                         <option value="all">All credible sets</option>
                         {locus.credible_sets.map((s, i) => (
                             <option key={s.cs_uid} value={s.cs_uid}>
-                                {`#${i + 1}: lead ${variantName(s.lead_rsid, s.lead_variant_hg38)}, ${s.n_variants.toLocaleString()} variant${s.n_variants === 1 ? "" : "s"}, max PIP ${s.max_pip.toFixed(2)}${typeof s.purity === "number" ? `, purity ${s.purity.toFixed(2)}` : s.purity_status === "not_assessable" ? ", purity not assessable" : ""}${notRanked(s) ? " (genes not ranked)" : ""}`}
+                                {`#${i + 1}: lead ${variantName(s.lead_rsid, s.lead_variant_hg38) || positionName(s.chrom ?? locus.chrom, s.lead_pos38)}, ${s.n_variants.toLocaleString()} variant${s.n_variants === 1 ? "" : "s"}, max PIP ${s.max_pip.toFixed(2)}${typeof s.purity === "number" ? `, purity ${s.purity.toFixed(2)}` : s.purity_status === "not_assessable" ? ", purity not assessable" : ""}${notRanked(s) ? " (genes not ranked)" : ""}`}
                             </option>
                         ))}
                     </select>
@@ -352,7 +352,7 @@ const Locus = () => {
                     <div key={s.cs_uid} className="credible-set">
                         <button className="credible-set-toggle"
                             onClick={() => setOpenSets({ ...openSets, [s.cs_uid]: !open })}>
-                            {open ? "▾" : "▸"} #{i + 1} · lead {variantName(s.lead_rsid, s.lead_variant_hg38)} · {s.n_variants.toLocaleString()} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
+                            {open ? "▾" : "▸"} #{i + 1} · lead {variantName(s.lead_rsid, s.lead_variant_hg38) || positionName(s.chrom ?? locus.chrom, s.lead_pos38)} · {s.n_variants.toLocaleString()} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
                             {" "}· span {s.span_kb.toFixed(1)} kb{s.nearest_gene ? ` · nearest gene ${s.nearest_gene}` : ""}
                             <SetChips set={s} />
                         </button>
@@ -363,10 +363,10 @@ const Locus = () => {
                                 </thead>
                                 <tbody>
                                     {vs.slice(0, VARIANTS_SHOWN).map((v) => (
-                                        <tr key={v.variant_hg38}>
+                                        <tr key={v.variant_hg38 ?? `${v.chr38}:${v.pos38}`}>
                                             <td>{/* opened by the variantID: the fine-mapping's rsID can be one dbSNP 157 has merged or gives to another allele */}
-                                                <Link className="phenotype-link" to={`/variants/${v.variant_hg38}?celltype=${cell.igv}`}>{v.rsid}</Link></td>
-                                            <td>{v.variant_hg38}</td>
+                                                {v.variant_hg38 ? <Link className="phenotype-link" to={`/variants/${v.variant_hg38}?celltype=${cell.igv}`}>{v.rsid || v.variant_hg38}</Link> : (v.rsid || "")}</td>
+                                            <td>{v.variant_hg38 || <span title="Position only (GRCh38): no rsID and no match in the variant annotation">{positionName(v.chr38, v.pos38)}</span>}</td>
                                             <td>{v.pip.toFixed(3)}</td>
                                             {hasFinemap && <td>{v.pip_finemap?.toFixed(3)}</td>}
                                             <td>{v.maf?.toFixed(4)}</td>

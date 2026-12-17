@@ -73,7 +73,7 @@ const GeneLoci = ({ gene, celltype }) => {
                                             <td><Link className="phenotype-link" to={`/loci/${s.locus_id}?celltype=${celltype}`}>{s.locus_id}</Link></td>
                                             <td>{s.cs_uid.split("|").pop()}</td>
                                             <td>{l ? `${l.chrom}:${Number(l.start).toLocaleString("en-US")}` : ""}</td>
-                                            <td>{l ? <VariantLink rsid={l.lead_rsid} id={l.lead_variant_hg38} celltype={celltype} /> : ""}</td>
+                                            <td>{l ? <VariantLink rsid={l.lead_rsid} id={l.lead_variant_hg38} celltype={celltype} chrom={l.chrom} pos={l.lead_pos38} /> : ""}</td>
                                             {CELLS.map((c) => {
                                                 const r = s.cells[c.key];
                                                 return (
