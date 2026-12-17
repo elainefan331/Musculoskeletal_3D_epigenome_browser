@@ -202,6 +202,9 @@ const Genes = () => {
     <div>
       <div>
         <h1 className="gene-h1">{genedata["Gene_Name"]}</h1>
+        {/* the atlas uses GENCODE v29 gene names; a gene renamed since, or missing from the gene table, says so */}
+        {genedata.current_name ? <p className="gene-note">Current name: {genedata.current_name} (the atlas uses the GENCODE v29 name).</p>
+          : genedata.source ? <p className="gene-note">Gene record from GENCODE v29 (the gene set the atlas uses).</p> : null}
         <div className="phenotype-toolbar">
           <label>
             Cell type{" "}

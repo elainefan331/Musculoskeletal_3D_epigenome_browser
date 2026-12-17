@@ -191,7 +191,7 @@ D["loci"] = {
     "start": ("integer", "first position of the locus's credible-set variants, 1-based"),
     "end": ("integer", "last position of the locus's credible-set variants, 1-based"),
     "n_credible_sets": ("integer", "credible sets merged into the locus (leads within 1 Mb)"),
-    "region": ("string", "fine-mapping region (chr:start-end)"),
+    "region": ("string", "fine-mapping window as the fine-mapping wrote it: a chromosome, or for the UK Biobank release (eBMD) a GRCh37 window; not a GRCh38 coordinate (the locus is start-end)"),
     "lead_variant_hg38": ("string", "locus lead chr-pos-ref-alt: the lowest-p variant within start-end in the summary "
                                     "statistics of the locus plot, else the credible-set lead with the largest chi-square (see lead_source)"),
     "lead_rsid": ("string", "rsID of the locus lead"),
@@ -203,8 +203,8 @@ D["loci"] = {
                               "the credible-set lead with the largest chi-square); set_lead_no_plot (no locus plot, e.g. PICS)"),
 }
 CS_COLS = {
-    "phenotype_id": ("string", "phenotype"), "cs_uid": ("string", "credible-set identifier (phenotype|region|set)"),
-    "region": ("string", "fine-mapping region"), "cs_id": ("integer", "set number within the region"),
+    "phenotype_id": ("string", "phenotype"), "cs_uid": ("string", "credible-set identifier (phenotype|fine-mapping window|set); the window is in the build of its fine-mapping (GRCh37 for the UK Biobank release, MVP and the Tier 1 SuSiE runs), not a GRCh38 coordinate"),
+    "region": ("string", "fine-mapping window as the fine-mapping wrote it (chromosome, or GRCh37 window for the UK Biobank release)"), "cs_id": ("integer", "set number within the region"),
     "variant": ("string", "variant as written by the fine-mapping (GRCh37 for eBMD release)"),
     "variant_hg38": ("string", "chr-pos-allele1-allele2 as written by the fine-mapping (allele1 is not always the reference)"),
     "variant_hg38_norm": ("string", "the same variant left-aligned and trimmed against GRCh38 (bcftools norm), with the reference allele first; joins to the variant annotation"),
@@ -226,7 +226,7 @@ D["credible_set_summary"] = {
     "span_kb": ("float", "span of the set in kb"), "low_conf": ("boolean", "set flagged as lower confidence"),
     "lead_variant_hg38": ("string", "lead variant"), "lead_rsid": ("string", "rsID of the lead"),
     "lead_pos38": ("integer", "GRCh38 position of the lead"), "lead_pos19": ("integer", "GRCh37 position of the lead"),
-    "lead_chisq_marginal": ("float", "chi-square of the lead"), "region": ("string", "fine-mapping region"),
+    "lead_chisq_marginal": ("float", "chi-square of the lead"), "region": ("string", "fine-mapping window as the fine-mapping wrote it (chromosome, or GRCh37 window for the UK Biobank release)"),
     "locus_id": ("string", "locus"), "nearest_gene": ("string", "protein-coding gene nearest to the lead"),
     "capped_gt1000": ("boolean", "the set has more than 1,000 variants: candidate genes are not ranked"),
 }

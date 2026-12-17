@@ -16,6 +16,25 @@ const __dirname = path.dirname(__filename);
 
 const router = express.Router();
 
+// GENCODE v29 protein-coding genes (the gene set of CisLink and of every atlas table), {name: {ID, Chr, Start, End,
+// Strand}}, written by scripts/genes/build_gencode_v29_genes.py
+let v29Genes = null;
+const loadV29 = () => (v29Genes ??= JSON.parse(fs.readFileSync(path.resolve(__dirname, "../data/gencode_v29_genes.json"), "utf8")));
+
+// The gene of an atlas gene name (GENCODE v29): the gene table's entry of that name; else the entry with the same
+// Ensembl ID under its current name (current_name); else a record from GENCODE v29 itself. Gene_Name stays the atlas
+// name, which the atlas tables (elements, loci, scores) use. null for a name GENCODE v29 does not have either.
+export const resolveGene = async (name) => {
+  const doc = await geneModel.findOne({ Gene_Name: name }).lean();
+  if (doc) return doc;
+  const g = loadV29()[name];
+  if (!g) return null;
+  const cur = await geneModel.findOne({ ID: { $regex: `^${g.ID}(\\.|$)` } }).lean();
+  if (cur) return { ...cur, Gene_Name: name, current_name: cur.Gene_Name };
+  return { Chr: g.Chr, Start: g.Start, End: g.End, Len: g.End - g.Start + 1, Strand: g.Strand, ID: g.ID, Gene_Name: name,
+    Gene_Type: "Protein Coding", source: "GENCODE v29" };
+};
+
 // helper function
 
 const CELLTYPES = ["hMSC", "Osteoblast", "Osteocyte", "Myoblast", "Myotube"];
@@ -149,7 +168,7 @@ router.get("/:id/elements", async (req, res) => {
         if (inside.length > 0) e.variants = inside.sort((a, b) => b.pip - a.pip);
       }
     }
-    const gene = await geneModel.findOne({ Gene_Name: req.params.id }).lean();
+    const gene = await resolveGene(req.params.id);
     let loops = [];
     if (gene) {
       const range = await igvRange(celltype, gene);
@@ -172,7 +191,8 @@ router.get("/:id", async (req, res) => {
   // console.log("celltype in gene route", celltype)
 
   try {
-    const gene = await geneModel.find({ Gene_Name: id });
+    const found = await resolveGene(id);
+    const gene = found ? [found] : [];
     const diseases = await Disease2variant.find({
       Reported_gene: geneListRegex(id),
     }).sort({ "P-value": 1 });
@@ -185,7 +205,7 @@ router.get("/:id", async (req, res) => {
         ).sort({ pos: 1 }).lean();
     const codingRegion = coding.map(toApiVariant);
     if (gene.length > 0) {
-      let Igvrange = await igvRange(celltype, gene[0].toObject());
+      let Igvrange = await igvRange(celltype, gene[0]);
       return res.status(200).json({
         gene: gene,
         Igvrange: Igvrange,

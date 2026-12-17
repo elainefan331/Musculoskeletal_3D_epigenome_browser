@@ -35,6 +35,7 @@ const ExtIndicator = ({ e, cell }) => {
 const VARIANTS_SHOWN = 10;
 const MAX_WINDOW = 2_000_000;   // the plot window is widened to show target genes up to this width
 const GENE_PAD = 50_000;   // room around a target gene so that its name is drawn inside the window
+const ASSOC_PAD = 250_000;   // the association window: the credible-set span of the locus +/- 250 kb (locus_assoc)
 
 // /loci/:Id: locus plot, candidate genes ranked in one cell type (scores in all 5), credible sets, and the 3D view
 const Locus = () => {
@@ -68,8 +69,9 @@ const Locus = () => {
                 if (!cellParam && CELLS.some((c) => c.key === d.phenotype.default_cell)) setCellKey(d.phenotype.default_cell);
             })
             .catch((status) => setError(status === 404 ? `Locus not found: ${Id}` : "Could not load the locus"));
+        // 204: the locus has no plot data
         fetch(`${api}/phenotypes/loci/${encodeURIComponent(Id)}/assoc`)
-            .then((res) => (res.ok ? res.json() : null))
+            .then((res) => (res.status === 200 ? res.json() : null))
             .then(setAssoc);
     }, [Id]);
 
@@ -204,8 +206,26 @@ const Locus = () => {
     // the column the rows are ordered by: shaded, so the order can be read off the table
     const sortCol = sortKey === "rank" ? (combined ? "combined" : "cislink") : sortKey;
     const sc = (col) => (col === sortCol ? "sort-col" : undefined);
-    const pad = 50000;
-    const view = { start: Math.max(1, locus.start - pad), end: locus.end + pad };
+    // The 3D view opens on the regional plot's window (the credible-set span +/- 250 kb, widened to the target genes),
+    // the same base window for a locus without a plot, widened further to the TSS of every candidate gene listed for
+    // the chosen cell type, nearest first, up to MAX_WINDOW, so that the genes and the ends of the CisLink arcs are in
+    // view. The credible-set span itself is marked as a region of interest.
+    const view = (() => {
+        const base = plotWindow ?? { start: Math.max(1, locus.start - ASSOC_PAD), end: locus.end + ASSOC_PAD };
+        let s = base.start, e = base.end;
+        const mid = (locus.start + locus.end) / 2;
+        const tssList = [...new Set(genes.filter((g) => g.cell === cell.key && g.tss).map((g) => g.tss))]
+            .sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
+        for (const t of tssList) {
+            const s2 = Math.min(s, t - GENE_PAD), e2 = Math.max(e, t + GENE_PAD);
+            if (e2 - s2 <= MAX_WINDOW) { s = s2; e = e2; }
+        }
+        // no listed gene of this cell type in view (a gene desert, or sets without a gene ranking): widen to the nearer
+        // of the protein-coding genes flanking the locus, however far, so that the view opens on a gene
+        const flank = [...(data.flanking_genes || [])].sort((a, b) => Math.abs(a.tss - mid) - Math.abs(b.tss - mid))[0];
+        if (flank && !tssList.some((t) => t >= s && t <= e)) { s = Math.min(s, flank.tss - GENE_PAD); e = Math.max(e, flank.tss + GENE_PAD); }
+        return { start: Math.max(1, Math.round(s)), end: Math.round(e) };
+    })();
     // a variantID (or an rsID for exports without normalised IDs)
     const toVariant = (id) => { if (id) navigate(`/variants/${id}?celltype=${cell.igv}`); };
 
@@ -439,7 +459,7 @@ const Locus = () => {
                     </select>
                 </label>
             </div>
-            <IgvLocus chrom={locus.chrom.replace("chr", "")} start={view.start} end={view.end}
+            <IgvLocus chrom={locus.chrom.replace("chr", "")} start={view.start} end={view.end} span={[locus.start, locus.end]}
                 variants={variants} genes={genes} cell={cell} />
         </div>
     );

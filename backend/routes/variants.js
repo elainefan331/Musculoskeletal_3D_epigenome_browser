@@ -349,10 +349,18 @@ router.get("/:id", async (req, res) => {
     const found = id.startsWith("rs")
       ? await VariantModel.find({ [fields.rsid]: id }).lean()
       : await findByVariantID(fields, id);
+    let variant = found.map(toApiVariant);
     if (found.length === 0) {
-      return res.status(404).send("Variant not found");
+      // a fine-mapped variant that the variant annotation (dbSNP 157) does not have, e.g. an indel of the UK Biobank
+      // release: shown from its credible-set rows (position and alleles only), so that its links from locus pages work
+      const vid = id.toUpperCase().replace(/^CHR/, "").replace(/[:_>/]/g, "-");
+      const cs = id.startsWith("rs") ? null : await CredibleSetVariant.findOne({ variant_hg38: vid }, { _id: 0, rsid: 1 }).lean();
+      if (!cs) {
+        return res.status(404).send("Variant not found");
+      }
+      const [c, p, ref, alt] = vid.split("-");
+      variant = [{ variantID: vid, ...(String(cs.rsid).startsWith("rs") ? { rsid: cs.rsid } : {}), chr: c, pos: Number(p), ref, alt, annotated: false }];
     }
-    const variant = found.map(toApiVariant);
     const chr = `chr${variant[0].chr}`;
     const pos = variant[0].pos;
     const variantIDs = variant.map((v) => v.variantID);

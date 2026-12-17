@@ -189,6 +189,10 @@ const Variants = () => {
                     ))}
                     {rsids.length > 0 ? " · " : ""}chr{g.chr}:{fmtInt(g.pos)} (GRCh38)
                   </li>
+                  {v0.annotated === false ? (
+                    <li>Not in the variant annotation (dbSNP 157): position and alleles from the fine-mapping; region, chromatin
+                      state, element and frequencies are not available.</li>
+                  ) : null}
                   <li><strong>Region:</strong> {na(v0.region)}{v0.genes || v0.nearest ? <> · <strong>Gene:</strong> {annotatedGenes(v0)}</> : null}
                     {v0.region === "intergenic" || v0.region?.startsWith("upstream") || v0.region?.startsWith("downstream") ? <> · <strong>Distance:</strong> {annotatedDistance(v0)}</> : null}</li>
                   <li>
