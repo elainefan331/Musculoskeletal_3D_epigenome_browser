@@ -392,9 +392,20 @@ const Variants = () => {
         </div>
       )}
 
-      {data && showallele && (data.cislinkScores || []).some((r) => r.variant_hg38 === showallele.variantID) && (
+      {data && showallele && ((data.cislinkScores || []).some((r) => r.variant_hg38 === showallele.variantID) ? (
         <VariantCislink rows={data.cislinkScores.filter((r) => r.variant_hg38 === showallele.variantID)} celltype={celltype} />
-      )}
+      ) : data.credibleSets.some((c) => c.variant_hg38 === showallele.variantID) ? (
+        // a fine-mapped variant without scores: either all its credible sets have no gene ranking (low purity; their
+        // variants are not scored), or no protein-coding gene lies within 1 Mb (gene deserts)
+        <div className="variant-cislink">
+          <h3 className="variant-section-title">CisLink scores of this variant</h3>
+          <p className="phenotype-note">
+            {data.credibleSets.filter((c) => c.variant_hg38 === showallele.variantID).every((c) => c.unranked)
+              ? "Its credible sets have low purity, so their candidate genes are not ranked and their variants have no CisLink scores."
+              : "No protein-coding gene has a transcription start site within 1 Mb of this variant, so CisLink gives it no scores."}
+          </p>
+        </div>
+      ) : null)}
 
       {data && showallele && (
         <IgvVariant variant={showallele} celltype={celltype} cellLabel={cellLabel} data={data} />
