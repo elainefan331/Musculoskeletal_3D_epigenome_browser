@@ -195,7 +195,9 @@ D["loci"] = {
     "lead_variant_hg38": ("string", "locus lead chr-pos-ref-alt: the lowest-p variant within start-end in the summary "
                                     "statistics of the locus plot (PICS phenotypes: the credible-set lead with the largest chi-square)"),
     "lead_rsid": ("string", "rsID of the locus lead"),
-    "lead_log_pvalue": ("float", "-log10 p of the locus lead in those summary statistics"), "lead_chisq_marginal": ("float", "marginal chi-square of the lead variant"),
+    "lead_pos38": ("integer", "GRCh38 position of the locus lead"),
+    "lead_log_pvalue": ("float", "-log10 p of the locus lead in those summary statistics"),
+    "lead_chisq_marginal": ("float", "z² of the locus lead in the plotted summary statistics (PICS: the set lead's statistic)"),
 }
 CS_COLS = {
     "phenotype_id": ("string", "phenotype"), "cs_uid": ("string", "credible-set identifier (phenotype|region|set)"),
