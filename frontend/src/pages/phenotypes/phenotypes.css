@@ -203,6 +203,13 @@
     flex: 1 1 auto;
 }
 
+/* CisLink-Extended under the CisLink-Base score of a cell ("Show CisLink-Extended") */
+.ext-indicator {
+    font-size: 0.8em;
+    line-height: 1.1;
+    margin-top: 2px;
+}
+
 /* labels of a credible set's fine-mapping and purity; warnings amber, dark text for contrast */
 .set-chip {
     white-space: nowrap;

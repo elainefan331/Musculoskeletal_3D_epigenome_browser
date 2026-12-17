@@ -6,7 +6,31 @@ import { CELLS, scoreColor, textColor, notRanked, RANK_COMBINED, RANK_PIP, BASE_
 import VariantLink from "./VariantLink.jsx";
 import SetChips from "./SetChips.jsx";
 import BaseScore from "./BaseScore.jsx";
+import { EXT_T70, EXT_T50 } from "./phenotypeShared.js";
 import "./phenotypes.css";
+
+// CisLink-Extended of a gene in one cell, under its CisLink-Base score (A36 decision 4): E (bold) at Extended's
+// 70%-recall threshold, E★ at its 50%-recall threshold, nothing below; the score and its variant in the tooltip.
+// Osteocyte-lineage cells: both versions' scores, without markers (decision 2).
+const ExtIndicator = ({ e, cell }) => {
+    if (!e) return null;
+    if (cell === "osteocyte") {
+        const [a, b] = [e.osteocyte?.[0], e.osteocyte_obmarks?.[0]];
+        if (a === undefined && b === undefined) return null;
+        return (
+            <div className="ext-indicator" title="CisLink-Extended, osteocyte-lineage: with ChromImpute-predicted marks / with the osteoblast's measured marks (no threshold markers)">
+                Ext {a?.toFixed(2) ?? "–"} / {b?.toFixed(2) ?? "–"}
+            </div>
+        );
+    }
+    const x = e[cell];
+    if (!x || x[0] < EXT_T70) return null;
+    return (
+        <div className="ext-indicator" style={{ fontWeight: "bold" }} title={`CisLink-Extended ${x[0].toFixed(3)} (variant ${x[1]})`}>
+            E{x[0] >= EXT_T50 ? "★" : ""}
+        </div>
+    );
+};
 
 const VARIANTS_SHOWN = 10;
 const MAX_WINDOW = 2_000_000;   // the plot window is widened to show target genes up to this width
@@ -29,6 +53,8 @@ const Locus = () => {
     const [sortKey, setSortKey] = useState("rank");
     const [openSets, setOpenSets] = useState({});
     const [showAll, setShowAll] = useState(false);
+    // "Show CisLink-Extended" (A36 decision 4): off by default
+    const [showExt, setShowExt] = useState(false);
 
     useEffect(() => {
         setData(null);
@@ -254,6 +280,10 @@ const Locus = () => {
                     <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
                     {" "}Show all candidate genes
                 </label>
+                <label title="CisLink-Extended in each cell, against its own thresholds: E at its 70%-recall threshold (0.269), E★ at its 50%-recall threshold (0.565); osteocyte-lineage cells show both versions' scores">
+                    <input type="checkbox" checked={showExt} onChange={(e) => setShowExt(e.target.checked)} />
+                    {" "}Show CisLink-Extended
+                </label>
                 <label>Sort by{" "}
                     <select value={sortKey} onChange={(e) => setSortKey(e.target.value)}>
                         <option value="rank">{`Rank (${rankName})`}</option>
@@ -326,6 +356,7 @@ const Locus = () => {
                                         <td key={c.key} className={`heat-cell${c.key === cellKey ? " heat-cell-selected" : ""}`}
                                             style={{ background: scoreColor(s), color: textColor(s) }}>
                                             <BaseScore score={s} />
+                                            {showExt && <ExtIndicator e={data.extended?.[r.cells[c.key]?.cs_uid ?? r.sel.cs_uid]?.[r.gene]} cell={c.key} />}
                                         </td>
                                     );
                                 })}
@@ -349,7 +380,10 @@ const Locus = () => {
                 with “Show all candidate genes”.
                 The table can also be sorted by {RANK_PIP}, by the CisLink-Base score of the driving variant (the value
                 in the cell-type columns, which ignores PIP){combined ? " or by PoPS" : ""}.
-                Cell columns: CisLink-Base score of the driving variant; {BASE_MARKS_TEXT}. Hi-C: the strongest measured evidence in the chosen cell type
+                Cell columns: CisLink-Base score of the driving variant; {BASE_MARKS_TEXT}. With “Show CisLink-Extended”,
+                each cell also shows CisLink-Extended against its own thresholds: E at its 70%-recall threshold (0.269), E★
+                at its 50%-recall threshold (0.565), from the highest score among the set&apos;s variants used for the ranking;
+                osteocyte-lineage cells show the scores with predicted and with osteoblast marks, without markers. Hi-C: the strongest measured evidence in the chosen cell type
                 between a variant of the credible set shown in the row and the gene, as on the variant page: the
                 variant lies in a candidate element of the gene (promoter; distal with a significant interaction,
                 × observed / expected; proximal), or, for a variant outside the elements with gene pairs, its 5-kb
