@@ -7,6 +7,7 @@ import SetChips from "../phenotypes/SetChips.jsx";
 import BaseScore from "../phenotypes/BaseScore.jsx";
 import "./variants.css";
 import "../phenotypes/phenotypes.css";
+import MarksDiamond from "../phenotypes/MarksDiamond.jsx";
 
 // Show "NA" for fields that are missing from the database document
 const na = (value) => value ?? "NA";
@@ -321,7 +322,9 @@ const Variants = () => {
                 {hasExtended && <> <strong>CisLink-Extended (element)</strong>: the link score of the variant&apos;s candidate element with the gene,
                   scored at the element centre (element-level, not at the variant), as a percentile among all element-gene pairs of {cellLabel},
                   and the element&apos;s rank among the elements scored for the gene. <strong>CisLink-predicted links</strong> are links in the top 2% of
-                  CisLink-Extended without a significant Hi-C interaction.</>}
+                  CisLink-Extended without a significant Hi-C interaction.{celltype === "Osteocyte" ? <> ◇ depends on predicted marks: the link
+                  enters or leaves the top 2%, or the first rank among the gene&apos;s elements, with the osteoblast&apos;s measured marks
+                  (hover for the values).</> : null}</>}
                 {hasCislink && <> <strong>CisLink-Base</strong>: score of the gene where this variant is the driving variant of its credible set ({BASE_MARKS_TEXT}; † the set has no variant with PIP above 0.1).</>}
               </p>
               <button onClick={downloadCSV} className="csv-download-button">
@@ -368,7 +371,7 @@ const Variants = () => {
                           <td>{g.confidence === "high" ? <span className="variant-high">High confidence</span> : g.confidence === "standard" ? "Standard" : ""}</td>
                           {hasExtended && (
                             <td>
-                              {g.extended_percentile === undefined ? "" : <>{fmtPercentile(g.extended_percentile)}{" "}
+                              {g.extended_percentile === undefined ? "" : <>{fmtPercentile(g.extended_percentile)}<MarksDiamond o={g.obmarks} />{" "}
                                 <span className="variant-muted">(rank {g.extended_rank_in_gene} of {g.n_elements_of_gene})</span></>}
                             </td>
                           )}

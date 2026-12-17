@@ -26,6 +26,11 @@ export const VARIANT_COLLECTION = process.env.VARIANT_COLLECTION || "variant";
 // (variant_gene_cislink_v1, _v2, ...) by scripts/import_variant_gene_cislink.js, checked, then selected here.
 export const CISLINK_VARIANT_COLLECTION = process.env.CISLINK_VARIANT_COLLECTION || "variant_gene_cislink";
 
+// Osteocyte-lineage CisLink-Extended with the osteoblast's measured marks (A36): loaded into new collections by
+// scripts/import_osteocyte_obmarks.js and selected here.
+export const OBMARKS_PAIRS_COLLECTION = process.env.OSTEOCYTE_OBMARKS_PAIRS || "osteocyte_obmarks_pairs";
+export const OBMARKS_ONLY_COLLECTION = process.env.OSTEOCYTE_OBMARKS_ONLY || "osteocyte_obmarks_only_links";
+
 // Frontend Configuration
 export const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
 

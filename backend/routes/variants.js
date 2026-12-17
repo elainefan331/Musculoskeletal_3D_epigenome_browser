@@ -4,6 +4,7 @@ import Api_category from "../models/api_category.js";
 import { CredibleSetVariant, LocusGene, Locus, Phenotype } from "../models/phenotypeSearch.js";
 import { unranked, PURITY_FIELDS, FM_FIELDS } from "../models/purity.js";
 import VariantGeneCislink from "../models/variantGeneCislink.js";
+import { attachObmarks } from "../models/osteocyteObmarks.js";
 import { CELLTYPES, elementPairsAt, predictedAt, binContactsAt, loopsIn, nearestTss } from "./hic.js";
 
 const router = express.Router();
@@ -34,7 +35,7 @@ const linkedGenes = async (celltype, chr, pos, variantIDs) => {
       { _id: 0, gene: 1, tss: 1, score: 1, rank: 1, locus_id: 1, phenotype_id: 1, used_all_variants: 1 }
     ).lean(),
   ]);
-  const pairs = [...measured, ...predicted];
+  const pairs = await attachObmarks(celltype, [...measured, ...predicted]);
   const rows = new Map();
   for (const e of pairs) {
     const old = rows.get(e.gene);

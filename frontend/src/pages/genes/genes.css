@@ -155,3 +155,19 @@
     font-style: italic;
     background-color: #f6f6f9;
 }
+
+/* osteocyte-lineage links in the top 2% only with osteoblast marks (A36): collapsed under the element table */
+.obmarks-only {
+    margin: 12px 0;
+}
+
+.obmarks-only summary {
+    cursor: pointer;
+    color: #1a5fa8;
+}
+
+.marks-diamond {
+    color: #8a5a00;
+    cursor: help;
+}
+
