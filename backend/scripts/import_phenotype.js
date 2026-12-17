@@ -23,7 +23,8 @@ if (!dir) {
 }
 
 const NUMERIC = /^-?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i;
-const value = (v) => (v === "" || v === "NA" ? null : v === "True" ? true : v === "False" ? false : NUMERIC.test(v) ? Number(v) : v);
+const value = (v) => (v === "" || v === "NA" ? null : v === "True" || v === "true" ? true : v === "False" || v === "false" ? false
+    : NUMERIC.test(v) ? Number(v) : v);
 
 const readTsv = async (file) => {
     const rows = [];
