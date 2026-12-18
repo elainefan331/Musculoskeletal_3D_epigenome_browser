@@ -254,7 +254,7 @@ const About = () => {
       <h2 className="about-subheader" id="data">Data, licence and citation</h2>
       <div className="about-content">
         <p>
-          <strong>Availability.</strong> The data files of the release will be available on the{" "}
+          <strong>Availability.</strong> The data files of the release, for both tiers, will be available on the{" "}
           <Link to="/downloads">Downloads</Link> page on publication; the page already lists each file with its size and
           MD5 checksum.
         </p>
