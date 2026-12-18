@@ -157,40 +157,42 @@
       "content": {
        "application/json": {
         "example": {
-         "total": 11,
+         "total": 122,
          "limit": 2,
          "offset": 0,
          "data": [
           {
-           "phenotype_id": "eBMD",
-           "name": "Heel bone mineral density (eBMD)",
-           "synonyms": "eBMD|Bone mineral density (heel, eBMD)|Estimated bone mineral density (eBMD)",
-           "category": "Bone mineral density",
-           "tier": 1,
-           "mskkp_phenotype": "eBMD",
-           "efo": "EFO_0009270",
-           "finemapping": "UKB fine-mapping release 1.1 (Kanai 2021; Weissbrod 2020), SuSiE, in-sample LD",
-           "finemapping_n": 326159,
-           "locus_plot_sumstats": "Morris et al. 2019 (N = 426,824)",
-           "ranking": "combined",
-           "n_loci": 425,
-           "n_credible_sets": 875,
+           "phenotype_id": "EFO_0009460",
+           "name": "ACPA-negative rheumatoid arthritis",
+           "synonyms": "ACPA-negative rheumatoid arthritis",
+           "category": "Arthritis and arthropathy",
+           "tier": 2,
+           "efo": "EFO_0009460",
+           "finemapping": "PICS, lead SNP + 1000 Genomes EUR LD (2); GCST90131439",
+           "finemapping_n": 1023986,
+           "locus_plot_sumstats": null,
+           "tier_note": "Approximate credible sets, for exploration only",
+           "gwas_study": "GCST90131439",
+           "ranking": "cislink",
+           "n_loci": 2,
+           "n_credible_sets": 2,
            "__v": 0
           },
           {
-           "phenotype_id": "LSBMD",
-           "name": "Lumbar spine bone mineral density (LSBMD)",
-           "synonyms": "LSBMD|Lumbar spine BMD|Spine bone mineral density (DXA)",
-           "category": "Bone mineral density",
-           "tier": 1,
-           "mskkp_phenotype": "LSBMD",
-           "efo": "EFO_0007701",
-           "finemapping": "SuSiE-RSS with UK Biobank LD (337k British; Weissbrod 2020), this study",
-           "finemapping_n": 30449,
-           "locus_plot_sumstats": "Qian et al. 2025, UK Biobank DXA (N = 30,449)",
-           "ranking": "combined",
-           "n_loci": 29,
-           "n_credible_sets": 41,
+           "phenotype_id": "EFO_0009459",
+           "name": "ACPA-positive rheumatoid arthritis",
+           "synonyms": "ACPA-positive rheumatoid arthritis",
+           "category": "Arthritis and arthropathy",
+           "tier": 2,
+           "efo": "EFO_0009459",
+           "finemapping": "PICS, lead SNP + 1000 Genomes EUR LD (42); GCST90131438",
+           "finemapping_n": 1009623,
+           "locus_plot_sumstats": null,
+           "tier_note": "Approximate credible sets, for exploration only",
+           "gwas_study": "GCST90131438",
+           "ranking": "cislink",
+           "n_loci": 32,
+           "n_credible_sets": 42,
            "__v": 0
           }
          ]
@@ -264,87 +266,114 @@
           "ranking": "combined",
           "n_loci": 425,
           "n_credible_sets": 875,
-          "__v": 0
+          "__v": 0,
+          "fm_counts": {
+           "SuSiE, in-sample LD": 875
+          }
          },
          "loci": [
           {
            "phenotype_id": "eBMD",
-           "locus_id": "eBMD_L0356",
-           "chrom": "chr6",
-           "start": 127088737,
-           "end": 127483840,
-           "n_credible_sets": 3,
-           "region": "chr6:125968274-128968274",
-           "lead_variant_hg38": "6-127147129-A-C",
-           "lead_rsid": "rs7741021",
-           "lead_chisq_marginal": 1345.09,
-           "top_log_pvalue": 314.174,
+           "locus_id": "eBMD_L0383",
+           "chrom": "chr7",
+           "start": 121087178,
+           "end": 121860398,
+           "n_credible_sets": 6,
+           "region": "chr7:117921332-124601505",
+           "lead_variant_hg38": "7-121322110-A-G",
+           "lead_rsid": "rs2908007",
+           "lead_pos38": 121322110,
+           "lead_chisq_marginal": 8030.297560984844,
+           "lead_log_pvalue": 1745.807,
+           "lead_source": "plotted_min_p",
+           "lead_variant_hg38_orig": "7-121322110-G-A",
+           "top_log_pvalue": 1745.807,
            "__v": 0,
+           "unranked_sets": 0,
+           "low_purity_sets": 0,
+           "capped_sets": 0,
            "top_genes": {
-            "hMSC": {
-             "gene": "RSPO3",
-             "score": 0.64045115
-            },
-            "myoblast": {
-             "gene": "RSPO3",
-             "score": 0.77136967
-            },
             "myotube": {
-             "gene": "RSPO3",
-             "score": 0.62912342
+             "gene": "CPED1",
+             "score": 0.58928822,
+             "used_all_variants": true
             },
-            "osteoblast": {
-             "gene": "RSPO3",
-             "score": 0.75292983
+            "hMSC": {
+             "gene": "CPED1",
+             "score": 0.63251415,
+             "used_all_variants": true
             },
             "osteocyte": {
-             "gene": "RSPO3",
-             "score": 0.23266302
+             "gene": "CPED1",
+             "score": 0.70450561,
+             "used_all_variants": true
+            },
+            "myoblast": {
+             "gene": "CPED1",
+             "score": 0.58620756,
+             "used_all_variants": true
+            },
+            "osteoblast": {
+             "gene": "CPED1",
+             "score": 0.61741711,
+             "used_all_variants": true
             }
            },
            "candidate_genes": [
-            "AL096711.2",
-            "KIAA0408"
+            "AASS",
+            "CPED1"
            ]
           },
           {
            "phenotype_id": "eBMD",
-           "locus_id": "eBMD_L0362",
-           "chrom": "chr6",
-           "start": 151572811,
-           "end": 152155817,
-           "n_credible_sets": 9,
-           "region": "chr6:150401409-153401409",
-           "lead_variant_hg38": "6-151586823-T-C",
-           "lead_rsid": "rs4869743",
-           "lead_chisq_marginal": 1271.79,
-           "top_log_pvalue": 313.509,
+           "locus_id": "eBMD_L0046",
+           "chrom": "chr10",
+           "start": 52577550,
+           "end": 52711022,
+           "n_credible_sets": 6,
+           "region": "chr10:52925442-55925442",
+           "lead_variant_hg38": "10-52668537-C-T",
+           "lead_rsid": "rs10824766",
+           "lead_pos38": 52668537,
+           "lead_chisq_marginal": 1869.1181085569128,
+           "lead_log_pvalue": 407.608,
+           "lead_source": "plotted_min_p",
+           "lead_variant_hg38_orig": "10-52668537-T-C",
+           "top_log_pvalue": 407.608,
            "__v": 0,
+           "unranked_sets": 0,
+           "low_purity_sets": 0,
+           "capped_sets": 0,
            "top_genes": {
-            "hMSC": {
-             "gene": "ESR1",
-             "score": 0.84954302
+            "myotube": {
+             "gene": "DKK1",
+             "score": 0.02655094,
+             "used_all_variants": false
             },
             "myoblast": {
-             "gene": "ESR1",
-             "score": 0.61455503
-            },
-            "myotube": {
-             "gene": "ESR1",
-             "score": 0.65203551
-            },
-            "osteoblast": {
-             "gene": "ESR1",
-             "score": 0.81712365
+             "gene": "DKK1",
+             "score": 0.021129784,
+             "used_all_variants": false
             },
             "osteocyte": {
-             "gene": "ESR1",
-             "score": 0.74504068
+             "gene": "DKK1",
+             "score": 0.028007967,
+             "used_all_variants": false
+            },
+            "osteoblast": {
+             "gene": "DKK1",
+             "score": 0.098143759,
+             "used_all_variants": false
+            },
+            "hMSC": {
+             "gene": "DKK1",
+             "score": 0.1216332,
+             "used_all_variants": false
             }
            },
            "candidate_genes": [
-            "CCDC170",
-            "ESR1"
+            "DKK1",
+            "MBL2"
            ]
           }
          ]
@@ -424,14 +453,18 @@
           "phenotype_id": "eBMD",
           "locus_id": "eBMD_L0356",
           "chrom": "chr6",
-          "start": 127088737,
-          "end": 127483840,
+          "start": 127077450,
+          "end": 127496614,
           "n_credible_sets": 3,
           "region": "chr6:125968274-128968274",
           "lead_variant_hg38": "6-127147129-A-C",
           "lead_rsid": "rs7741021",
-          "lead_chisq_marginal": 1345.09,
-          "top_log_pvalue": 314.174,
+          "lead_pos38": 127147129,
+          "lead_chisq_marginal": 1837.9870784161913,
+          "lead_log_pvalue": 400.844,
+          "lead_source": "plotted_min_p",
+          "lead_variant_hg38_orig": "6-127147129-C-A",
+          "top_log_pvalue": 400.844,
           "credible_sets": [
            {
             "cs_uid": "eBMD|chr6:125968274-128968274|4",
@@ -446,9 +479,24 @@
             "lead_pos38": 127088737,
             "lead_pos19": 127409882,
             "lead_chisq_marginal": 410.245,
+            "purity": 0.9957802891731262,
+            "purity_status": "pass",
+            "low_purity": false,
+            "purity_ld_source": "UKB",
             "region": "chr6:125968274-128968274",
             "locus_id": "eBMD_L0356",
-            "nearest_gene": "RSPO3"
+            "nearest_gene": "RSPO3",
+            "fm_ld": "in-sample",
+            "fm_ld_source": "UKB in-sample (published fine-mapping)",
+            "fm_confidence": "SuSiE, in-sample LD",
+            "fm_flags": null,
+            "fm_source": "SuSiE, UK Biobank in-sample (published fine-mapping)",
+            "fm_method": "SuSiE",
+            "method": "SuSiE",
+            "population": "EUR",
+            "ld_source": "UKB in-sample (published fine-mapping)",
+            "capped_gt1000": false,
+            "lead_variant_hg38_orig": "6-127088737-C-T"
            },
            {
             "cs_uid": "eBMD|chr6:125968274-128968274|1",
@@ -463,9 +511,24 @@
             "lead_pos38": 127147129,
             "lead_pos19": 127468274,
             "lead_chisq_marginal": 1345.09,
+            "purity": 1,
+            "purity_status": "pass",
+            "low_purity": false,
+            "purity_ld_source": "UKB",
             "region": "chr6:125968274-128968274",
             "locus_id": "eBMD_L0356",
-            "nearest_gene": "RSPO3"
+            "nearest_gene": "RSPO3",
+            "fm_ld": "in-sample",
+            "fm_ld_source": "UKB in-sample (published fine-mapping)",
+            "fm_confidence": "SuSiE, in-sample LD",
+            "fm_flags": null,
+            "fm_source": "SuSiE, UK Biobank in-sample (published fine-mapping)",
+            "fm_method": "SuSiE",
+            "method": "SuSiE",
+            "population": "EUR",
+            "ld_source": "UKB in-sample (published fine-mapping)",
+            "capped_gt1000": false,
+            "lead_variant_hg38_orig": "6-127147129-A-C"
            }
           ],
           "__v": 0
@@ -493,6 +556,24 @@
            "beta_posterior": 0.00992799,
            "LD_HWE": false,
            "LD_SV": false,
+           "method": "SuSiE",
+           "fm_method": "SuSiE",
+           "fm_ld": "in-sample",
+           "fm_ld_source": "UKB in-sample (published fine-mapping)",
+           "ld_source": "UKB in-sample (published fine-mapping)",
+           "fm_confidence": "SuSiE, in-sample LD",
+           "fm_flags": null,
+           "population": "EUR",
+           "fm_source": "SuSiE, UK Biobank in-sample (published fine-mapping)",
+           "purity": 0.9957802891731262,
+           "purity_status": "pass",
+           "low_purity": false,
+           "purity_ld_source": "UKB",
+           "alleles_swapped": false,
+           "orientation_source": "written",
+           "variant_hg38_merged": null,
+           "variant_hg38_orig": "6-127088737-C-T",
+           "pos38_orig": 127088737,
            "phenotype_id": "eBMD",
            "__v": 0
           },
@@ -518,11 +599,95 @@
            "beta_posterior": 0.0405989,
            "LD_HWE": false,
            "LD_SV": false,
+           "method": "SuSiE",
+           "fm_method": "SuSiE",
+           "fm_ld": "in-sample",
+           "fm_ld_source": "UKB in-sample (published fine-mapping)",
+           "ld_source": "UKB in-sample (published fine-mapping)",
+           "fm_confidence": "SuSiE, in-sample LD",
+           "fm_flags": null,
+           "population": "EUR",
+           "fm_source": "SuSiE, UK Biobank in-sample (published fine-mapping)",
+           "purity": 1,
+           "purity_status": "pass",
+           "low_purity": false,
+           "purity_ld_source": "UKB",
+           "alleles_swapped": false,
+           "orientation_source": "written",
+           "variant_hg38_merged": null,
+           "variant_hg38_orig": "6-127147129-A-C",
+           "pos38_orig": 127147129,
            "phenotype_id": "eBMD",
            "__v": 0
           }
          ],
+         "more_genes": [
+          {
+           "locus_id": "eBMD_L0356",
+           "driver_variant": "6-127483840-C-G",
+           "gene": "RSPO3",
+           "score": 0.032556651,
+           "tss": 127119827,
+           "distance": 364013,
+           "cs_uid": "eBMD|chr6:125968274-128968274|2",
+           "driver_pip": 0.10365876700768,
+           "cislink_pip": 0.003374782300559352,
+           "cell": "myotube",
+           "used_all_variants": false,
+           "pops": 1.010064188587497,
+           "pops_z": 1.8352119713200299,
+           "combined": 0.021859622198533858,
+           "rank_cislink": 6,
+           "rank_combined": 4,
+           "rank_pops": 1,
+           "agree_top2": false,
+           "rank": 4,
+           "is_nearest": false,
+           "above_70pct_recall": false,
+           "above_50pct_recall": false,
+           "capped_gt1000": false,
+           "driver_variant_orig": "6-127483840-C-G",
+           "phenotype_id": "eBMD"
+          },
+          {
+           "locus_id": "eBMD_L0356",
+           "driver_variant": "6-127147129-A-C",
+           "gene": "ECHDC1",
+           "score": 0.017829252,
+           "tss": 127294744,
+           "distance": 147615,
+           "cs_uid": "eBMD|chr6:125968274-128968274|1",
+           "driver_pip": 0.555096041770699,
+           "cislink_pip": 0.016578991564277203,
+           "cell": "osteocyte",
+           "used_all_variants": false,
+           "pops": -0.3183604708365247,
+           "pops_z": -0.8179760948638362,
+           "combined": 0.007440954186936027,
+           "rank_cislink": 4,
+           "rank_combined": 4,
+           "rank_pops": 7,
+           "agree_top2": false,
+           "rank": 4,
+           "is_nearest": false,
+           "above_70pct_recall": false,
+           "above_50pct_recall": false,
+           "capped_gt1000": false,
+           "driver_variant_orig": "6-127147129-A-C",
+           "phenotype_id": "eBMD"
+          }
+         ],
          "hic": [
+          {
+           "gene": "CENPW",
+           "hic_ratio": 7.698,
+           "q": 1.57e-06,
+           "level": "bin",
+           "cs_uid": "eBMD|chr6:125968274-128968274|4",
+           "variant": "rs4580892",
+           "pip": 0.61327851628886,
+           "cell": "hMSC"
+          },
           {
            "gene": "RNF146",
            "class": "distal",
@@ -534,21 +699,823 @@
            "variant": "rs7741021",
            "pip": 0.555096041770699,
            "cell": "hMSC"
-          },
-          {
-           "gene": "AL096711.2",
-           "class": "distal",
-           "hic_ratio": 2.53,
-           "q": 2.928e-08,
-           "confidence": "standard",
-           "level": "element",
-           "cs_uid": "eBMD|chr6:125968274-128968274|2",
-           "variant": "rs910536",
-           "pip": 0.081767834119321,
-           "cell": "hMSC"
           }
          ],
-         "n_candidate_gene_rows": 60
+         "extended": {
+          "eBMD|chr6:125968274-128968274|4": {
+           "AL096711.2": {
+            "hMSC": [
+             0.004818,
+             "6-127088737-C-T"
+            ],
+            "osteoblast": [
+             0.02632,
+             "6-127088737-C-T"
+            ],
+            "osteocyte": [
+             0.1077,
+             "6-127088737-C-T"
+            ],
+            "osteocyte_obmarks": [
+             0.1519,
+             "6-127077450-C-A"
+            ],
+            "myoblast": [
+             0.02352,
+             "6-127077450-C-A"
+            ],
+            "myotube": [
+             0.007124,
+             "6-127077450-C-A"
+            ]
+           },
+           "C6orf58": {
+            "hMSC": [
+             0.006668,
+             "6-127088737-C-T"
+            ],
+            "osteoblast": [
+             0.02723,
+             "6-127088737-C-T"
+            ],
+            "osteocyte": [
+             0.06689,
+             "6-127088737-C-T"
+            ],
+            "osteocyte_obmarks": [
+             0.08636,
+             "6-127077450-C-A"
+            ],
+            "myoblast": [
+             0.03248,
+             "6-127088737-C-T"
+            ],
+            "myotube": [
+             0.005391,
+             "6-127077450-C-A"
+            ]
+           },
+           "CENPW": {
+            "hMSC": [
+             0.006868,
+             "6-127088737-C-T"
+            ],
+            "osteoblast": [
+             0.04987,
+             "6-127088737-C-T"
+            ],
+            "osteocyte": [
+             0.06333,
+             "6-127088737-C-T"
+            ],
+            "osteocyte_obmarks": [
+             0.1537,
+             "6-127077450-C-A"
+            ],
+            "myoblast": [
+             0.035,
+             "6-127077450-C-A"
+            ],
+            "myotube": [
+             0.01386,
+             "6-127088737-C-T"
+            ]
+           },
+           "ECHDC1": {
+            "hMSC": [
+             0.003824,
+             "6-127088737-C-T"
+            ],
+            "osteoblast": [
+             0.006094,
+             "6-127088737-C-T"
+            ],
+            "osteocyte": [
+             0.03667,
+             "6-127088737-C-T"
+            ],
+            "osteocyte_obmarks": [
+             0.06441,
+             "6-127077450-C-A"
+            ],
+            "myoblast": [
+             0.01182,
+             "6-127088737-C-T"
+            ],
+            "myotube": [
+             0.004963,
+             "6-127077450-C-A"
+            ]
+           },
+           "KIAA0408": {
+            "hMSC": [
+             0.00972,
+             "6-127088737-C-T"
+            ],
+            "osteoblast": [
+             0.02169,
+             "6-127077450-C-A"
+            ],
+            "osteocyte": [
+             0.1355,
+             "6-127088737-C-T"
+            ],
+            "osteocyte_obmarks": [
+             0.1498,
+             "6-127077450-C-A"
+            ],
+            "myoblast": [
+             0.01989,
+             "6-127077450-C-A"
+            ],
+            "myotube": [
+             0.008945,
+             "6-127088737-C-T"
+            ]
+           },
+           "PTPRK": {
+            "hMSC": [
+             0.001285,
+             "6-127088737-C-T"
+            ],
+            "osteoblast": [
+             0.001229,
+             "6-127088737-C-T"
+            ],
+            "osteocyte": [
+             0.003162,
+             "6-127077450-C-A"
+            ],
+            "osteocyte_obmarks": [
+             0.01367,
+             "6-127077450-C-A"
+            ],
+            "myoblast": [
+             0.002231,
+             "6-127088737-C-T"
+            ],
+            "myotube": [
+             0.001118,
+             "6-127088737-C-T"
+            ]
+           },
+           "RNF146": {
+            "hMSC": [
+             0.0009884,
+             "6-127077450-C-A"
+            ],
+            "osteoblast": [
+             0.003712,
+             "6-127077450-C-A"
+            ],
+            "osteocyte": [
+             0.004741,
+             "6-127088737-C-T"
+            ],
+            "osteocyte_obmarks": [
+             0.01276,
+             "6-127077450-C-A"
+            ],
+            "myoblast": [
+             0.004432,
+             "6-127077450-C-A"
+            ],
+            "myotube": [
+             0.001084,
+             "6-127077450-C-A"
+            ]
+           },
+           "RSPO3": {
+            "hMSC": [
+             0.1965,
+             "6-127088737-C-T"
+            ],
+            "osteoblast": [
+             0.5678,
+             "6-127077450-C-A"
+            ],
+            "osteocyte": [
+             0.6754,
+             "6-127088737-C-T"
+            ],
+            "osteocyte_obmarks": [
+             0.762,
+             "6-127077450-C-A"
+            ],
+            "myoblast": [
+             0.645,
+             "6-127088737-C-T"
+            ],
+            "myotube": [
+             0.4171,
+             "6-127088737-C-T"
+            ]
+           },
+           "SOGA3": {
+            "hMSC": [
+             0.008606,
+             "6-127088737-C-T"
+            ],
+            "osteoblast": [
+             0.03783,
+             "6-127088737-C-T"
+            ],
+            "osteocyte": [
+             0.1603,
+             "6-127088737-C-T"
+            ],
+            "osteocyte_obmarks": [
+             0.2023,
+             "6-127077450-C-A"
+            ],
+            "myoblast": [
+             0.03904,
+             "6-127088737-C-T"
+            ],
+            "myotube": [
+             0.01402,
+             "6-127077450-C-A"
+            ]
+           },
+           "THEMIS": {
+            "hMSC": [
+             0.00321,
+             "6-127088737-C-T"
+            ],
+            "osteoblast": [
+             0.005695,
+             "6-127077450-C-A"
+            ],
+            "osteocyte": [
+             0.02555,
+             "6-127077450-C-A"
+            ],
+            "osteocyte_obmarks": [
+             0.08671,
+             "6-127077450-C-A"
+            ],
+            "myoblast": [
+             0.01191,
+             "6-127077450-C-A"
+            ],
+            "myotube": [
+             0.004156,
+             "6-127077450-C-A"
+            ]
+           },
+           "TRMT11": {
+            "hMSC": [
+             0.00749,
+             "6-127077450-C-A"
+            ],
+            "osteoblast": [
+             0.04713,
+             "6-127088737-C-T"
+            ],
+            "osteocyte": [
+             0.07616,
+             "6-127088737-C-T"
+            ],
+            "osteocyte_obmarks": [
+             0.2046,
+             "6-127077450-C-A"
+            ],
+            "myoblast": [
+             0.02074,
+             "6-127088737-C-T"
+            ],
+            "myotube": [
+             0.01182,
+             "6-127088737-C-T"
+            ]
+           }
+          },
+          "eBMD|chr6:125968274-128968274|1": {
+           "AL096711.2": {
+            "hMSC": [
+             0.01944,
+             "6-127147129-A-C"
+            ],
+            "osteoblast": [
+             0.06821,
+             "6-127147129-A-C"
+            ],
+            "osteocyte": [
+             0.02086,
+             "6-127147129-A-C"
+            ],
+            "osteocyte_obmarks": [
+             0.0141,
+             "6-127147129-A-C"
+            ],
+            "myoblast": [
+             0.03031,
+             "6-127147129-A-C"
+            ],
+            "myotube": [
+             0.03537,
+             "6-127147129-A-C"
+            ]
+           },
+           "C6orf58": {
+            "hMSC": [
+             0.02523,
+             "6-127147129-A-C"
+            ],
+            "osteoblast": [
+             0.04089,
+             "6-127147129-A-C"
+            ],
+            "osteocyte": [
+             0.01012,
+             "6-127138407-G-C"
+            ],
+            "osteocyte_obmarks": [
+             0.005516,
+             "6-127147129-A-C"
+            ],
+            "myoblast": [
+             0.02724,
+             "6-127147129-A-C"
+            ],
+            "myotube": [
+             0.02219,
+             "6-127147129-A-C"
+            ]
+           },
+           "CENPW": {
+            "hMSC": [
+             0.007737,
+             "6-127147129-A-C"
+            ],
+            "osteoblast": [
+             0.01558,
+             "6-127147129-A-C"
+            ],
+            "osteocyte": [
+             0.006241,
+             "6-127147129-A-C"
+            ],
+            "osteocyte_obmarks": [
+             0.004397,
+             "6-127147129-A-C"
+            ],
+            "myoblast": [
+             0.02453,
+             "6-127147129-A-C"
+            ],
+            "myotube": [
+             0.05203,
+             "6-127147129-A-C"
+            ]
+           },
+           "ECHDC1": {
+            "hMSC": [
+             0.01411,
+             "6-127147129-A-C"
+            ],
+            "osteoblast": [
+             0.01721,
+             "6-127147129-A-C"
+            ],
+            "osteocyte": [
+             0.005111,
+             "6-127147129-A-C"
+            ],
+            "osteocyte_obmarks": [
+             0.003137,
+             "6-127147129-A-C"
+            ],
+            "myoblast": [
+             0.01261,
+             "6-127147129-A-C"
+            ],
+            "myotube": [
+             0.02246,
+             "6-127147129-A-C"
+            ]
+           },
+           "KIAA0408": {
+            "hMSC": [
+             0.02771,
+             "6-127147129-A-C"
+            ],
+            "osteoblast": [
+             0.04818,
+             "6-127147129-A-C"
+            ],
+            "osteocyte": [
+             0.0152,
+             "6-127147129-A-C"
+            ],
+            "osteocyte_obmarks": [
+             0.009844,
+             "6-127147129-A-C"
+            ],
+            "myoblast": [
+             0.03007,
+             "6-127147129-A-C"
+            ],
+            "myotube": [
+             0.04441,
+             "6-127147129-A-C"
+            ]
+           },
+           "PTPRK": {
+            "hMSC": [
+             0.001722,
+             "6-127147129-A-C"
+            ],
+            "osteoblast": [
+             0.004771,
+             "6-127147129-A-C"
+            ],
+            "osteocyte": [
+             0.0008184,
+             "6-127147129-A-C"
+            ],
+            "osteocyte_obmarks": [
+             0.0006639,
+             "6-127147129-A-C"
+            ],
+            "myoblast": [
+             0.00278,
+             "6-127147129-A-C"
+            ],
+            "myotube": [
+             0.003885,
+             "6-127147129-A-C"
+            ]
+           },
+           "RNF146": {
+            "hMSC": [
+             0.007743,
+             "6-127147129-A-C"
+            ],
+            "osteoblast": [
+             0.01179,
+             "6-127147129-A-C"
+            ],
+            "osteocyte": [
+             0.001527,
+             "6-127147129-A-C"
+            ],
+            "osteocyte_obmarks": [
+             0.0009754,
+             "6-127147129-A-C"
+            ],
+            "myoblast": [
+             0.005966,
+             "6-127147129-A-C"
+            ],
+            "myotube": [
+             0.007328,
+             "6-127147129-A-C"
+            ]
+           },
+           "RSPO3": {
+            "hMSC": [
+             0.4435,
+             "6-127147129-A-C"
+            ],
+            "osteoblast": [
+             0.7679,
+             "6-127147129-A-C"
+            ],
+            "osteocyte": [
+             0.2658,
+             "6-127147129-A-C"
+            ],
+            "osteocyte_obmarks": [
+             0.197,
+             "6-127147129-A-C"
+            ],
+            "myoblast": [
+             0.6886,
+             "6-127147129-A-C"
+            ],
+            "myotube": [
+             0.7306,
+             "6-127147129-A-C"
+            ]
+           },
+           "SOGA3": {
+            "hMSC": [
+             0.02538,
+             "6-127147129-A-C"
+            ],
+            "osteoblast": [
+             0.06811,
+             "6-127147129-A-C"
+            ],
+            "osteocyte": [
+             0.02428,
+             "6-127147129-A-C"
+            ],
+            "osteocyte_obmarks": [
+             0.01659,
+             "6-127147129-A-C"
+            ],
+            "myoblast": [
+             0.03337,
+             "6-127147129-A-C"
+            ],
+            "myotube": [
+             0.05709,
+             "6-127147129-A-C"
+            ]
+           },
+           "THEMIS": {
+            "hMSC": [
+             0.003547,
+             "6-127147129-A-C"
+            ],
+            "osteoblast": [
+             0.006981,
+             "6-127147129-A-C"
+            ],
+            "osteocyte": [
+             0.002292,
+             "6-127147129-A-C"
+            ],
+            "osteocyte_obmarks": [
+             0.001542,
+             "6-127147129-A-C"
+            ],
+            "myoblast": [
+             0.009075,
+             "6-127147129-A-C"
+            ],
+            "myotube": [
+             0.0128,
+             "6-127147129-A-C"
+            ]
+           },
+           "TRMT11": {
+            "hMSC": [
+             0.008837,
+             "6-127147129-A-C"
+            ],
+            "osteoblast": [
+             0.05318,
+             "6-127147129-A-C"
+            ],
+            "osteocyte": [
+             0.0127,
+             "6-127138407-G-C"
+            ],
+            "osteocyte_obmarks": [
+             0.003143,
+             "6-127147129-A-C"
+            ],
+            "myoblast": [
+             0.0122,
+             "6-127138407-G-C"
+            ],
+            "myotube": [
+             0.006668,
+             "6-127147129-A-C"
+            ]
+           }
+          },
+          "eBMD|chr6:125968274-128968274|2": {
+           "AL096711.2": {
+            "hMSC": [
+             0.7333,
+             "6-127483840-C-G"
+            ],
+            "osteoblast": [
+             0.8346,
+             "6-127483840-C-G"
+            ],
+            "osteocyte": [
+             0.3826,
+             "6-127483840-C-G"
+            ],
+            "osteocyte_obmarks": [
+             0.3284,
+             "6-127483840-C-G"
+            ],
+            "myoblast": [
+             0.5969,
+             "6-127483840-C-G"
+            ],
+            "myotube": [
+             0.7386,
+             "6-127483840-C-G"
+            ]
+           },
+           "C6orf58": {
+            "hMSC": [
+             0.1793,
+             "6-127483840-C-G"
+            ],
+            "osteoblast": [
+             0.4615,
+             "6-127483840-C-G"
+            ],
+            "osteocyte": [
+             0.07725,
+             "6-127483840-C-G"
+            ],
+            "osteocyte_obmarks": [
+             0.06426,
+             "6-127483840-C-G"
+            ],
+            "myoblast": [
+             0.1394,
+             "6-127483840-C-G"
+            ],
+            "myotube": [
+             0.2421,
+             "6-127483840-C-G"
+            ]
+           },
+           "ECHDC1": {
+            "hMSC": [
+             0.0944,
+             "6-127483840-C-G"
+            ],
+            "osteoblast": [
+             0.07495,
+             "6-127483840-C-G"
+            ],
+            "osteocyte": [
+             0.01919,
+             "6-127483840-C-G"
+            ],
+            "osteocyte_obmarks": [
+             0.01457,
+             "6-127483840-C-G"
+            ],
+            "myoblast": [
+             0.0354,
+             "6-127483840-C-G"
+            ],
+            "myotube": [
+             0.06712,
+             "6-127483840-C-G"
+            ]
+           },
+           "KIAA0408": {
+            "hMSC": [
+             0.5411,
+             "6-127483840-C-G"
+            ],
+            "osteoblast": [
+             0.6407,
+             "6-127483840-C-G"
+            ],
+            "osteocyte": [
+             0.2639,
+             "6-127483840-C-G"
+            ],
+            "osteocyte_obmarks": [
+             0.2202,
+             "6-127483840-C-G"
+            ],
+            "myoblast": [
+             0.2806,
+             "6-127483840-C-G"
+            ],
+            "myotube": [
+             0.519,
+             "6-127483840-C-G"
+            ]
+           },
+           "PTPRK": {
+            "hMSC": [
+             0.008532,
+             "6-127483840-C-G"
+            ],
+            "osteoblast": [
+             0.01297,
+             "6-127483840-C-G"
+            ],
+            "osteocyte": [
+             0.001555,
+             "6-127483840-C-G"
+            ],
+            "osteocyte_obmarks": [
+             0.001375,
+             "6-127483840-C-G"
+            ],
+            "myoblast": [
+             0.008177,
+             "6-127483840-C-G"
+            ],
+            "myotube": [
+             0.007788,
+             "6-127483840-C-G"
+            ]
+           },
+           "RNF146": {
+            "hMSC": [
+             0.002324,
+             "6-127483840-C-G"
+            ],
+            "osteoblast": [
+             0.006857,
+             "6-127483840-C-G"
+            ],
+            "osteocyte": [
+             0.0006683,
+             "6-127483840-C-G"
+            ],
+            "osteocyte_obmarks": [
+             0.0005266,
+             "6-127483840-C-G"
+            ],
+            "myoblast": [
+             0.00135,
+             "6-127483840-C-G"
+            ],
+            "myotube": [
+             0.001391,
+             "6-127483840-C-G"
+            ]
+           },
+           "RSPO3": {
+            "hMSC": [
+             0.02728,
+             "6-127483840-C-G"
+            ],
+            "osteoblast": [
+             0.1483,
+             "6-127483840-C-G"
+            ],
+            "osteocyte": [
+             0.009199,
+             "6-127483840-C-G"
+            ],
+            "osteocyte_obmarks": [
+             0.007704,
+             "6-127483840-C-G"
+            ],
+            "myoblast": [
+             0.04079,
+             "6-127483840-C-G"
+            ],
+            "myotube": [
+             0.1815,
+             "6-127483840-C-G"
+            ]
+           },
+           "SOGA3": {
+            "hMSC": [
+             0.4485,
+             "6-127483840-C-G"
+            ],
+            "osteoblast": [
+             0.7354,
+             "6-127483840-C-G"
+            ],
+            "osteocyte": [
+             0.3299,
+             "6-127483840-C-G"
+            ],
+            "osteocyte_obmarks": [
+             0.2917,
+             "6-127483840-C-G"
+            ],
+            "myoblast": [
+             0.3879,
+             "6-127483840-C-G"
+            ],
+            "myotube": [
+             0.6519,
+             "6-127483840-C-G"
+            ]
+           },
+           "THEMIS": {
+            "hMSC": [
+             0.02253,
+             "6-127483840-C-G"
+            ],
+            "osteoblast": [
+             0.04033,
+             "6-127483840-C-G"
+            ],
+            "osteocyte": [
+             0.006076,
+             "6-127483840-C-G"
+            ],
+            "osteocyte_obmarks": [
+             0.004584,
+             "6-127483840-C-G"
+            ],
+            "myoblast": [
+             0.0118,
+             "6-127483840-C-G"
+            ],
+            "myotube": [
+             0.03658,
+             "6-127483840-C-G"
+            ]
+           }
+          }
+         },
+         "n_candidate_gene_rows": 55
         }
        }
       }
@@ -608,35 +1575,36 @@
          "locus_id": "eBMD_L0356",
          "phenotype_id": "eBMD",
          "chrom": "6",
-         "start": 126838737,
-         "end": 127733840,
+         "start": 126827450,
+         "end": 127746614,
          "lead_pos": 127147129,
          "ld_ref_pos": 127147129,
+         "r2_status": "ok",
          "pos": [
-          126838837,
-          126838893,
-          126838900,
-          126839001,
-          126839051
+          126827483,
+          126827611,
+          126827975,
+          126828103,
+          126828393
          ],
          "rsid": [
-          "rs9401913",
-          "rs7769410"
+          "rs761461167",
+          "rs547947475"
          ],
          "ea": [
-          "G",
-          "A"
+          "T",
+          "T"
          ],
          "nea": [
-          "A",
+          "G",
           "C"
          ],
          "log_pvalue": [
-          18,
-          37.523,
-          37.469,
-          0.678,
-          37.409
+          0.022,
+          0.409,
+          0.06,
+          18.721,
+          5.602
          ],
          "r2": [
           null,
@@ -645,6 +1613,10 @@
          "pip": [
           null,
           null
+         ],
+         "variant": [
+          "6-126827483-T-G",
+          "6-126827611-T-C"
          ],
          "__v": 0
         }
@@ -740,7 +1712,7 @@
       "content": {
        "application/json": {
         "example": {
-         "total": 12,
+         "total": 11,
          "limit": 2,
          "offset": 0,
          "data": [
@@ -756,19 +1728,20 @@
            "cislink_pip": 0.5622555622907051,
            "cell": "osteoblast",
            "used_all_variants": false,
-           "pops": 0.6948530591964511,
-           "pops_z": 1.6682556326557265,
-           "combined": 10.103056165124142,
+           "pops": 1.010064188587497,
+           "pops_z": 1.8352119713200299,
+           "combined": 11.938808440082557,
            "rank_cislink": 1,
            "rank_combined": 1,
-           "rank_pops": 2,
+           "rank_pops": 1,
            "agree_top2": true,
            "rank": 1,
            "is_nearest": true,
            "above_70pct_recall": true,
            "above_50pct_recall": true,
-           "phenotype_id": "eBMD",
-           "__v": 0
+           "capped_gt1000": false,
+           "driver_variant_orig": "6-127147129-A-C",
+           "phenotype_id": "eBMD"
           },
           {
            "locus_id": "eBMD_L0356",
@@ -782,9 +1755,9 @@
            "cislink_pip": 0.04847363305656202,
            "cell": "osteoblast",
            "used_all_variants": false,
-           "pops": -0.3448862139051926,
-           "pops_z": -1.003187416637505,
-           "combined": 0.033389564089011295,
+           "pops": -0.3448902693694346,
+           "pops_z": -0.8709625735221727,
+           "combined": 0.038109677093965184,
            "rank_cislink": 1,
            "rank_combined": 1,
            "rank_pops": 6,
@@ -793,8 +1766,9 @@
            "is_nearest": true,
            "above_70pct_recall": true,
            "above_50pct_recall": false,
-           "phenotype_id": "eBMD",
-           "__v": 0
+           "capped_gt1000": false,
+           "driver_variant_orig": "6-127483840-C-G",
+           "phenotype_id": "eBMD"
           }
          ]
         }
@@ -863,7 +1837,28 @@
           "Gene_Name": "LRP5",
           "Gene_Type": "Protein Coding"
          },
-         "coding_variants": [],
+         "coding_variants": [
+          {
+           "variantID": "11-68312715-A-C",
+           "rsid": "rs2153110162",
+           "pos": 68312715,
+           "func": "nonsynonymous SNV",
+           "aa": [
+            "LRP5:ENST00000294304.11:exon1:c.1A>C:p.M1L",
+            "LRP5:ENST00000529993.5:exon1:c.1A>C:p.M1L"
+           ]
+          },
+          {
+           "variantID": "11-68312715-A-G",
+           "rsid": "rs2153110162",
+           "pos": 68312715,
+           "func": "nonsynonymous SNV",
+           "aa": [
+            "LRP5:ENST00000294304.11:exon1:c.1A>G:p.M1V",
+            "LRP5:ENST00000529993.5:exon1:c.1A>G:p.M1V"
+           ]
+          }
+         ],
          "gwas_catalog": [
           {
            "#Chr": 11,
@@ -910,8 +1905,7 @@
            "OpenChromatin_OB": "NA",
            "ATAC-MBPS_hMSC-Day15": "NA",
            "SigHiC_OB13": "NA",
-           "SigHiC_OC": "NA",
-           "_seed": "LRP5"
+           "SigHiC_OC": "NA"
           },
           {
            "#Chr": 11,
@@ -958,62 +1952,65 @@
            "OpenChromatin_OB": "NA",
            "ATAC-MBPS_hMSC-Day15": "NA",
            "SigHiC_OB13": "NA",
-           "SigHiC_OC": "RegulatoryBin:11:68450000:68452000;PromoterBin:11:68404000:68406000,11:68440000:68442000,11:68446000:68448000,11:68460000:68462000",
-           "_seed": "LRP5"
+           "SigHiC_OC": "RegulatoryBin:11:68450000:68452000;PromoterBin:11:68404000:68406000,11:68440000:68442000,11:68446000:68448000,11:68460000:68462000"
           }
          ],
          "candidate_loci": {
           "rows": [
            {
-            "locus_id": "eBMD_L0075",
+            "locus_id": "Ap-LM_L0115",
             "gene": "LRP5",
-            "driver_variant": "11-68406721-G-A",
-            "score": 0.57206265,
-            "tss": 68403977,
-            "distance": 2744,
-            "cs_uid": "eBMD|chr11:63890803-69718290|5",
-            "driver_pip": 0.999999999999868,
-            "cislink_pip": 0.5720626499999245,
+            "driver_variant": "11-68624263-G-A",
+            "score": 0.017936406,
+            "tss": 68439873,
+            "distance": 177282,
+            "cs_uid": "Ap-LM|chr11_67000001_70000001|seg68|1",
+            "driver_pip": 0.277412162258887,
+            "cislink_pip": 0.016753069444342003,
             "cell": "hMSC",
             "used_all_variants": false,
-            "pops": 1.9634042109218328,
-            "pops_z": 4.927594050103774,
-            "combined": 184.53991048789126,
-            "rank_cislink": 1,
-            "rank_combined": 1,
+            "pops": 1.4087190713224922,
+            "pops_z": 2.3237525593084856,
+            "combined": 0.17406579613800188,
+            "rank_cislink": 4,
+            "rank_combined": 3,
             "rank_pops": 1,
-            "agree_top2": true,
-            "rank": 1,
-            "is_nearest": true,
-            "above_70pct_recall": true,
-            "above_50pct_recall": true,
-            "phenotype_id": "eBMD",
+            "agree_top2": false,
+            "rank": 3,
+            "is_nearest": false,
+            "above_70pct_recall": false,
+            "above_50pct_recall": false,
+            "capped_gt1000": false,
+            "driver_variant_orig": "11-68624263-G-A",
+            "phenotype_id": "Ap-LM",
             "__v": 0
            },
            {
-            "locus_id": "eBMD_L0075",
+            "locus_id": "Ap-LM_L0115",
             "gene": "LRP5",
-            "driver_variant": "11-68332154-G-A",
-            "score": 0.25157411,
-            "tss": 68312609,
-            "distance": 19470,
-            "cs_uid": "eBMD|chr11:63890803-69718290|2",
-            "driver_pip": 0.996654437891922,
-            "cislink_pip": 0.2507324531902106,
-            "cell": "hMSC",
+            "driver_variant": "11-68624263-G-A",
+            "score": 0.020505195,
+            "tss": 68446981,
+            "distance": 177282,
+            "cs_uid": "Ap-LM|chr11_67000001_70000001|seg68|1",
+            "driver_pip": 0.277412162258887,
+            "cislink_pip": 0.019158483474916943,
+            "cell": "osteoblast",
             "used_all_variants": false,
-            "pops": 1.9634042109218328,
-            "pops_z": 4.927594050103774,
-            "combined": 46.2475416757203,
-            "rank_cislink": 1,
-            "rank_combined": 1,
+            "pops": 1.4087190713224922,
+            "pops_z": 2.3237525593084856,
+            "combined": 0.19955227069124454,
+            "rank_cislink": 4,
+            "rank_combined": 3,
             "rank_pops": 1,
-            "agree_top2": true,
-            "rank": 1,
-            "is_nearest": true,
-            "above_70pct_recall": true,
+            "agree_top2": false,
+            "rank": 3,
+            "is_nearest": false,
+            "above_70pct_recall": false,
             "above_50pct_recall": false,
-            "phenotype_id": "eBMD",
+            "capped_gt1000": false,
+            "driver_variant_orig": "11-68624263-G-A",
+            "phenotype_id": "Ap-LM",
             "__v": 0
            }
           ],
@@ -1026,8 +2023,8 @@
             "ranking": "combined"
            },
            {
-            "phenotype_id": "Fracture",
-            "name": "Bone fracture (Fracture)",
+            "phenotype_id": "EFO_0020104",
+            "name": "pelvis bone mineral density",
             "tier": 2,
             "ranking": "combined"
            }
@@ -1036,18 +2033,22 @@
            {
             "locus_id": "Ap-LM_L0115",
             "chrom": "chr11",
-            "start": 68624263,
+            "start": 68620516,
             "end": 70174780,
-            "lead_rsid": "rs2510382",
-            "top_log_pvalue": 52.137
+            "lead_variant_hg38": "11-68620752-G-A",
+            "lead_rsid": "rs7129320",
+            "top_log_pvalue": 52.137,
+            "lead_pos38": 68620752
            },
            {
-            "locus_id": "Fracture_L0003",
+            "locus_id": "EFO_0020104_L0006",
             "chrom": "chr11",
-            "start": 68354405,
-            "end": 68354405,
-            "lead_rsid": "rs61887825",
-            "top_log_pvalue": 8.444
+            "start": 68406721,
+            "end": 68624369,
+            "lead_variant_hg38": "11-68406721-G-A",
+            "lead_rsid": "rs4988321",
+            "top_log_pvalue": 19.834,
+            "lead_pos38": 68406721
            }
           ]
          }
@@ -1150,7 +2151,8 @@
           "promoter": 8,
           "proximal": 4,
           "distal": 19,
-          "high": 7
+          "high": 7,
+          "predicted": 0
          },
          "n_tss": 7,
          "n_promoter_bins": 5,
@@ -1174,6 +2176,7 @@
            "observed": 77
           }
          ],
+         "obmarksOnly": [],
          "total": 31,
          "limit": 2,
          "offset": 0,
@@ -1186,10 +2189,27 @@
            "el_end": 68312727,
            "el_signal": 25.61,
            "distance": 49,
-           "cislink_extended": 0.985814,
            "extended_percentile": 99.7543,
            "extended_rank_in_gene": 1,
-           "n_elements_of_gene": 222
+           "n_elements_of_gene": 222,
+           "variants": [
+            {
+             "locus_id": "EFO_0009514_L0004",
+             "variant_hg38": "11-68312484-G-T",
+             "rsid": "rs532861557",
+             "pos38": 68312484,
+             "pip": 2.6e-05,
+             "phenotype_id": "EFO_0009514"
+            },
+            {
+             "locus_id": "EFO_0009514_L0004",
+             "variant_hg38": "11-68312617-G-C",
+             "rsid": "rs551018389",
+             "pos38": 68312617,
+             "pip": 2.3e-05,
+             "phenotype_id": "EFO_0009514"
+            }
+           ]
           },
           {
            "chr": "chr11",
@@ -1199,7 +2219,6 @@
            "el_end": 68447205,
            "el_signal": 15.04,
            "distance": 198,
-           "cislink_extended": 0.606646,
            "extended_percentile": 96.9243,
            "extended_rank_in_gene": 19,
            "n_elements_of_gene": 222
@@ -1409,6 +2428,55 @@
              37072489,
              37074013
             ]
+           },
+           "elements": {
+            "hMSC": [
+             [
+              37072543,
+              37073758
+             ]
+            ],
+            "OB": [
+             [
+              37072538,
+              37074051
+             ]
+            ],
+            "OC": [
+             [
+              37072303,
+              37073755
+             ]
+            ],
+            "MB": [
+             [
+              37072495,
+              37073343
+             ]
+            ],
+            "MT": [
+             [
+              37072489,
+              37074013
+             ]
+            ]
+           },
+           "states": {
+            "hMSC": [
+             "3_PromD1"
+            ],
+            "OB": [
+             "1_TssA"
+            ],
+            "OC": [
+             "1_TssA"
+            ],
+            "MB": [
+             "1_TssA"
+            ],
+            "MT": [
+             "1_TssA"
+            ]
            }
           },
           {
@@ -1450,6 +2518,55 @@
              37072489,
              37074013
             ]
+           },
+           "elements": {
+            "hMSC": [
+             [
+              37072543,
+              37073758
+             ]
+            ],
+            "OB": [
+             [
+              37072538,
+              37074051
+             ]
+            ],
+            "OC": [
+             [
+              37072303,
+              37073755
+             ]
+            ],
+            "MB": [
+             [
+              37072495,
+              37073343
+             ]
+            ],
+            "MT": [
+             [
+              37072489,
+              37074013
+             ]
+            ]
+           },
+           "states": {
+            "hMSC": [
+             "3_PromD1"
+            ],
+            "OB": [
+             "1_TssA"
+            ],
+            "OC": [
+             "1_TssA"
+            ],
+            "MB": [
+             "1_TssA"
+            ],
+            "MT": [
+             "1_TssA"
+            ]
            }
           }
          ],
@@ -1459,10 +2576,24 @@
           {
            "locus_id": "Ap-LM_L0376",
            "variant_hg38": "21-37072795-G-A",
+           "cs_uid": "Ap-LM|chr21_37000001_40000001|seg38|4",
            "cs_id": 4,
            "rsid": "rs2298684",
            "pip": 0.0324303127036121,
-           "phenotype_id": "Ap-LM"
+           "phenotype_id": "Ap-LM",
+           "capped_gt1000": false,
+           "low_purity": false,
+           "purity": 0.8897784352302551,
+           "purity_ld_source": "UKB",
+           "purity_status": "pass",
+           "fm_method": "SuSiE",
+           "fm_ld": "out-of-sample",
+           "fm_ld_source": "UKB 337k (Broad)",
+           "fm_confidence": "SuSiE, out-of-sample LD",
+           "fm_flags": "ld_same_cohort",
+           "population": "EUR",
+           "low_conf": false,
+           "unranked": false
           }
          ],
          "element": {
@@ -1470,7 +2601,8 @@
           "el_start": 37072495,
           "el_end": 37073343,
           "el_signal": 52.66,
-          "linked": true
+          "linked": true,
+          "measured": true
          },
          "genes": [
           {
@@ -1493,7 +2625,8 @@
             "score": 0.79363841,
             "rank": 2,
             "locus_id": "Ap-LM_L0376",
-            "phenotype_id": "Ap-LM"
+            "phenotype_id": "Ap-LM",
+            "used_all_variants": true
            },
            "variant_distance": 431
           },
@@ -1516,7 +2649,49 @@
            "variant_distance": 16
           }
          ],
-         "loops": []
+         "loops": [],
+         "cislinkScores": [
+          {
+           "variant_hg38": "21-37072795-G-A",
+           "gene": "CBR3",
+           "gene_id": "ENSG00000159231.5",
+           "distance": 937883,
+           "base_hMSC": 0.01826,
+           "base_osteoblast": 0.03476,
+           "base_osteocyte": 0.06782,
+           "base_myoblast": 0.07456,
+           "base_myotube": 0.08025,
+           "ext_hMSC": 0.06522,
+           "ext_osteoblast": 0.002807,
+           "ext_osteocyte": 0.01953,
+           "ext_osteocyte_obmarks": 0.01901,
+           "ext_myoblast": 0.05583,
+           "ext_myotube": 0.06767,
+           "tiers": [
+            "1"
+           ]
+          },
+          {
+           "variant_hg38": "21-37072795-G-A",
+           "gene": "CHAF1B",
+           "gene_id": "ENSG00000159259.7",
+           "distance": 673293,
+           "base_hMSC": 0.07806,
+           "base_osteoblast": 0.1338,
+           "base_osteocyte": 0.1702,
+           "base_myoblast": 0.1201,
+           "base_myotube": 0.1748,
+           "ext_hMSC": 0.1998,
+           "ext_osteoblast": 0.1374,
+           "ext_osteocyte": 0.1763,
+           "ext_osteocyte_obmarks": 0.1942,
+           "ext_myoblast": 0.3316,
+           "ext_myotube": 0.1778,
+           "tiers": [
+            "1"
+           ]
+          }
+         ]
         }
        }
       }
@@ -1562,7 +2737,7 @@
       "schema": {
        "type": "string"
       },
-      "description": "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb (100 kb for variants)",
+      "description": "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb",
       "example": "chr11:68300000-68500000"
      },
      {
@@ -1694,7 +2869,7 @@
       "schema": {
        "type": "string"
       },
-      "description": "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb (100 kb for variants)",
+      "description": "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb",
       "example": "chr11:68300000-68500000"
      },
      {
@@ -1824,7 +2999,7 @@
       "schema": {
        "type": "string"
       },
-      "description": "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb (100 kb for variants)",
+      "description": "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb",
       "example": "chr11:68300000-68500000"
      },
      {
@@ -1942,8 +3117,8 @@
       "schema": {
        "type": "string"
       },
-      "description": "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb (100 kb for variants)",
-      "example": "chr11:68300000-68500000"
+      "description": "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68310000); at most 100 kb",
+      "example": "chr11:68300000-68310000"
      },
      {
       "name": "limit",
@@ -1967,70 +3142,118 @@
       "description": "items to skip"
      }
     ],
-    "x-example-request": "/v1/regions/chr21:37070000-37075000/variants?limit=2",
+    "x-example-request": "/v1/regions/chr11:68300000-68310000/variants?limit=2",
     "responses": {
      "200": {
       "description": "OK",
       "content": {
        "application/json": {
         "example": {
-         "region": "chr21:37070000-37075000",
-         "total": 3324,
+         "region": "chr11:68300000-68310000",
+         "total": 4447,
          "limit": 2,
          "offset": 0,
          "data": [
           {
-           "variantID": "21-37070002-T-C",
-           "rsid": "rs1435235926",
-           "chr": "21",
-           "pos": 37070002,
-           "ref": "T",
-           "alt": "C",
-           "region": "intronic",
-           "genes": [
-            "PIGP"
-           ],
+           "variantID": "11-68300000-C-A",
+           "rsid": "rs1004743247",
+           "chr": "11",
+           "pos": 68300000,
+           "ref": "C",
+           "alt": "A",
+           "region": "intergenic",
+           "nearest": {
+            "left": {
+             "gene": "C11orf24",
+             "dist": 28011
+            },
+            "right": {
+             "gene": "LRP5",
+             "dist": 12609
+            }
+           },
            "gnomad": {
-            "all": 2.62912e-05,
+            "all": 6.73111e-06,
             "eas": 0,
             "amr": 0,
-            "afr": 9.65391e-05,
-            "nfe": 0,
+            "afr": 0,
+            "nfe": 1.51268e-05,
             "sas": 0
            },
            "state": {
-            "hMSC": "8_TxWk",
-            "OB": "8_TxWk",
-            "OC": "17_EnhW2",
-            "MB": "8_TxWk",
-            "MT": "7_Tx3'"
+            "hMSC": "25_Quies",
+            "OB": "25_Quies",
+            "OC": "25_Quies",
+            "MB": "25_Quies",
+            "MT": "25_Quies"
+           },
+           "states": {
+            "hMSC": [
+             "25_Quies"
+            ],
+            "OB": [
+             "25_Quies"
+            ],
+            "OC": [
+             "25_Quies"
+            ],
+            "MB": [
+             "25_Quies"
+            ],
+            "MT": [
+             "25_Quies"
+            ]
            }
           },
           {
-           "variantID": "21-37070003-T-C",
-           "rsid": "rs1411096448",
-           "chr": "21",
-           "pos": 37070003,
-           "ref": "T",
-           "alt": "C",
-           "region": "intronic",
-           "genes": [
-            "PIGP"
-           ],
+           "variantID": "11-68300000-C-T",
+           "rsid": "rs1004743247",
+           "chr": "11",
+           "pos": 68300000,
+           "ref": "C",
+           "alt": "T",
+           "region": "intergenic",
+           "nearest": {
+            "left": {
+             "gene": "C11orf24",
+             "dist": 28011
+            },
+            "right": {
+             "gene": "LRP5",
+             "dist": 12609
+            }
+           },
            "gnomad": {
-            "all": 6.57289e-06,
+            "all": 6.7312e-06,
             "eas": 0,
             "amr": 0,
-            "afr": 2.41278e-05,
+            "afr": 2.43902e-05,
             "nfe": 0,
             "sas": 0
            },
            "state": {
-            "hMSC": "8_TxWk",
-            "OB": "8_TxWk",
-            "OC": "17_EnhW2",
-            "MB": "8_TxWk",
-            "MT": "7_Tx3'"
+            "hMSC": "25_Quies",
+            "OB": "25_Quies",
+            "OC": "25_Quies",
+            "MB": "25_Quies",
+            "MT": "25_Quies"
+           },
+           "states": {
+            "hMSC": [
+             "25_Quies"
+            ],
+            "OB": [
+             "25_Quies"
+            ],
+            "OC": [
+             "25_Quies"
+            ],
+            "MB": [
+             "25_Quies"
+            ],
+            "MT": [
+             "25_Quies"
+            ]
            }
           }
          ]

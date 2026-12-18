@@ -2,7 +2,9 @@
 
 `build_release.py` assembles the download set of the atlas (`atlas_v<version>/`) from the analysis outputs and writes
 `manifest.json`, which the Downloads page reads (copy in `frontend/public/downloads/manifest.json`).
-`../api/build_openapi.py` writes `frontend/public/api/openapi.json` from a running backend.
+`../api/build_openapi.py` writes `frontend/public/api/openapi.json` from a running backend. `../api/check_examples.py <backend URL>` then runs
+every documented example request against a backend and fails if one does not return data; run it after each rebuild
+of the file and after a deployment.
 
 ```
 python scripts/release/build_release.py --data <MSK_browser/data> --out <release dir> \

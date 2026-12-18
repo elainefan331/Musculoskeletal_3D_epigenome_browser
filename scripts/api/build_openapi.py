@@ -21,7 +21,9 @@ P_OFFSET = {"name": "offset", "in": "query", "schema": {"type": "integer", "mini
 def P_PATH(name, desc, example):
     return {"name": name, "in": "path", "required": True, "schema": {"type": "string"}, "description": desc, "example": example}
 
-REGION = P_PATH("region", "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb (100 kb for variants)", "chr11:68300000-68500000")
+REGION = P_PATH("region", "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb", "chr11:68300000-68500000")
+# the variants endpoint takes at most 100 kb, so it has its own example (the 2 Mb examples above would be refused)
+REGION_VARIANTS = P_PATH("region", "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68310000); at most 100 kb", "chr11:68300000-68310000")
 
 # path, summary, description, parameters, example request (path with query)
 ENDPOINTS = [
@@ -51,7 +53,7 @@ ENDPOINTS = [
     ("/regions/{region}/loops", "Loops in a region", "HiCCUPS loops with an anchor overlapping the region (paginated).",
      [REGION, P_CELL, P_LIMIT, P_OFFSET], "/v1/regions/chr11:68300000-68500000/loops?cell=Osteoblast&limit=2"),
     ("/regions/{region}/variants", "Variants in a region", "Annotated dbSNP 157 variants in a region of at most 100 kb (paginated). Available once the final variant annotation is loaded (503 before).",
-     [REGION, P_LIMIT, P_OFFSET], "/v1/regions/chr21:37070000-37075000/variants?limit=2"),
+     [REGION_VARIANTS, P_LIMIT, P_OFFSET], "/v1/regions/chr11:68300000-68310000/variants?limit=2"),
 ]
 
 
