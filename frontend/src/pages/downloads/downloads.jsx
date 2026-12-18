@@ -4,7 +4,9 @@ import "./downloads.css";
 import { DOWNLOADS_AVAILABLE } from "./downloadsConfig.js";
 
 // Download page, generated from the release manifest (scripts/release/build_release.py writes it to
-// public/downloads/manifest.json). Files are served by the backend host under <base_path>/<path>.
+// public/downloads/manifest.json). Files are served by the backend host under <base_path>/<path>. A file marked
+// available_now (documentation, such as the model card of the predicted osteocyte-lineage tracks) is served by the
+// website at its url before publication; everything else follows DOWNLOADS_AVAILABLE.
 const API = import.meta.env.VITE_EXPRESS_URL;
 const ON_PUBLICATION = "Data files will be available on publication.";
 
@@ -47,10 +49,13 @@ const Downloads = () => {
 
   const base = `${API}/${manifest.base_path}`;
   const t = manifest.totals;
+  const now = manifest.files.filter((f) => f.available_now && f.url);
+  const fileLink = (f) => (f.available_now && f.url ? f.url : DOWNLOADS_AVAILABLE && f.status === "included" ? `${base}/${f.path}` : null);
   return (
     <div className="downloads-page">
       <h1 className="downloads-header">Downloads</h1>
-      {!DOWNLOADS_AVAILABLE && <p className="downloads-unpublished">{ON_PUBLICATION} The list below shows the files of release {manifest.release} with their data dictionaries.</p>}
+      {!DOWNLOADS_AVAILABLE && <p className="downloads-unpublished">{ON_PUBLICATION} The list below shows the files of release {manifest.release} with their data dictionaries.
+        {now.length > 0 && <> Available now: {now.map((f, i) => <span key={f.path}>{i > 0 ? ", " : ""}<a href={f.url}>{f.description.split(":")[0].toLowerCase()}</a></span>)}.</>}</p>}
       <p className="downloads-intro">
         Release <strong>{manifest.release}</strong> of the atlas. Data: the atlas&apos;s own outputs are licensed under{" "}
         <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>; third-party
@@ -97,7 +102,7 @@ const Downloads = () => {
               {files.map((f) => (
                 <tr key={f.path} className={`downloads-${f.status}`}>
                   <td className="downloads-file">
-                    {DOWNLOADS_AVAILABLE && f.status === "included" ? <a href={`${base}/${f.path}`}>{f.path}</a> : <span>{f.path}</span>}
+                    {fileLink(f) ? <a href={fileLink(f)}>{f.path}</a> : <span>{f.path}</span>}
                   </td>
                   <td>
                     {f.description}
@@ -113,7 +118,7 @@ const Downloads = () => {
                   <td>{f.format}</td>
                   <td className="downloads-size">{formatSize(f.size)}</td>
                   <td className="downloads-md5" title={f.md5 || ""}>{f.md5 ? `${f.md5.slice(0, 8)}…` : ""}</td>
-                  <td>{STATUS_LABEL[f.status] || f.status}</td>
+                  <td>{f.available_now && f.url ? "available now" : STATUS_LABEL[f.status] || f.status}</td>
                 </tr>
               ))}
             </tbody>

@@ -122,6 +122,9 @@ REPLACED_TRACKS = {"hMSC/DNase_seq_hMSC.bigWig", "hMSC/H3K27ac_hMSC_pvalue.bigWi
                    "Osteoblast/H3K4me3_Osteoblast_pvalue.bigWig"}
 
 
+MODEL_CARD_SERVED = "osteocyte_lineage_model_card.md"  # served by the website before publication
+
+
 def file_terms(rel):
     """Licence of one release file and the third-party material it holds: (licence, [dict(scope, source, terms)]).
     A file that is a third party's data (copied or only reformatted) takes that party's terms as its licence; a file of
@@ -661,6 +664,11 @@ class Release:
             shutil.copyfile(self.model_card, r / rel)
             self.add(rel, "Osteocyte-lineage tracks", "Model card of the predicted osteocyte-lineage tracks: data, method, "
                      "validation, limitations and intended use", "Markdown", "A6 (model card)", {}, date=today)
+            # documentation, so available before publication: the website serves a copy from /downloads/
+            served = Path(__file__).resolve().parents[2] / "frontend/public/downloads" / MODEL_CARD_SERVED
+            shutil.copyfile(self.model_card, served)
+            self.entries[rel].update(available_now=True, url=f"/downloads/{MODEL_CARD_SERVED}")
+            self.entries_file.write_text(json.dumps(self.entries, indent=1))
         (r / "LICENSE").write_text(LICENSE_TEXT.format(version=self.version))
         (r / "CHANGELOG.md").write_text(f"# Changelog\n\n## v{self.version} ({today}, draft)\n\nFirst release, accompanying the atlas paper. [TBD: release date at submission]\n")
         own = (LICENCE, "MSK 3D Epigenome Atlas [atlas paper]")
