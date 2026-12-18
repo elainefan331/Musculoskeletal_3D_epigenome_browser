@@ -129,6 +129,8 @@ def file_terms(rel):
     def tp(key, scope):
         return dict(scope=scope, source=THIRD_PARTY[key]["source"], terms=THIRD_PARTY[key]["terms"])
     name = rel.split("/")[-1]
+    if name == "MODEL_CARD.md":
+        return LICENCE, []  # documentation written for the atlas
     ukb = tp("ukb", "the whole file (results derived from UK Biobank data)")
     ebmd = (tp("ebmd", "%s %s of the eBMD rows" % ("column" if len(EBMD_FILE_COLUMNS[rel]) == 1 else "columns", _and(EBMD_FILE_COLUMNS[rel])))
             if rel in EBMD_FILE_COLUMNS else None)
@@ -408,6 +410,7 @@ class Release:
         self.entries_file = self.root / ".entries.json"
         self.entries = json.loads(self.entries_file.read_text()) if self.entries_file.exists() else {}
         self.workers = a.workers
+        self.model_card = getattr(a, "model_card", None)
 
     def add(self, rel, category, description, fmt, analysis, dictionary, status="included", source=None, date=None, note=None, size=None, md5sum=None):
         licence, third_party = file_terms(rel)
@@ -650,6 +653,14 @@ class Release:
     def docs(self, copy_manifest_to=None):
         r = self.root
         today = dt.date.today().isoformat()
+        # the model card of the predicted osteocyte-lineage tracks (MODEL_CARD.md of the manuscript repository, as merged
+        # there), next to the tracks it describes
+        if self.model_card:
+            rel = "tracks/osteocyte_lineage_all_marks/MODEL_CARD.md"
+            (r / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(self.model_card, r / rel)
+            self.add(rel, "Osteocyte-lineage tracks", "Model card of the predicted osteocyte-lineage tracks: data, method, "
+                     "validation, limitations and intended use", "Markdown", "A6 (model card)", {}, date=today)
         (r / "LICENSE").write_text(LICENSE_TEXT.format(version=self.version))
         (r / "CHANGELOG.md").write_text(f"# Changelog\n\n## v{self.version} ({today}, draft)\n\nFirst release, accompanying the atlas paper. [TBD: release date at submission]\n")
         own = (LICENCE, "MSK 3D Epigenome Atlas [atlas paper]")
@@ -780,6 +791,7 @@ def main():
     ap.add_argument("--copy-large", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--manifest-copy")
+    ap.add_argument("--model-card", help="MODEL_CARD.md of the predicted osteocyte-lineage tracks (docs stage)")
     a = ap.parse_args()
     r = Release(a)
     st = set(a.stages.split(",")) if a.stages != "all" else {"tables", "cislink_cs", "large", "docs"}

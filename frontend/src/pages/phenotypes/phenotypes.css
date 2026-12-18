@@ -11,6 +11,22 @@
     margin-top: 28px;
 }
 
+.phenotype-tier {
+    margin-top: 32px;
+    border-top: 2px solid rgb(34, 78, 115);
+}
+
+.phenotype-tier-h2 {
+    color: rgb(34, 78, 115);
+    margin: 12px 0 4px;
+}
+
+.phenotype-h3 {
+    color: rgb(34, 78, 115);
+    font-size: 1.1em;
+    margin: 22px 0 4px;
+}
+
 .phenotype-note {
     max-width: 1100px;
     color: #444;
