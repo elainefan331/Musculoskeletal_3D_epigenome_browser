@@ -156,3 +156,6 @@ export const obmarksTitle = (o) => {
 
 // the number of a credible set within its locus, from its ID <phenotype>|<locus_id>|<n> (the #n of the locus page)
 export const setNumber = (csUid) => String(csUid ?? "").split("|").pop();
+
+// "Tier 1 (9 phenotypes)"; the counts come from the phenotype list
+export const tierHeading = (tier, n) => `Tier ${tier}${n === undefined ? "" : ` (${n} phenotype${n === 1 ? "" : "s"})`}`;

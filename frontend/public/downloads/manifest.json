@@ -7,8 +7,8 @@
  "base_path": "public/downloads/atlas_v1.0",
  "totals": {
   "included": {
-   "files": 57,
-   "bytes": 725949196
+   "files": 58,
+   "bytes": 725979715
   },
   "listed": {
    "files": 172,
@@ -1007,8 +1007,8 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 56166,
-   "md5": "d6b1866df992d4f45c1aaa58c59ff10e",
+   "size": 56352,
+   "md5": "48b1184fa52c159251c653c605da60a0",
    "date": "2026-12-18",
    "columns": []
   },
@@ -1552,6 +1552,22 @@
     "enr_<cell>",
     "class"
    ]
+  },
+  {
+   "path": "tracks/osteocyte_lineage_all_marks/MODEL_CARD.md",
+   "category": "Osteocyte-lineage tracks",
+   "description": "Model card of the predicted osteocyte-lineage tracks: data, method, validation, limitations and intended use",
+   "format": "Markdown",
+   "analysis": "A6 (model card)",
+   "licence": "CC BY 4.0",
+   "third_party": [],
+   "status": "included",
+   "size": 30333,
+   "md5": "5ae6fa18ab1fed92b4c0b45e3d9737db",
+   "date": "2026-12-18",
+   "available_now": true,
+   "url": "/downloads/osteocyte_lineage_model_card.md",
+   "columns": []
   },
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_CTCF.observed.ENCODE_ENCFF341NIN.hg38.bigWig",
