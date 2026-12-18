@@ -62,6 +62,19 @@ const loadTss = () => {
     return tssTable;
 };
 
+// the protein-coding genes whose TSS lies nearest to the left of `start` and to the right of `end` on `chr` (one each,
+// either may be missing), as {gene, tss}; for views of loci that have no candidate gene (gene deserts)
+export const flankingGenes = (chr, start, end) => {
+    let left = null, right = null;
+    for (const [gene, byChr] of Object.entries(loadTss())) {
+        for (const t of byChr[chr] || []) {
+            if (t < start && (!left || t > left.tss)) left = { gene, tss: t };
+            if (t > end && (!right || t < right.tss)) right = { gene, tss: t };
+        }
+    }
+    return [left, right].filter(Boolean);
+};
+
 // the TSS of the gene nearest to the position; undefined when the gene is not in the table
 export const nearestTss = (gene, chr, pos) => {
     const all = loadTss()[gene]?.[chr];

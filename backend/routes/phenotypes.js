@@ -6,6 +6,7 @@ import PredictedLink from "../models/predictedLink.js";
 import VariantGeneCislink from "../models/variantGeneCislink.js";
 import { attachObmarks } from "../models/osteocyteObmarks.js";
 import { unranked } from "../models/purity.js";
+import { flankingGenes } from "./hic.js";
 import fs from "fs";
 import path from "path";
 import zlib from "zlib";
@@ -33,6 +34,13 @@ const loadGenes = async () => {
                 exons: starts.map((s, i) => [start + s, start + s + sizes[i]]),
             });
         }
+    }
+    // a name with two records on one chromosome (GENCODE v29 has a few, e.g. PRSS50): one gene, the longer record, so
+    // that the plot names it once
+    for (const [c, list] of Object.entries(out)) {
+        const byName = new Map();
+        for (const g of list) if (!byName.has(g.name) || g.end - g.start > byName.get(g.name).end - byName.get(g.name).start) byName.set(g.name, g);
+        out[c] = list.filter((g) => byName.get(g.name) === g);
     }
     genesByChrom = out;
     return out;
@@ -154,7 +162,10 @@ router.get("/loci/:locusId", async (req, res) => {
         const listed = new Set(ranked.map((g) => `${g.cs_uid}|${g.cell}|${g.gene}`));
         const more_genes = all.filter((g) => !noRanking.has(g.cs_uid) && !listed.has(`${g.cs_uid}|${g.cell}|${g.gene}`));
         const [hic, extended] = await Promise.all([locusHic(variants, [...ranked, ...more_genes]), locusExtended(variants, [...ranked, ...more_genes])]);
-        return res.status(200).json({ phenotype, locus, variants, genes: ranked, more_genes, hic, extended });
+        // the nearest protein-coding gene on each side of the locus, so that its 3D view can open on a gene in a cell type
+        // without listed candidate genes (gene deserts, low-purity sets)
+        const flanking = flankingGenes(locus.chrom, locus.start, locus.end);
+        return res.status(200).json({ phenotype, locus, variants, genes: ranked, more_genes, hic, extended, flanking_genes: flanking });
     } catch (error) {
         console.error(error);
         return res.status(500).send("Server error");
@@ -229,7 +240,10 @@ router.get("/loci/:locusId/assoc", async (req, res) => {
     try {
         const assoc = await LocusAssoc.findOne({ locus_id: req.params.locusId }, { _id: 0 }).lean();
         if (!assoc) {
-            return res.status(404).send("Locus not found");
+            // a known locus without plot data (e.g. PICS phenotypes): 204, so that the page shows its note without a
+            // failed request in the browser console; an unknown locus: 404
+            const known = await Locus.exists({ locus_id: req.params.locusId });
+            return known ? res.status(204).end() : res.status(404).send("Locus not found");
         }
         return res.status(200).json(assoc);
     } catch (error) {

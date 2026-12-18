@@ -100,6 +100,7 @@ const callRoute = (siteRouter, url, query = {}) =>
       setHeader() {},
       json(body) { resolve({ status: this.statusCode, body }); },
       send(body) { resolve({ status: this.statusCode, body: typeof body === "string" ? { message: body } : body }); },
+      end() { resolve({ status: this.statusCode, body: null }); },
     };
     siteRouter.handle(req, res, (err) => (err ? reject(err) : resolve({ status: 404, body: { message: "Not found" } })));
   });
@@ -151,20 +152,29 @@ router.get("/phenotypes", handler(async (req, res) => {
   return relay(res, r, (b) => page(b, p));
 }));
 
+// `region` of a locus or credible set is the fine-mapping's own window, as the fine-mapping wrote it: a chromosome, or
+// for the UK Biobank fine-mapping release (eBMD) a GRCh37 window. It is labelled so that it is not read as a GRCh38
+// coordinate (the locus position is start-end, GRCh38); the window inside `cs_uid` is part of an identifier.
+const labelRegion = (o) => (o && typeof o.region === "string"
+  ? { ...o, region_build: /^chr[0-9XYM]+:\d+-\d+$/.test(o.region) ? "GRCh37" : null } : o);
+const labelLocus = (l) => (l ? { ...labelRegion(l), ...(l.credible_sets ? { credible_sets: l.credible_sets.map(labelRegion) } : {}) } : l);
+
 router.get("/phenotypes/:id", handler(async (req, res) => {
   const r = await callRoute(phenotypeRouter, `/${encodeURIComponent(req.params.id)}`);
   // the site collects the candidate genes of a locus in no fixed order; /v1 sorts them so answers are stable
-  return relay(res, r, (b) => ({ ...b, loci: b.loci.map((l) => ({ ...l, candidate_genes: [...l.candidate_genes].sort() })) }));
+  return relay(res, r, (b) => ({ ...b, loci: b.loci.map((l) => ({ ...labelLocus(l), candidate_genes: [...l.candidate_genes].sort() })) }));
 }));
 
 router.get("/loci/:id", handler(async (req, res) => {
   const r = await callRoute(phenotypeRouter, `/loci/${encodeURIComponent(req.params.id)}`);
   // the candidate genes have their own endpoint; credible-set variants and the per-set Hi-C evidence stay here
-  return relay(res, r, ({ genes, ...rest }) => ({ ...rest, n_candidate_gene_rows: genes.length }));
+  return relay(res, r, ({ genes, ...rest }) => ({ ...rest, locus: labelLocus(rest.locus), n_candidate_gene_rows: genes.length }));
 }));
 
 router.get("/loci/:id/assoc", handler(async (req, res) => {
   const r = await callRoute(phenotypeRouter, `/loci/${encodeURIComponent(req.params.id)}/assoc`);
+  // /v1 keeps its documented answer for a locus without plot data: 404
+  if (r.status === 204) return error(res, 404, "No association data for this locus (its fine-mapping has no locus plot)");
   return relay(res, r);
 }));
 
