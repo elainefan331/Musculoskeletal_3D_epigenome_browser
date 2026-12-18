@@ -37,8 +37,8 @@ const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, s
         return () => { live = false; cancelAnimationFrame(id); };
     }, [exporting, fileName]);
 
-    // credible sets are numbered as in the page's list and selector: #1, #2, ... in the order of the locus
-    const setNumber = useMemo(() => new Map((credibleSets || []).map((c, i) => [c.cs_uid, i + 1])), [credibleSets]);
+    // credible sets carry the number of their ID <phenotype>|<locus_id>|<n>, as on every page
+    const setNumber = useMemo(() => new Map((credibleSets || []).map((c) => [c.cs_uid, Number(String(c.cs_uid).split("|").pop())])), [credibleSets]);
     const setOf = useMemo(() => {
         const m = new Map();
         for (const v of csVariants || []) m.set(v.variant_hg38, setNumber.get(v.cs_uid));
@@ -61,9 +61,9 @@ const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, s
         cs: assoc.pip[i] !== null && assoc.variant && setOf.has(assoc.variant[i]) ? setOf.get(assoc.variant[i]) : undefined,
     })), [assoc, setOf, noR2]);
 
-    const sets = useMemo(() => (credibleSets || []).map((c, i) => (
-        { id: i + 1, label: `#${i + 1} (${c.n_variants} variant${c.n_variants === 1 ? "" : "s"})` }
-    )), [credibleSets]);
+    const sets = useMemo(() => (credibleSets || []).map((c) => (
+        { id: setNumber.get(c.cs_uid), label: `#${setNumber.get(c.cs_uid)} (${c.n_variants} variant${c.n_variants === 1 ? "" : "s"})` }
+    )), [credibleSets, setNumber]);
 
     // positions of the fine-mapped variants that tie elements to the fine-mapping: the selected set's, or all
     const finePos = useMemo(() => (csVariants || []).filter((v) => selectedSet === "all" || v.cs_uid === selectedSet).map((v) => v.pos38),

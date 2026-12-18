@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import LocusPlotPanel, { r2Unavailable } from "../../components/LocusPlotPanel.jsx";
 import IgvLocus from "../../components/IgvLocus.jsx";
-import { CELLS, scoreColor, textColor, notRanked, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, pipHeader, setChips, SET_CHIPS_LEGEND, variantName, positionName } from "./phenotypeShared.js";
+import { CELLS, scoreColor, textColor, notRanked, RANK_COMBINED, RANK_PIP, BASE_MARKS_TEXT, pipHeader, setChips, SET_CHIPS_LEGEND, variantName, positionName, setNumber } from "./phenotypeShared.js";
 import VariantLink from "./VariantLink.jsx";
 import SetChips from "./SetChips.jsx";
 import BaseScore from "./BaseScore.jsx";
@@ -184,9 +184,12 @@ const Locus = () => {
     if (!data) return <h1 className="phenotype-h1">Loading...</h1>;
     const { phenotype, locus, variants, genes } = data;
     const combined = phenotype.ranking === "combined";   // the phenotype has PoPS scores
+    // the credible sets in the order and with the number of their ID <phenotype>|<locus_id>|<n>, the one number every
+    // page uses (variant and gene pages, plot legend, 3D view, API)
+    const csets = [...locus.credible_sets].map((s) => ({ ...s, n: Number(setNumber(s.cs_uid)) })).sort((a, b) => a.n - b.n);
     // sets without a gene ranking (low purity; more than 1,000 variants in exports made before the purity rule): a
     // note in place of their gene ranking; the table is left out when every set shown is such a set
-    const cappedShown = locus.credible_sets.map((s, i) => ({ ...s, n: i + 1 }))
+    const cappedShown = csets
         .filter((s) => notRanked(s) && (csFilter === "all" || s.cs_uid === csFilter));
     const nShown = csFilter === "all" ? locus.credible_sets.length : 1;
     const showRanking = cappedShown.length < nShown;
@@ -200,7 +203,7 @@ const Locus = () => {
         return nShown === 1 ? `${text.charAt(0).toUpperCase()}${text.slice(1)}.` : `Credible set #${s.n}: ${text}.`;
     });
     // number (#1, #2, ...) and lead of each credible set, for the gene table's set column
-    const setNo = Object.fromEntries(locus.credible_sets.map((s, i) => [s.cs_uid, { n: i + 1, lead: variantName(s.lead_rsid, s.lead_variant_hg38) || positionName(s.chrom ?? locus.chrom, s.lead_pos38) }]));
+    const setNo = Object.fromEntries(csets.map((s) => [s.cs_uid, { n: s.n, lead: variantName(s.lead_rsid, s.lead_variant_hg38) || positionName(s.chrom ?? locus.chrom, s.lead_pos38) }]));
     const allSets = csFilter === "all" && locus.credible_sets.length > 1;
     const rankName = combined ? RANK_COMBINED : RANK_PIP;
     // the column the rows are ordered by: shaded, so the order can be read off the table
@@ -261,10 +264,10 @@ const Locus = () => {
             </p>
             {assoc ? (
                 <LocusPlotPanel
-                    assoc={assoc} window={plotWindow} genes={plotGenes} csVariants={variants} credibleSets={locus.credible_sets}
+                    assoc={assoc} window={plotWindow} genes={plotGenes} csVariants={variants} credibleSets={csets}
                     tracks={plotTracks} cellLabel={cell.label} topGenes={topGenes} fileName={`${locus.locus_id}_${cell.igv}`}
                     selectedSet={csFilter} caption={plotCaption}
-                    exportTitle={`${phenotype.name}, ${locus.locus_id}, ${cell.label}${csFilter === "all" ? "" : `, credible set #${locus.credible_sets.findIndex((c) => c.cs_uid === csFilter) + 1}`}`}
+                    exportTitle={`${phenotype.name}, ${locus.locus_id}, ${cell.label}${csFilter === "all" ? "" : `, credible set #${setNumber(csFilter)}`}`}
                     onVariantClick={toVariant} onGeneClick={(g) => navigate(`/genes/${g}?celltype=${cell.igv}`)}
                 />
             ) : assoc === null ? <p className="phenotype-note">No regional association plot for this locus
@@ -284,9 +287,9 @@ const Locus = () => {
                 <label>Credible set{" "}
                     <select value={csFilter} onChange={(e) => setCsFilter(e.target.value)}>
                         <option value="all">All credible sets</option>
-                        {locus.credible_sets.map((s, i) => (
+                        {csets.map((s) => (
                             <option key={s.cs_uid} value={s.cs_uid}>
-                                {`#${i + 1}: lead ${variantName(s.lead_rsid, s.lead_variant_hg38) || positionName(s.chrom ?? locus.chrom, s.lead_pos38)}, ${s.n_variants.toLocaleString()} variant${s.n_variants === 1 ? "" : "s"}, max PIP ${s.max_pip.toFixed(2)}${typeof s.purity === "number" ? `, purity ${s.purity.toFixed(2)}` : s.purity_status === "not_assessable" ? ", purity not assessable" : ""}${notRanked(s) ? " (genes not ranked)" : ""}`}
+                                {`#${s.n}: lead ${variantName(s.lead_rsid, s.lead_variant_hg38) || positionName(s.chrom ?? locus.chrom, s.lead_pos38)}, ${s.n_variants.toLocaleString()} variant${s.n_variants === 1 ? "" : "s"}, max PIP ${s.max_pip.toFixed(2)}${typeof s.purity === "number" ? `, purity ${s.purity.toFixed(2)}` : s.purity_status === "not_assessable" ? ", purity not assessable" : ""}${notRanked(s) ? " (genes not ranked)" : ""}`}
                             </option>
                         ))}
                     </select>
@@ -412,7 +415,7 @@ const Locus = () => {
             </p>
 
             <h2 className="phenotype-h2">Credible sets</h2>
-            {locus.credible_sets.map((s, i) => {
+            {csets.map((s) => {
                 const vs = variantsBySet[s.cs_uid] || [];
                 const open = openSets[s.cs_uid];
                 const hasFinemap = vs.some((v) => v.pip_finemap !== null && v.pip_finemap !== undefined);
@@ -420,7 +423,7 @@ const Locus = () => {
                     <div key={s.cs_uid} className="credible-set">
                         <button className="credible-set-toggle"
                             onClick={() => setOpenSets({ ...openSets, [s.cs_uid]: !open })}>
-                            {open ? "▾" : "▸"} #{i + 1} · lead {variantName(s.lead_rsid, s.lead_variant_hg38) || positionName(s.chrom ?? locus.chrom, s.lead_pos38)} · {s.n_variants.toLocaleString()} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
+                            {open ? "▾" : "▸"} #{s.n} · lead {variantName(s.lead_rsid, s.lead_variant_hg38) || positionName(s.chrom ?? locus.chrom, s.lead_pos38)} · {s.n_variants.toLocaleString()} variant{s.n_variants === 1 ? "" : "s"} · max PIP {s.max_pip.toFixed(3)}
                             {" "}· span {s.span_kb.toFixed(1)} kb{s.nearest_gene ? ` · nearest gene ${s.nearest_gene}` : ""}
                             <SetChips set={s} />
                         </button>
