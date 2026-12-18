@@ -152,12 +152,18 @@ router.get("/phenotypes", handler(async (req, res) => {
   return relay(res, r, (b) => page(b, p));
 }));
 
-// `region` of a locus or credible set is the fine-mapping's own window, as the fine-mapping wrote it: a chromosome, or
-// for the UK Biobank fine-mapping release (eBMD) a GRCh37 window. It is labelled so that it is not read as a GRCh38
-// coordinate (the locus position is start-end, GRCh38); the window inside `cs_uid` is part of an identifier.
-const labelRegion = (o) => (o && typeof o.region === "string"
-  ? { ...o, region_build: /^chr[0-9XYM]+:\d+-\d+$/.test(o.region) ? "GRCh37" : null } : o);
-const labelLocus = (l) => (l ? { ...labelRegion(l), ...(l.credible_sets ? { credible_sets: l.credible_sets.map(labelRegion) } : {}) } : l);
+// GRCh38 only (API changelog 2026-12-18): `region` of a locus, and of each of its credible sets, is the locus span
+// chrN:start-end (GRCh38, as start-end), `region_build` is "GRCh38"; fields of other builds are never sent (the
+// exports no longer have them; dropped here too, so an older document cannot leak one).
+const NON_GRCH38 = new Set(["pos19", "lead_pos19", "cs_id", "variant"]);
+const withoutOld = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !NON_GRCH38.has(k)));
+const labelLocus = (l) => {
+  if (!l) return l;
+  const region = `${String(l.chrom).startsWith("chr") ? l.chrom : `chr${l.chrom}`}:${l.start}-${l.end}`;
+  return { ...withoutOld(l), region, region_build: "GRCh38",
+    ...(l.credible_sets ? { credible_sets: l.credible_sets.map((s) => ({ ...withoutOld(s), region, region_build: "GRCh38" })) } : {}) };
+};
+const setVariants = (vs) => (vs || []).map(withoutOld);
 
 router.get("/phenotypes/:id", handler(async (req, res) => {
   const r = await callRoute(phenotypeRouter, `/${encodeURIComponent(req.params.id)}`);
@@ -168,7 +174,7 @@ router.get("/phenotypes/:id", handler(async (req, res) => {
 router.get("/loci/:id", handler(async (req, res) => {
   const r = await callRoute(phenotypeRouter, `/loci/${encodeURIComponent(req.params.id)}`);
   // the candidate genes have their own endpoint; credible-set variants and the per-set Hi-C evidence stay here
-  return relay(res, r, ({ genes, ...rest }) => ({ ...rest, locus: labelLocus(rest.locus), n_candidate_gene_rows: genes.length }));
+  return relay(res, r, ({ genes, ...rest }) => ({ ...rest, locus: labelLocus(rest.locus), variants: setVariants(rest.variants), n_candidate_gene_rows: genes.length }));
 }));
 
 router.get("/loci/:id/assoc", handler(async (req, res) => {

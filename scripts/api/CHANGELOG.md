@@ -1,0 +1,21 @@
+# /v1 API changes
+
+The same list is published in the OpenAPI document (`x-changelog`, written by `build_openapi.py`) and shown on the
+API page.
+
+## 2026-12-18: GRCh38 only
+
+- Every coordinate and identifier is GRCh38 or build-independent.
+- `region` (loci and credible sets): now the GRCh38 locus span `chrN:start-end`, the same as `start`-`end`. Before,
+  the fine-mapping's own window (a chromosome, or another build's window for one release). `region_build` is always
+  `GRCh38`.
+- `cs_uid`: new build-independent values `<phenotype>|<locus_id>|<n>`, n = 1..k numbering the credible sets of the
+  locus by lead position, then by largest PIP. Earlier identifiers are not resolvable.
+- Removed from credible-set variants and sets: `pos19` and `lead_pos19` (positions in another build), `variant` (the
+  fine-mapping's own variant name; use `variant_hg38`) and `cs_id` (the set number within the old window; use the n of
+  `cs_uid`).
+
+## 2026-12-17
+
+- `region_build` added to loci and credible sets.
+- `/v1/loci/{id}/assoc`: 404 for a locus whose fine-mapping has no locus plot.

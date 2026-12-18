@@ -3,7 +3,7 @@
  "info": {
   "title": "MSK 3D Epigenome Atlas API",
   "version": "1.0.0",
-  "description": "Read-only JSON API of the MSK 3D Epigenome Atlas. GRCh38; GENCODE v29 protein-coding genes. Element and bin starts are 0-based (end exclusive), variant and TSS positions 1-based. A locus's position is start-end (GRCh38). The `region` of a locus or credible set is the fine-mapping's own window as that study wrote it (a chromosome, or a GRCh37 window for the UK Biobank fine-mapping release; see `region_build`), and `cs_uid` is an identifier whose window part is in the build of its fine-mapping, not a GRCh38 coordinate. List endpoints are paginated with limit (max 1000) and offset. Limit: 120 requests per minute per address; for bulk access use the download files. Data licence: CC BY 4.0 for the atlas's own outputs; third-party data remain under their original terms (see the data release LICENSE).",
+  "description": "Read-only JSON API of the MSK 3D Epigenome Atlas. GRCh38; GENCODE v29 protein-coding genes. Element and bin starts are 0-based (end exclusive), variant and TSS positions 1-based. Every coordinate is GRCh38. The `region` of a locus and of its credible sets is the locus span chrN:start-end (`region_build` GRCh38); a credible set's `cs_uid` is <phenotype>|<locus_id>|<n>, n numbering the sets of the locus. Changes are listed in x-changelog. List endpoints are paginated with limit (max 1000) and offset. Limit: 120 requests per minute per address; for bulk access use the download files. Data licence: CC BY 4.0 for the atlas's own outputs; third-party data remain under their original terms (see the data release LICENSE).",
   "license": {
    "name": "CC BY 4.0 (data; third-party exceptions in the data release LICENSE)",
    "url": "https://creativecommons.org/licenses/by/4.0/"
@@ -12,6 +12,24 @@
  "servers": [
   {
    "url": "https://3dgenome-api.hsl.harvard.edu"
+  }
+ ],
+ "x-changelog": [
+  {
+   "date": "2026-12-18",
+   "changes": [
+    "GRCh38 only: every coordinate and identifier is GRCh38 or build-independent.",
+    "region (loci and credible sets): now the GRCh38 locus span chrN:start-end, the same as start-end; before, the fine-mapping's own window (a chromosome, or another build's window for one release). region_build is always GRCh38.",
+    "cs_uid: new build-independent values <phenotype>|<locus_id>|<n>, n = 1..k numbering the credible sets of the locus by lead position, then by largest PIP. Earlier identifiers are not resolvable.",
+    "Removed from credible-set variants and sets: pos19 and lead_pos19 (positions in another build), variant (the fine-mapping's own variant name; use variant_hg38) and cs_id (the set number within the old window; use the n of cs_uid)."
+   ]
+  },
+  {
+   "date": "2026-12-17",
+   "changes": [
+    "region_build added to loci and credible sets.",
+    "/v1/loci/{id}/assoc: 404 for a locus whose fine-mapping has no locus plot."
+   ]
   }
  ],
  "paths": {
@@ -157,7 +175,7 @@
       "content": {
        "application/json": {
         "example": {
-         "total": 122,
+         "total": 123,
          "limit": 2,
          "offset": 0,
          "data": [
@@ -279,7 +297,6 @@
            "start": 121087178,
            "end": 121860398,
            "n_credible_sets": 6,
-           "region": "chr7:117921332-124601505",
            "lead_variant_hg38": "7-121322110-A-G",
            "lead_rsid": "rs2908007",
            "lead_pos38": 121322110,
@@ -293,19 +310,9 @@
            "low_purity_sets": 0,
            "capped_sets": 0,
            "top_genes": {
-            "myotube": {
-             "gene": "CPED1",
-             "score": 0.58928822,
-             "used_all_variants": true
-            },
             "hMSC": {
              "gene": "CPED1",
              "score": 0.63251415,
-             "used_all_variants": true
-            },
-            "osteocyte": {
-             "gene": "CPED1",
-             "score": 0.70450561,
              "used_all_variants": true
             },
             "myoblast": {
@@ -313,16 +320,28 @@
              "score": 0.58620756,
              "used_all_variants": true
             },
+            "myotube": {
+             "gene": "CPED1",
+             "score": 0.58928822,
+             "used_all_variants": true
+            },
             "osteoblast": {
              "gene": "CPED1",
              "score": 0.61741711,
+             "used_all_variants": true
+            },
+            "osteocyte": {
+             "gene": "CPED1",
+             "score": 0.70450561,
              "used_all_variants": true
             }
            },
            "candidate_genes": [
             "AASS",
             "CPED1"
-           ]
+           ],
+           "region": "chr7:121087178-121860398",
+           "region_build": "GRCh38"
           },
           {
            "phenotype_id": "eBMD",
@@ -331,7 +350,6 @@
            "start": 52577550,
            "end": 52711022,
            "n_credible_sets": 6,
-           "region": "chr10:52925442-55925442",
            "lead_variant_hg38": "10-52668537-C-T",
            "lead_rsid": "rs10824766",
            "lead_pos38": 52668537,
@@ -345,9 +363,9 @@
            "low_purity_sets": 0,
            "capped_sets": 0,
            "top_genes": {
-            "myotube": {
+            "hMSC": {
              "gene": "DKK1",
-             "score": 0.02655094,
+             "score": 0.1216332,
              "used_all_variants": false
             },
             "myoblast": {
@@ -355,9 +373,9 @@
              "score": 0.021129784,
              "used_all_variants": false
             },
-            "osteocyte": {
+            "myotube": {
              "gene": "DKK1",
-             "score": 0.028007967,
+             "score": 0.02655094,
              "used_all_variants": false
             },
             "osteoblast": {
@@ -365,16 +383,18 @@
              "score": 0.098143759,
              "used_all_variants": false
             },
-            "hMSC": {
+            "osteocyte": {
              "gene": "DKK1",
-             "score": 0.1216332,
+             "score": 0.028007967,
              "used_all_variants": false
             }
            },
            "candidate_genes": [
             "DKK1",
             "MBL2"
-           ]
+           ],
+           "region": "chr10:52577550-52711022",
+           "region_build": "GRCh38"
           }
          ]
         }
@@ -456,7 +476,6 @@
           "start": 127077450,
           "end": 127496614,
           "n_credible_sets": 3,
-          "region": "chr6:125968274-128968274",
           "lead_variant_hg38": "6-127147129-A-C",
           "lead_rsid": "rs7741021",
           "lead_pos38": 127147129,
@@ -467,7 +486,7 @@
           "top_log_pvalue": 400.844,
           "credible_sets": [
            {
-            "cs_uid": "eBMD|chr6:125968274-128968274|4",
+            "cs_uid": "eBMD|eBMD_L0356|1",
             "chrom": "chr6",
             "n_variants": 2,
             "max_pip": 0.61327851628886,
@@ -477,13 +496,11 @@
             "lead_variant_hg38": "6-127088737-C-T",
             "lead_rsid": "rs4580892",
             "lead_pos38": 127088737,
-            "lead_pos19": 127409882,
             "lead_chisq_marginal": 410.245,
             "purity": 0.9957802891731262,
             "purity_status": "pass",
             "low_purity": false,
             "purity_ld_source": "UKB",
-            "region": "chr6:125968274-128968274",
             "locus_id": "eBMD_L0356",
             "nearest_gene": "RSPO3",
             "fm_ld": "in-sample",
@@ -496,10 +513,12 @@
             "population": "EUR",
             "ld_source": "UKB in-sample (published fine-mapping)",
             "capped_gt1000": false,
-            "lead_variant_hg38_orig": "6-127088737-C-T"
+            "lead_variant_hg38_orig": "6-127088737-C-T",
+            "region": "chr6:127077450-127496614",
+            "region_build": "GRCh38"
            },
            {
-            "cs_uid": "eBMD|chr6:125968274-128968274|1",
+            "cs_uid": "eBMD|eBMD_L0356|2",
             "chrom": "chr6",
             "n_variants": 2,
             "max_pip": 0.555096041770699,
@@ -509,13 +528,11 @@
             "lead_variant_hg38": "6-127147129-A-C",
             "lead_rsid": "rs7741021",
             "lead_pos38": 127147129,
-            "lead_pos19": 127468274,
             "lead_chisq_marginal": 1345.09,
             "purity": 1,
             "purity_status": "pass",
             "low_purity": false,
             "purity_ld_source": "UKB",
-            "region": "chr6:125968274-128968274",
             "locus_id": "eBMD_L0356",
             "nearest_gene": "RSPO3",
             "fm_ld": "in-sample",
@@ -528,23 +545,23 @@
             "population": "EUR",
             "ld_source": "UKB in-sample (published fine-mapping)",
             "capped_gt1000": false,
-            "lead_variant_hg38_orig": "6-127147129-A-C"
+            "lead_variant_hg38_orig": "6-127147129-A-C",
+            "region": "chr6:127077450-127496614",
+            "region_build": "GRCh38"
            }
           ],
-          "__v": 0
+          "__v": 0,
+          "region": "chr6:127077450-127496614",
+          "region_build": "GRCh38"
          },
          "variants": [
           {
            "locus_id": "eBMD_L0356",
            "variant_hg38": "6-127088737-C-T",
-           "cs_uid": "eBMD|chr6:125968274-128968274|4",
-           "region": "chr6:125968274-128968274",
-           "cs_id": 4,
-           "variant": "chr6:127409882:C:T",
+           "cs_uid": "eBMD|eBMD_L0356|1",
            "rsid": "rs4580892",
            "chr38": "chr6",
            "pos38": 127088737,
-           "pos19": 127409882,
            "allele1": "C",
            "allele2": "T",
            "maf": 0.280852,
@@ -580,14 +597,10 @@
           {
            "locus_id": "eBMD_L0356",
            "variant_hg38": "6-127147129-A-C",
-           "cs_uid": "eBMD|chr6:125968274-128968274|1",
-           "region": "chr6:125968274-128968274",
-           "cs_id": 1,
-           "variant": "chr6:127468274:A:C",
+           "cs_uid": "eBMD|eBMD_L0356|2",
            "rsid": "rs7741021",
            "chr38": "chr6",
            "pos38": 127147129,
-           "pos19": 127468274,
            "allele1": "A",
            "allele2": "C",
            "maf": 0.480205,
@@ -629,7 +642,7 @@
            "score": 0.032556651,
            "tss": 127119827,
            "distance": 364013,
-           "cs_uid": "eBMD|chr6:125968274-128968274|2",
+           "cs_uid": "eBMD|eBMD_L0356|3",
            "driver_pip": 0.10365876700768,
            "cislink_pip": 0.003374782300559352,
            "cell": "myotube",
@@ -656,7 +669,7 @@
            "score": 0.017829252,
            "tss": 127294744,
            "distance": 147615,
-           "cs_uid": "eBMD|chr6:125968274-128968274|1",
+           "cs_uid": "eBMD|eBMD_L0356|2",
            "driver_pip": 0.555096041770699,
            "cislink_pip": 0.016578991564277203,
            "cell": "osteocyte",
@@ -683,7 +696,7 @@
            "hic_ratio": 7.698,
            "q": 1.57e-06,
            "level": "bin",
-           "cs_uid": "eBMD|chr6:125968274-128968274|4",
+           "cs_uid": "eBMD|eBMD_L0356|1",
            "variant": "rs4580892",
            "pip": 0.61327851628886,
            "cell": "hMSC"
@@ -695,14 +708,14 @@
            "q": 0.004643,
            "confidence": "standard",
            "level": "element",
-           "cs_uid": "eBMD|chr6:125968274-128968274|1",
+           "cs_uid": "eBMD|eBMD_L0356|2",
            "variant": "rs7741021",
            "pip": 0.555096041770699,
            "cell": "hMSC"
           }
          ],
          "extended": {
-          "eBMD|chr6:125968274-128968274|4": {
+          "eBMD|eBMD_L0356|1": {
            "AL096711.2": {
             "hMSC": [
              0.004818,
@@ -990,7 +1003,7 @@
             ]
            }
           },
-          "eBMD|chr6:125968274-128968274|1": {
+          "eBMD|eBMD_L0356|2": {
            "AL096711.2": {
             "hMSC": [
              0.01944,
@@ -1278,7 +1291,7 @@
             ]
            }
           },
-          "eBMD|chr6:125968274-128968274|2": {
+          "eBMD|eBMD_L0356|3": {
            "AL096711.2": {
             "hMSC": [
              0.7333,
@@ -1515,6 +1528,16 @@
            }
           }
          },
+         "flanking_genes": [
+          {
+           "gene": "CENPW",
+           "tss": 126340174
+          },
+          {
+           "gene": "SOGA3",
+           "tss": 127518891
+          }
+         ],
          "n_candidate_gene_rows": 55
         }
        }
@@ -1723,7 +1746,7 @@
            "score": 0.75292983,
            "tss": 127119827,
            "distance": 27302,
-           "cs_uid": "eBMD|chr6:125968274-128968274|1",
+           "cs_uid": "eBMD|eBMD_L0356|2",
            "driver_pip": 0.555096041770699,
            "cislink_pip": 0.5622555622907051,
            "cell": "osteoblast",
@@ -1750,7 +1773,7 @@
            "score": 0.46762695,
            "tss": 127476064,
            "distance": 7776,
-           "cs_uid": "eBMD|chr6:125968274-128968274|2",
+           "cs_uid": "eBMD|eBMD_L0356|3",
            "driver_pip": 0.10365876700768,
            "cislink_pip": 0.04847363305656202,
            "cell": "osteoblast",
@@ -1837,28 +1860,7 @@
           "Gene_Name": "LRP5",
           "Gene_Type": "Protein Coding"
          },
-         "coding_variants": [
-          {
-           "variantID": "11-68312715-A-C",
-           "rsid": "rs2153110162",
-           "pos": 68312715,
-           "func": "nonsynonymous SNV",
-           "aa": [
-            "LRP5:ENST00000294304.11:exon1:c.1A>C:p.M1L",
-            "LRP5:ENST00000529993.5:exon1:c.1A>C:p.M1L"
-           ]
-          },
-          {
-           "variantID": "11-68312715-A-G",
-           "rsid": "rs2153110162",
-           "pos": 68312715,
-           "func": "nonsynonymous SNV",
-           "aa": [
-            "LRP5:ENST00000294304.11:exon1:c.1A>G:p.M1V",
-            "LRP5:ENST00000529993.5:exon1:c.1A>G:p.M1V"
-           ]
-          }
-         ],
+         "coding_variants": [],
          "gwas_catalog": [
           {
            "#Chr": 11,
@@ -1905,7 +1907,8 @@
            "OpenChromatin_OB": "NA",
            "ATAC-MBPS_hMSC-Day15": "NA",
            "SigHiC_OB13": "NA",
-           "SigHiC_OC": "NA"
+           "SigHiC_OC": "NA",
+           "_seed": "LRP5"
           },
           {
            "#Chr": 11,
@@ -1952,7 +1955,8 @@
            "OpenChromatin_OB": "NA",
            "ATAC-MBPS_hMSC-Day15": "NA",
            "SigHiC_OB13": "NA",
-           "SigHiC_OC": "RegulatoryBin:11:68450000:68452000;PromoterBin:11:68404000:68406000,11:68440000:68442000,11:68446000:68448000,11:68460000:68462000"
+           "SigHiC_OC": "RegulatoryBin:11:68450000:68452000;PromoterBin:11:68404000:68406000,11:68440000:68442000,11:68446000:68448000,11:68460000:68462000",
+           "_seed": "LRP5"
           }
          ],
          "candidate_loci": {
@@ -1964,7 +1968,7 @@
             "score": 0.017936406,
             "tss": 68439873,
             "distance": 177282,
-            "cs_uid": "Ap-LM|chr11_67000001_70000001|seg68|1",
+            "cs_uid": "Ap-LM|Ap-LM_L0115|1",
             "driver_pip": 0.277412162258887,
             "cislink_pip": 0.016753069444342003,
             "cell": "hMSC",
@@ -1992,7 +1996,7 @@
             "score": 0.020505195,
             "tss": 68446981,
             "distance": 177282,
-            "cs_uid": "Ap-LM|chr11_67000001_70000001|seg68|1",
+            "cs_uid": "Ap-LM|Ap-LM_L0115|1",
             "driver_pip": 0.277412162258887,
             "cislink_pip": 0.019158483474916943,
             "cell": "osteoblast",
@@ -2196,6 +2200,7 @@
             {
              "locus_id": "EFO_0009514_L0004",
              "variant_hg38": "11-68312484-G-T",
+             "cs_uid": "EFO_0009514|EFO_0009514_L0004|1",
              "rsid": "rs532861557",
              "pos38": 68312484,
              "pip": 2.6e-05,
@@ -2204,6 +2209,7 @@
             {
              "locus_id": "EFO_0009514_L0004",
              "variant_hg38": "11-68312617-G-C",
+             "cs_uid": "EFO_0009514|EFO_0009514_L0004|1",
              "rsid": "rs551018389",
              "pos38": 68312617,
              "pip": 2.3e-05,
@@ -2576,8 +2582,7 @@
           {
            "locus_id": "Ap-LM_L0376",
            "variant_hg38": "21-37072795-G-A",
-           "cs_uid": "Ap-LM|chr21_37000001_40000001|seg38|4",
-           "cs_id": 4,
+           "cs_uid": "Ap-LM|Ap-LM_L0376|8",
            "rsid": "rs2298684",
            "pip": 0.0324303127036121,
            "phenotype_id": "Ap-LM",
@@ -3117,8 +3122,8 @@
       "schema": {
        "type": "string"
       },
-      "description": "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68310000); at most 100 kb",
-      "example": "chr11:68300000-68310000"
+      "description": "chr:start-end, 1-based inclusive (e.g. chr21:37070000-37080000); at most 100 kb",
+      "example": "chr21:37070000-37080000"
      },
      {
       "name": "limit",
@@ -3142,117 +3147,103 @@
       "description": "items to skip"
      }
     ],
-    "x-example-request": "/v1/regions/chr11:68300000-68310000/variants?limit=2",
+    "x-example-request": "/v1/regions/chr21:37070000-37080000/variants?limit=2",
     "responses": {
      "200": {
       "description": "OK",
       "content": {
        "application/json": {
         "example": {
-         "region": "chr11:68300000-68310000",
-         "total": 4447,
+         "region": "chr21:37070000-37080000",
+         "total": 5726,
          "limit": 2,
          "offset": 0,
          "data": [
           {
-           "variantID": "11-68300000-C-A",
-           "rsid": "rs1004743247",
-           "chr": "11",
-           "pos": 68300000,
-           "ref": "C",
-           "alt": "A",
-           "region": "intergenic",
-           "nearest": {
-            "left": {
-             "gene": "C11orf24",
-             "dist": 28011
-            },
-            "right": {
-             "gene": "LRP5",
-             "dist": 12609
-            }
-           },
+           "variantID": "21-37070002-T-C",
+           "rsid": "rs1435235926",
+           "chr": "21",
+           "pos": 37070002,
+           "ref": "T",
+           "alt": "C",
+           "region": "intronic",
+           "genes": [
+            "PIGP"
+           ],
            "gnomad": {
-            "all": 6.73111e-06,
+            "all": 2.62912e-05,
             "eas": 0,
             "amr": 0,
-            "afr": 0,
-            "nfe": 1.51268e-05,
-            "sas": 0
-           },
-           "state": {
-            "hMSC": "25_Quies",
-            "OB": "25_Quies",
-            "OC": "25_Quies",
-            "MB": "25_Quies",
-            "MT": "25_Quies"
-           },
-           "states": {
-            "hMSC": [
-             "25_Quies"
-            ],
-            "OB": [
-             "25_Quies"
-            ],
-            "OC": [
-             "25_Quies"
-            ],
-            "MB": [
-             "25_Quies"
-            ],
-            "MT": [
-             "25_Quies"
-            ]
-           }
-          },
-          {
-           "variantID": "11-68300000-C-T",
-           "rsid": "rs1004743247",
-           "chr": "11",
-           "pos": 68300000,
-           "ref": "C",
-           "alt": "T",
-           "region": "intergenic",
-           "nearest": {
-            "left": {
-             "gene": "C11orf24",
-             "dist": 28011
-            },
-            "right": {
-             "gene": "LRP5",
-             "dist": 12609
-            }
-           },
-           "gnomad": {
-            "all": 6.7312e-06,
-            "eas": 0,
-            "amr": 0,
-            "afr": 2.43902e-05,
+            "afr": 9.65391e-05,
             "nfe": 0,
             "sas": 0
            },
            "state": {
-            "hMSC": "25_Quies",
-            "OB": "25_Quies",
-            "OC": "25_Quies",
-            "MB": "25_Quies",
-            "MT": "25_Quies"
+            "hMSC": "8_TxWk",
+            "OB": "8_TxWk",
+            "OC": "17_EnhW2",
+            "MB": "8_TxWk",
+            "MT": "7_Tx3'"
            },
            "states": {
             "hMSC": [
-             "25_Quies"
+             "8_TxWk"
             ],
             "OB": [
-             "25_Quies"
+             "8_TxWk"
             ],
             "OC": [
-             "25_Quies"
+             "17_EnhW2"
             ],
             "MB": [
-             "25_Quies"
+             "8_TxWk"
             ],
             "MT": [
-             "25_Quies"
+             "7_Tx3'"
+            ]
+           }
+          },
+          {
+           "variantID": "21-37070003-T-C",
+           "rsid": "rs1411096448",
+           "chr": "21",
+           "pos": 37070003,
+           "ref": "T",
+           "alt": "C",
+           "region": "intronic",
+           "genes": [
+            "PIGP"
+           ],
+           "gnomad": {
+            "all": 6.57289e-06,
+            "eas": 0,
+            "amr": 0,
+            "afr": 2.41278e-05,
+            "nfe": 0,
+            "sas": 0
+           },
+           "state": {
+            "hMSC": "8_TxWk",
+            "OB": "8_TxWk",
+            "OC": "17_EnhW2",
+            "MB": "8_TxWk",
+            "MT": "7_Tx3'"
+           },
+           "states": {
+            "hMSC": [
+             "8_TxWk"
+            ],
+            "OB": [
+             "8_TxWk"
+            ],
+            "OC": [
+             "17_EnhW2"
+            ],
+            "MB": [
+             "8_TxWk"
+            ],
+            "MT": [
+             "7_Tx3'"
             ]
            }
           }

@@ -20,6 +20,7 @@ import datetime as dt
 import gzip
 import hashlib
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -191,7 +192,6 @@ D["loci"] = {
     "start": ("integer", "first position of the locus's credible-set variants, 1-based"),
     "end": ("integer", "last position of the locus's credible-set variants, 1-based"),
     "n_credible_sets": ("integer", "credible sets merged into the locus (leads within 1 Mb)"),
-    "region": ("string", "fine-mapping window as the fine-mapping wrote it: a chromosome, or for the UK Biobank release (eBMD) a GRCh37 window; not a GRCh38 coordinate (the locus is start-end)"),
     "lead_variant_hg38": ("string", "locus lead chr-pos-ref-alt: the lowest-p variant within start-end in the summary "
                                     "statistics of the locus plot, else the credible-set lead with the largest chi-square (see lead_source)"),
     "lead_rsid": ("string", "rsID of the locus lead"),
@@ -203,15 +203,13 @@ D["loci"] = {
                               "the credible-set lead with the largest chi-square); set_lead_no_plot (no locus plot, e.g. PICS)"),
 }
 CS_COLS = {
-    "phenotype_id": ("string", "phenotype"), "cs_uid": ("string", "credible-set identifier (phenotype|fine-mapping window|set); the window is in the build of its fine-mapping (GRCh37 for the UK Biobank release, MVP and the Tier 1 SuSiE runs), not a GRCh38 coordinate"),
-    "region": ("string", "fine-mapping window as the fine-mapping wrote it (chromosome, or GRCh37 window for the UK Biobank release)"), "cs_id": ("integer", "set number within the region"),
-    "variant": ("string", "variant as written by the fine-mapping (GRCh37 for eBMD release)"),
+    "phenotype_id": ("string", "phenotype"), "cs_uid": ("string", "credible-set identifier <phenotype>|<locus_id>|<n>, n numbering the sets of the locus (by lead position, then largest PIP)"),
     "variant_hg38": ("string", "chr-pos-allele1-allele2 as written by the fine-mapping (allele1 is not always the reference)"),
     "variant_hg38_norm": ("string", "the same variant left-aligned and trimmed against GRCh38 (bcftools norm), with the reference allele first; joins to the variant annotation"),
     "pos38_norm": ("integer", "position of variant_hg38_norm"), "alleles_swapped": ("boolean", "allele1 was the alternative allele"),
     "orientation_source": ("string", "how the reference allele was determined"),
     "rsid": ("string", "rsID"), "chr38": ("string", "chromosome"), "pos38": ("integer", "GRCh38 position, 1-based"),
-    "pos19": ("integer", "GRCh37 position"), "allele1": ("string", "first allele"), "allele2": ("string", "second allele"),
+    "allele1": ("string", "first allele"), "allele2": ("string", "second allele"),
     "maf": ("float", "minor allele frequency"), "beta_marginal": ("float", "marginal effect"), "se_marginal": ("float", "standard error"),
     "chisq_marginal": ("float", "marginal chi-square"), "pip": ("float", "posterior inclusion probability (SuSiE)"),
     "pip_finemap": ("float", "PIP from FINEMAP (eBMD release only)"), "beta_posterior": ("float", "posterior effect"),
@@ -225,8 +223,8 @@ D["credible_set_summary"] = {
     "n_variants": ("integer", "variants in the 95% set"), "max_pip": ("float", "largest PIP"), "pip_sum": ("float", "sum of PIPs"),
     "span_kb": ("float", "span of the set in kb"), "low_conf": ("boolean", "set flagged as lower confidence"),
     "lead_variant_hg38": ("string", "lead variant"), "lead_rsid": ("string", "rsID of the lead"),
-    "lead_pos38": ("integer", "GRCh38 position of the lead"), "lead_pos19": ("integer", "GRCh37 position of the lead"),
-    "lead_chisq_marginal": ("float", "chi-square of the lead"), "region": ("string", "fine-mapping window as the fine-mapping wrote it (chromosome, or GRCh37 window for the UK Biobank release)"),
+    "lead_pos38": ("integer", "GRCh38 position of the lead"),
+    "lead_chisq_marginal": ("float", "chi-square of the lead"),
     "locus_id": ("string", "locus"), "nearest_gene": ("string", "protein-coding gene nearest to the lead"),
     "capped_gt1000": ("boolean", "the set has more than 1,000 variants: candidate genes are not ranked"),
 }
@@ -366,7 +364,7 @@ EXCLUDED_TRACKS = {"hMSC/E026_25_imputed12marks_dense.bed"}
 def track_kind(cell, name):
     n = name.lower()
     if "imputed12marks" in n:
-        lift = ", lifted to GRCh38" if "hg38lift" in n else ""
+        lift = ", GRCh38 (coordinates converted from Roadmap's original release)" if "hg38lift" in n else ""
         return f"predicted (ChromImpute): Roadmap Epigenomics {ROADMAP[cell]} 25-state chromatin states of 12 imputed marks{lift}"
     if "chromhmm25" in n and "predicted12marks" in n:
         return "predicted (ChromImpute): 25-state chromatin states of 12 marks predicted by ChromImpute"
@@ -702,6 +700,7 @@ class Release:
                 lines.append(f"| `{col}` | {t} | {desc} |")
             lines.append("")
         (r / "README.md").write_text("\n".join(lines))
+        grch38_gate(r, self.entries)
         for f in ["README.md", "LICENSE", "CHANGELOG.md", "sources.tsv"]:
             self.add(f, "Documentation", {"README.md": "Overview, file list and data dictionaries", "LICENSE": LICENCE_SUMMARY, "CHANGELOG.md": "Changes between releases", "sources.tsv": "Data sources, accessions, licences or terms, and attribution"}[f], "text", "release", {})
         inc = [e for e in self.entries.values() if e["status"] in ("included", "listed") and e.get("md5")]
@@ -717,6 +716,44 @@ class Release:
             Path(copy_manifest_to).parent.mkdir(parents=True, exist_ok=True)
             lite = dict(manifest, files=[{k: v for k, v in e.items() if k not in ("dictionary", "source")} | {"columns": list(e["dictionary"])} for e in manifest["files"]])
             Path(copy_manifest_to).write_text(json.dumps(lite, indent=1))
+
+
+# GRCh38 only (user rule 2026-12-18): the release has one genome build. Before MD5SUMS and manifest.json are written,
+# every text file of the release (TSV, TSV.gz, BED, JSON, Markdown) and every entry's description and dictionary are
+# scanned: no GRCh37/hg19/b37 mention, no column of another build (pos19, lead_pos19, *_hg19, *_b37, cs_id), and every
+# cs_uid is <phenotype>|<locus_id>|<n>. Any hit stops the build, so no manifest describes such a release.
+_OTHER_BUILD = re.compile(r"GRCh37|\bhg19\b|\bb37\b|_hg19\b|\bpos19\b|lead_pos19|\bcs_id\b", re.I)
+_CS_UID = re.compile(r"^[^|\t]+\|[^|\t]+_L\d{4}\|\d+$")
+
+
+def grch38_gate(root, entries):
+    hits = []
+    for e in entries.values():
+        text = json.dumps({k: e.get(k) for k in ("description", "dictionary", "source", "note")})
+        if _OTHER_BUILD.search(text):
+            hits.append(f"{e['path']}: description or dictionary: {_OTHER_BUILD.search(text).group(0)}")
+    for f in sorted(Path(root).rglob("*")):
+        if not f.is_file() or f.name in ("MD5SUMS", "files.txt", "manifest.json") or not re.search(r"\.(tsv|tsv\.gz|bed|bedpe|json|md|txt)$", f.name):
+            continue
+        opener = gzip.open if f.name.endswith(".gz") else open
+        with opener(f, "rt") as fh:
+            header = None
+            for i, line in enumerate(fh):
+                m = _OTHER_BUILD.search(line)
+                if m:
+                    hits.append(f"{f.relative_to(root)}:{i + 1}: {m.group(0)}")
+                    break
+                if f.name.endswith((".tsv", ".tsv.gz")):
+                    cols = line.rstrip("\n").split("\t")
+                    if header is None:
+                        header = cols
+                        ci = header.index("cs_uid") if "cs_uid" in header else None
+                    elif ci is not None and ci < len(cols) and cols[ci] and not _CS_UID.match(cols[ci]):
+                        hits.append(f"{f.relative_to(root)}:{i + 1}: cs_uid {cols[ci]}")
+                        break
+    if hits:
+        raise SystemExit("release not written: content of another genome build or old credible-set IDs\n  " + "\n  ".join(hits[:40]))
+    print("GRCh38 check of the release: no other build, every cs_uid build-independent")
 
 
 def _score_part(job):

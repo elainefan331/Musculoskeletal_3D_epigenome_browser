@@ -160,7 +160,7 @@ router.get("/:id/elements", async (req, res) => {
       const end = Math.max(...elements.map((e) => e.el_end));
       const variants = await CredibleSetVariant.find(
         { chr38: elements[0].chr, pos38: { $gte: start, $lte: end } },
-        { _id: 0, rsid: 1, variant_hg38: 1, pos38: 1, pip: 1, phenotype_id: 1, locus_id: 1, cs_id: 1 }
+        { _id: 0, rsid: 1, variant_hg38: 1, pos38: 1, pip: 1, phenotype_id: 1, locus_id: 1, cs_uid: 1 }
       ).sort({ pos38: 1 }).lean();
       // el_start is 0-based (BED), pos38 is 1-based
       for (const e of elements) {

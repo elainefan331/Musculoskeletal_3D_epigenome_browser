@@ -11,7 +11,7 @@ const states = (name, url, description) => ({ name, url, type: "annotation", for
 // description, shown when the track name is clicked (A36, 2026-12-15). The histone marks are the files
 // CisLink-Extended uses for the cell type; DNase-seq is shown where it was measured, but is not a CisLink input.
 const ENCODE = (acc) => `Measured by ENCODE (${acc}).`;
-const ROADMAP_STATES = (e, cells) => `25-state chromatin states (ChromHMM) of 12 marks predicted by ChromImpute, Roadmap Epigenomics ${cells} (Roadmap ${e}), lifted to GRCh38. Not measured in the atlas's cells.`;
+const ROADMAP_STATES = (e, cells) => `25-state chromatin states (ChromHMM) of 12 marks predicted by ChromImpute, Roadmap Epigenomics ${cells} (Roadmap ${e}), GRCh38 (coordinates converted from Roadmap's original release). Not measured in the atlas's cells.`;
 const SOURCES = {
     hMSC: {
         atac: "ATAC-seq of the atlas's primary MSC, day 1 (this study); the accessibility CisLink uses.",

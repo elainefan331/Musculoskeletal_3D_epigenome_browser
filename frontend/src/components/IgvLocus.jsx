@@ -41,7 +41,8 @@ const IgvLocus = ({ chrom, start, end, span, variants, genes, cell }) => {
             // the credible-set span of the locus, shaded (0-based start)
             ...(span ? { roi: [{ name: "Credible-set span", features: [{ chr: `chr${chrom}`, start: span[0] - 1, end: span[1] }], color: "rgba(150, 50, 184, 0.10)" }] } : {}),
             tracks: [
-                { name: "Credible-set variants (PIP)", type: "annotation", displayMode: "EXPANDED", features: csFeatures, height: 60 },
+                // no drawn names (they overlapped and were faint): ticks shaded by PIP; a click shows the name and PIP
+                { name: "Credible-set variants (PIP; click for names)", type: "annotation", displayMode: "SQUISHED", features: csFeatures, height: 30 },
                 { name: `CisLink-Base links (${cell.label})`, type: "interact", features: arcs, arcType: "proportional",
                   useScore: true, min: 0, max: 1, color: "rgb(34, 78, 140)", height: 120 },
                 geneTrack,

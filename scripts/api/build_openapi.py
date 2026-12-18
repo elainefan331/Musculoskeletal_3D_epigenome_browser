@@ -23,7 +23,22 @@ def P_PATH(name, desc, example):
 
 REGION = P_PATH("region", "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68500000); at most 2 Mb", "chr11:68300000-68500000")
 # the variants endpoint takes at most 100 kb, so it has its own example (the 2 Mb examples above would be refused)
-REGION_VARIANTS = P_PATH("region", "chr:start-end, 1-based inclusive (e.g. chr11:68300000-68310000); at most 100 kb", "chr11:68300000-68310000")
+REGION_VARIANTS = P_PATH("region", "chr:start-end, 1-based inclusive (e.g. chr21:37070000-37080000); at most 100 kb", "chr21:37070000-37080000")
+
+# changes of /v1 responses, newest first (also in scripts/api/CHANGELOG.md); shown on the API page
+CHANGELOG = [
+    {"date": "2026-12-18", "changes": [
+        "GRCh38 only: every coordinate and identifier is GRCh38 or build-independent.",
+        "region (loci and credible sets): now the GRCh38 locus span chrN:start-end, the same as start-end; before, the "
+        "fine-mapping's own window (a chromosome, or another build's window for one release). region_build is always GRCh38.",
+        "cs_uid: new build-independent values <phenotype>|<locus_id>|<n>, n = 1..k numbering the credible sets of the locus "
+        "by lead position, then by largest PIP. Earlier identifiers are not resolvable.",
+        "Removed from credible-set variants and sets: pos19 and lead_pos19 (positions in another build), variant (the "
+        "fine-mapping's own variant name; use variant_hg38) and cs_id (the set number within the old window; use the n of cs_uid).",
+    ]},
+    {"date": "2026-12-17", "changes": ["region_build added to loci and credible sets.",
+                                       "/v1/loci/{id}/assoc: 404 for a locus whose fine-mapping has no locus plot."]},
+]
 
 # path, summary, description, parameters, example request (path with query)
 ENDPOINTS = [
@@ -53,7 +68,7 @@ ENDPOINTS = [
     ("/regions/{region}/loops", "Loops in a region", "HiCCUPS loops with an anchor overlapping the region (paginated).",
      [REGION, P_CELL, P_LIMIT, P_OFFSET], "/v1/regions/chr11:68300000-68500000/loops?cell=Osteoblast&limit=2"),
     ("/regions/{region}/variants", "Variants in a region", "Annotated dbSNP 157 variants in a region of at most 100 kb (paginated). Available once the final variant annotation is loaded (503 before).",
-     [REGION_VARIANTS, P_LIMIT, P_OFFSET], "/v1/regions/chr11:68300000-68310000/variants?limit=2"),
+     [REGION_VARIANTS, P_LIMIT, P_OFFSET], "/v1/regions/chr21:37070000-37080000/variants?limit=2"),
 ]
 
 
@@ -85,15 +100,16 @@ def main():
         "info": {"title": "MSK 3D Epigenome Atlas API", "version": "1.0.0",
                  "description": "Read-only JSON API of the MSK 3D Epigenome Atlas. GRCh38; GENCODE v29 protein-coding genes. "
                                 "Element and bin starts are 0-based (end exclusive), variant and TSS positions 1-based. "
-                                "A locus's position is start-end (GRCh38). The `region` of a locus or credible set is the fine-mapping's own window "
-                                "as that study wrote it (a chromosome, or a GRCh37 window for the UK Biobank fine-mapping release; see `region_build`), "
-                                "and `cs_uid` is an identifier whose window part is in the build of its fine-mapping, not a GRCh38 coordinate. "
+                                "Every coordinate is GRCh38. The `region` of a locus and of its credible sets is the locus span chrN:start-end "
+                                "(`region_build` GRCh38); a credible set's `cs_uid` is <phenotype>|<locus_id>|<n>, n numbering the sets of the "
+                                "locus. Changes are listed in x-changelog. "
                                 "List endpoints are paginated with limit (max 1000) and offset. Limit: 120 requests per minute per address; "
                                 "for bulk access use the download files. Data licence: CC BY 4.0 for the atlas's own outputs; "
                                 "third-party data remain under their original terms (see the data release LICENSE).",
                  "license": {"name": "CC BY 4.0 (data; third-party exceptions in the data release LICENSE)",
                              "url": "https://creativecommons.org/licenses/by/4.0/"}},
         "servers": [{"url": "https://3dgenome-api.hsl.harvard.edu"}],
+        "x-changelog": CHANGELOG,
         "paths": paths,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
