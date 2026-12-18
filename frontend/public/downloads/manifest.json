@@ -1,14 +1,14 @@
 {
  "release": "atlas_v1.0",
  "version": "1.0",
- "generated": "2026-12-09",
+ "generated": "2026-12-18",
  "licence": "CC BY 4.0 with third-party exceptions (see LICENSE)",
  "genome": "GRCh38",
  "base_path": "public/downloads/atlas_v1.0",
  "totals": {
   "included": {
    "files": 57,
-   "bytes": 727395508
+   "bytes": 725949523
   },
   "listed": {
    "files": 172,
@@ -31,7 +31,7 @@
    "status": "included",
    "size": 4638737,
    "md5": "7a007a8a70a4fdf9ba6ce5ca64dc3208",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -51,7 +51,7 @@
    "status": "included",
    "size": 4818387,
    "md5": "4a12b5e39cdcafdb4856afce369b7cab",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -71,7 +71,7 @@
    "status": "included",
    "size": 6821549,
    "md5": "6914c67f2d00ac32754949871861998d",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -91,7 +91,7 @@
    "status": "included",
    "size": 4963908,
    "md5": "8f846a4588b44d445ab11269e2d451c4",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention); Osteocyte = osteocyte-lineage cells: immature, SOST-negative cells (cultured cells for Hi-C; ENCODE H9-derived cells for chromatin tracks)",
    "columns": [
     "chr",
@@ -111,7 +111,7 @@
    "status": "included",
    "size": 10172587,
    "md5": "bcf0ee567e0b117625f339ec39c87957",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -131,7 +131,7 @@
    "status": "included",
    "size": 5506454,
    "md5": "77874f440d190f3d7bb984ff415d1aea",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; element and bin starts 0-based, end exclusive; TSS positions 1-based",
    "columns": [
     "gene",
@@ -163,8 +163,8 @@
    "third_party": [],
    "status": "included",
    "size": 2538844,
-   "md5": "66cdf8090d12a4f6560c5f6b19f327d0",
-   "date": "2026-12-09",
+   "md5": "87f480541d158140235ab76bdd6b6c6c",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chrom1",
@@ -192,7 +192,7 @@
    "status": "included",
    "size": 7676189,
    "md5": "11d94d9f6fdd5d6c29a4ea529df6fbc9",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; element and bin starts 0-based, end exclusive; TSS positions 1-based",
    "columns": [
     "chr",
@@ -221,7 +221,7 @@
    "status": "included",
    "size": 5177499,
    "md5": "cabdf3acebaed141ae181c1b7cb0d13d",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; element and bin starts 0-based, end exclusive; TSS positions 1-based",
    "columns": [
     "gene",
@@ -253,8 +253,8 @@
    "third_party": [],
    "status": "included",
    "size": 2284824,
-   "md5": "2977444a738c63119ab766015596d652",
-   "date": "2026-12-09",
+   "md5": "acdf09e79f64cd19322bb68fa091047b",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chrom1",
@@ -282,7 +282,7 @@
    "status": "included",
    "size": 6231515,
    "md5": "2ba5e60d640b0437012a09e2bbcfb1b9",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; element and bin starts 0-based, end exclusive; TSS positions 1-based",
    "columns": [
     "chr",
@@ -311,7 +311,7 @@
    "status": "included",
    "size": 7403062,
    "md5": "df088cd2f2c050a7a536a9d360479eba",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; element and bin starts 0-based, end exclusive; TSS positions 1-based",
    "columns": [
     "gene",
@@ -343,8 +343,8 @@
    "third_party": [],
    "status": "included",
    "size": 3188584,
-   "md5": "d68b02af289b0888908a606b5232da70",
-   "date": "2026-12-09",
+   "md5": "2135755f529bd779293e10ef026ec8b5",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chrom1",
@@ -372,7 +372,7 @@
    "status": "included",
    "size": 6914042,
    "md5": "753877d41d21b8f95573cfb0510e0f4f",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; element and bin starts 0-based, end exclusive; TSS positions 1-based",
    "columns": [
     "chr",
@@ -401,7 +401,7 @@
    "status": "included",
    "size": 4402915,
    "md5": "c3fa533cea4043750a6504ef9be57312",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; element and bin starts 0-based, end exclusive; TSS positions 1-based; Osteocyte = osteocyte-lineage cells: immature, SOST-negative cells (cultured cells for Hi-C; ENCODE H9-derived cells for chromatin tracks)",
    "columns": [
     "gene",
@@ -433,8 +433,8 @@
    "third_party": [],
    "status": "included",
    "size": 1838717,
-   "md5": "0133bb7c3f3a5989211afb0d2d261140",
-   "date": "2026-12-09",
+   "md5": "489dcfb8ece02967ea47e36a23d8e36e",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chrom1",
@@ -462,7 +462,7 @@
    "status": "included",
    "size": 4637065,
    "md5": "3aaba31b4613aae54a2e1291f78338e4",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; element and bin starts 0-based, end exclusive; TSS positions 1-based; Osteocyte = osteocyte-lineage cells: immature, SOST-negative cells (cultured cells for Hi-C; ENCODE H9-derived cells for chromatin tracks)",
    "columns": [
     "chr",
@@ -491,7 +491,7 @@
    "status": "included",
    "size": 10200380,
    "md5": "117a13e4d1c529b47b26c494b321cc55",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; element and bin starts 0-based, end exclusive; TSS positions 1-based",
    "columns": [
     "gene",
@@ -523,8 +523,8 @@
    "third_party": [],
    "status": "included",
    "size": 4230727,
-   "md5": "8d3feef0b0ad970366d69e6266fee2b1",
-   "date": "2026-12-09",
+   "md5": "de89865abb5ce06b120731efd5b727d3",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chrom1",
@@ -552,7 +552,7 @@
    "status": "included",
    "size": 7325747,
    "md5": "70844438c5b3ac9a678bf657e072010e",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; element and bin starts 0-based, end exclusive; TSS positions 1-based",
    "columns": [
     "chr",
@@ -585,9 +585,9 @@
     }
    ],
    "status": "included",
-   "size": 23002250,
-   "md5": "eb0725fe024b0d0a09a89b13da564dd4",
-   "date": "2026-12-09",
+   "size": 23002156,
+   "md5": "5b1b2cb53056c51e6ca17e4c71f33686",
+   "date": "2026-12-18",
    "columns": [
     "variant_id",
     "variant_finemap",
@@ -612,9 +612,9 @@
     }
    ],
    "status": "included",
-   "size": 23066664,
-   "md5": "5a4d8f2c176433d05d4ecef3ce830a8e",
-   "date": "2026-12-09",
+   "size": 23066554,
+   "md5": "eccea7a377219414f12e30763ad2a239",
+   "date": "2026-12-18",
    "columns": [
     "variant_id",
     "variant_finemap",
@@ -639,9 +639,9 @@
     }
    ],
    "status": "included",
-   "size": 23091066,
-   "md5": "b8147407d2ef916509ee6591521ab4fa",
-   "date": "2026-12-09",
+   "size": 23090960,
+   "md5": "fdce6f17eb8c39d45a478012c964d3a3",
+   "date": "2026-12-18",
    "columns": [
     "variant_id",
     "variant_finemap",
@@ -666,9 +666,9 @@
     }
    ],
    "status": "included",
-   "size": 23045093,
-   "md5": "8bcda8b006ce7e5f4d1aded217101903",
-   "date": "2026-12-09",
+   "size": 23044982,
+   "md5": "3a7180cf9661875272f938c41bd81895",
+   "date": "2026-12-18",
    "columns": [
     "variant_id",
     "variant_finemap",
@@ -693,9 +693,9 @@
     }
    ],
    "status": "included",
-   "size": 23105690,
-   "md5": "faac78da101c1a2b6412e45a6a875333",
-   "date": "2026-12-09",
+   "size": 23105574,
+   "md5": "823dec1aa8cd6648b372c334055c289b",
+   "date": "2026-12-18",
    "columns": [
     "variant_id",
     "variant_finemap",
@@ -716,7 +716,7 @@
    "status": "included",
    "size": 59707938,
    "md5": "3f84ca8925ec9f7af2564eaeab1c5310",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -742,7 +742,7 @@
    "status": "included",
    "size": 1076718,
    "md5": "a83d0f5d7deef4120199d12cb14757a2",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -769,7 +769,7 @@
    "status": "included",
    "size": 67226604,
    "md5": "9111fb014af7ee93b78dd1a18b2a6f14",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -795,7 +795,7 @@
    "status": "included",
    "size": 1305382,
    "md5": "2ecf07c7b4739645ed4d9a2f9233087d",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -822,7 +822,7 @@
    "status": "included",
    "size": 90731346,
    "md5": "facd46184977503e5f85ad46794c3e13",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -848,7 +848,7 @@
    "status": "included",
    "size": 1647868,
    "md5": "40ff3f4259acd0cacab9bbf5e6a03c3d",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -875,7 +875,7 @@
    "status": "included",
    "size": 70524410,
    "md5": "5595e788f8c9aeaef83873dc7c02e93e",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention); Osteocyte = osteocyte-lineage cells: immature, SOST-negative cells (cultured cells for Hi-C; ENCODE H9-derived cells for chromatin tracks)",
    "columns": [
     "chr",
@@ -901,7 +901,7 @@
    "status": "included",
    "size": 1657235,
    "md5": "f666fcd80170431a462734b032b4fe46",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention); Osteocyte = osteocyte-lineage cells: immature, SOST-negative cells (cultured cells for Hi-C; ENCODE H9-derived cells for chromatin tracks)",
    "columns": [
     "chr",
@@ -928,7 +928,7 @@
    "status": "included",
    "size": 140506139,
    "md5": "7ece3e0dc3cc0f1a625e17c01253ba93",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -954,7 +954,7 @@
    "status": "included",
    "size": 2567321,
    "md5": "c6b76085cf0befafa546ab956c14c137",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -980,8 +980,8 @@
    "third_party": [],
    "status": "included",
    "size": 121,
-   "md5": "5b0b3c29602a51dd8d785c82acd24b6a",
-   "date": "2026-12-09",
+   "md5": "714b690417781f54fb1f87d4e9275ce6",
+   "date": "2026-12-18",
    "columns": []
   },
   {
@@ -993,9 +993,9 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 651,
-   "md5": "a9630ff8c8dbd93974a900d764e23571",
-   "date": "2026-12-09",
+   "size": 1607,
+   "md5": "caa0e54049b081adef50e26770621e60",
+   "date": "2026-12-18",
    "columns": []
   },
   {
@@ -1007,9 +1007,9 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 53876,
-   "md5": "9d73ba422364a9b4cba34f4fa7e94a90",
-   "date": "2026-12-09",
+   "size": 55958,
+   "md5": "1c7a5fd1a20498d5fad2255f5f0ac3fc",
+   "date": "2026-12-18",
    "columns": []
   },
   {
@@ -1021,9 +1021,9 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 1189,
-   "md5": "a56731321cea3d44faa5050ff78fb192",
-   "date": "2026-12-09",
+   "size": 3293,
+   "md5": "99621d79c34f472e49f7af30c7e1c947",
+   "date": "2026-12-18",
    "columns": []
   },
   {
@@ -1043,7 +1043,7 @@
    "status": "included",
    "size": 865332,
    "md5": "bcdaaf166ecb2ead87dad7dd56219916",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "columns": [
     "gene",
     "tpm_<cell>",
@@ -1136,7 +1136,7 @@
    "status": "included",
    "size": 3295837,
    "md5": "bd3fb96ab26b720f4bd9b91375595cd0",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr1",
@@ -1176,7 +1176,7 @@
    "status": "included",
    "size": 2726975,
    "md5": "d957587145f669bfcf9a876c7f5c0e27",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr1",
@@ -1216,7 +1216,7 @@
    "status": "included",
    "size": 2199472,
    "md5": "eedac4a16c3b67b29b58f3a5ac6d4110",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr1",
@@ -1256,7 +1256,7 @@
    "status": "included",
    "size": 2048003,
    "md5": "134f4644ac89259acc9f1fc40cfec6f4",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr1",
@@ -1296,7 +1296,7 @@
    "status": "included",
    "size": 4564467,
    "md5": "2dc4d7a5bc06c6e50bfebfb65cfd53f3",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr1",
@@ -1336,7 +1336,7 @@
    "status": "included",
    "size": 4563746,
    "md5": "55ce9cbf333cb23d33d1b4df9bebdb2b",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr1",
@@ -1376,7 +1376,7 @@
    "status": "included",
    "size": 1944844,
    "md5": "dddb298509af6c2e2afa595e51b3f9b2",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention); Osteocyte = osteocyte-lineage cells: immature, SOST-negative cells (cultured cells for Hi-C; ENCODE H9-derived cells for chromatin tracks)",
    "columns": [
     "chr1",
@@ -1416,7 +1416,7 @@
    "status": "included",
    "size": 1898311,
    "md5": "48e3979398c576cc635596055e552886",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention); Osteocyte = osteocyte-lineage cells: immature, SOST-negative cells (cultured cells for Hi-C; ENCODE H9-derived cells for chromatin tracks)",
    "columns": [
     "chr1",
@@ -1456,7 +1456,7 @@
    "status": "included",
    "size": 4575437,
    "md5": "558cb083abd32b93de16c1efee9e13bb",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr1",
@@ -1496,7 +1496,7 @@
    "status": "included",
    "size": 4064294,
    "md5": "a3148d093ee6227cd0f7c3f1470f1d9b",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr1",
@@ -1536,7 +1536,7 @@
    "status": "included",
    "size": 4494027,
    "md5": "349306fe8aa6635f9a2f0216ea213a35",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "chromosomes without chr prefix; GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "union_id",
@@ -2035,9 +2035,9 @@
     }
    ],
    "status": "included",
-   "size": 3391413,
-   "md5": "4a125a09b81cc70670ce079d9adace19",
-   "date": "2026-12-09",
+   "size": 3153182,
+   "md5": "367947e6b908c18c637900538d165d4a",
+   "date": "2026-12-18",
    "columns": [
     "phenotype_id",
     "driver_variant",
@@ -2086,9 +2086,9 @@
     }
    ],
    "status": "included",
-   "size": 18866225,
-   "md5": "f0246fea4a65611d2909a025fd2e9d67",
-   "date": "2026-12-09",
+   "size": 17895539,
+   "md5": "e18e00e8a0327799ac09c638d177d907",
+   "date": "2026-12-18",
    "columns": [
     "phenotype_id",
     "driver_variant",
@@ -2137,9 +2137,9 @@
     }
    ],
    "status": "included",
-   "size": 573610,
-   "md5": "d48020c28a35bd3634d7db956d64443b",
-   "date": "2026-12-09",
+   "size": 962077,
+   "md5": "df17593609c0e9260499b0386895a0e3",
+   "date": "2026-12-18",
    "columns": [
     "phenotype_id",
     "cs_uid",
@@ -2152,9 +2152,7 @@
     "lead_variant_hg38",
     "lead_rsid",
     "lead_pos38",
-    "lead_pos19",
     "lead_chisq_marginal",
-    "region",
     "locus_id",
     "nearest_gene",
     "capped_gt1000"
@@ -2185,16 +2183,13 @@
     }
    ],
    "status": "included",
-   "size": 3882359,
-   "md5": "4f884c247b4b224ed509757340ee9791",
-   "date": "2026-12-09",
+   "size": 3226965,
+   "md5": "40ef24bf4f098a06c0f0cca3dd5d6916",
+   "date": "2026-12-18",
    "note": "Credible sets: eBMD from the UK Biobank fine-mapping release 1.1 (Kanai et al. 2021; Weissbrod et al. 2020); the other phenotypes fine-mapped by the atlas with SuSiE-RSS and UK Biobank LD. Cite also the original GWAS of each phenotype (phenotypes.tsv) and the Musculoskeletal Knowledge Portal (mskkp.org) for the phenotype list.",
    "columns": [
     "phenotype_id",
     "cs_uid",
-    "region",
-    "cs_id",
-    "variant",
     "variant_hg38",
     "variant_hg38_norm",
     "pos38_norm",
@@ -2203,7 +2198,6 @@
     "rsid",
     "chr38",
     "pos38",
-    "pos19",
     "allele1",
     "allele2",
     "maf",
@@ -2244,9 +2238,9 @@
     }
    ],
    "status": "included",
-   "size": 148405,
-   "md5": "a08c3c566d1f91d7f4a7301dc925c39a",
-   "date": "2026-12-09",
+   "size": 173659,
+   "md5": "a6b3e16defa5e8eaa3a3746286fdd53c",
+   "date": "2026-12-18",
    "note": "GRCh38; 1-based positions",
    "columns": [
     "phenotype_id",
@@ -2255,10 +2249,12 @@
     "start",
     "end",
     "n_credible_sets",
-    "region",
     "lead_variant_hg38",
     "lead_rsid",
-    "lead_chisq_marginal"
+    "lead_pos38",
+    "lead_log_pvalue",
+    "lead_chisq_marginal",
+    "lead_source"
    ]
   },
   {
@@ -2278,7 +2274,7 @@
    "status": "included",
    "size": 3458,
    "md5": "0a41a55b376def382e75b5a49b6d946f",
-   "date": "2026-12-09",
+   "date": "2026-12-18",
    "note": "Credible sets: eBMD from the UK Biobank fine-mapping release 1.1 (Kanai et al. 2021; Weissbrod et al. 2020); the other phenotypes fine-mapped by the atlas with SuSiE-RSS and UK Biobank LD. Cite also the original GWAS of each phenotype (phenotypes.tsv) and the Musculoskeletal Knowledge Portal (mskkp.org) for the phenotype list.",
    "columns": [
     "phenotype_id",
@@ -2377,7 +2373,7 @@
   {
    "path": "tracks/Myoblast/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "Myoblast track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E120 25-state chromatin states of 12 imputed marks, lifted to GRCh38",
+   "description": "Myoblast track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E120 25-state chromatin states of 12 imputed marks, GRCh38 (coordinates converted from Roadmap's original release)",
    "format": "BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2476,7 +2472,7 @@
   {
    "path": "tracks/Myotube/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "Myotube track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E121 25-state chromatin states of 12 imputed marks, lifted to GRCh38",
+   "description": "Myotube track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E121 25-state chromatin states of 12 imputed marks, GRCh38 (coordinates converted from Roadmap's original release)",
    "format": "BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2549,8 +2545,7 @@
    "md5": "41988bb5b66f202405f3238542288812",
    "date": "2026-10-01",
    "note": "GRCh38",
-   "dictionary": {},
-   "source": "/mnt/10T-backup-mingju/ifar/ENCODE/observed_hg38/ENCFF251FJD.bigWig"
+   "columns": []
   },
   {
    "path": "tracks/Osteoblast/ENCFF718SXV_Osteoblast_H3K4me1_pvalue.bigWig",
@@ -2571,8 +2566,7 @@
    "md5": "39333ba890ab17f48d7a8e209a43e254",
    "date": "2026-10-01",
    "note": "GRCh38",
-   "dictionary": {},
-   "source": "/mnt/10T-backup-mingju/ifar/ENCODE/observed_hg38/ENCFF718SXV.bigWig"
+   "columns": []
   },
   {
    "path": "tracks/Osteoblast/ENCFF836TBC_Osteoblast_H3K4me3_pvalue.bigWig",
@@ -2593,8 +2587,7 @@
    "md5": "cb6ba1defad3d8f09ef5166799325143",
    "date": "2026-10-01",
    "note": "GRCh38",
-   "dictionary": {},
-   "source": "/mnt/10T-backup-mingju/ifar/ENCODE/observed_hg38/ENCFF836TBC.bigWig"
+   "columns": []
   },
   {
    "path": "tracks/Osteoblast/Osteoblast_rep1PE_stranded_genome_plusAll.bw",
@@ -2614,7 +2607,7 @@
   {
    "path": "tracks/Osteoblast/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "Osteoblast track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E129 25-state chromatin states of 12 imputed marks, lifted to GRCh38 (copied from the website server at release)",
+   "description": "Osteoblast track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E129 25-state chromatin states of 12 imputed marks, GRCh38 (coordinates converted from Roadmap's original release) (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2792,8 +2785,7 @@
    "md5": "ad2b8f89174bfe3b6b9d19b16254c035",
    "date": "2018-04-14",
    "note": "GRCh38",
-   "dictionary": {},
-   "source": "/mnt/10T-backup-mingju/ifar/chromHMM/E026_hMSC/signal/E026-H3K27ac.imputed.pval.signal.hg38.bigwig"
+   "columns": []
   },
   {
    "path": "tracks/hMSC/E026-H3K4me1.imputed.pval.signal.hg38.bigwig",
@@ -2814,8 +2806,7 @@
    "md5": "d03b3ab27c67a3747e43e9039e7da243",
    "date": "2018-04-14",
    "note": "GRCh38",
-   "dictionary": {},
-   "source": "/mnt/10T-backup-mingju/ifar/chromHMM/E026_hMSC/signal/E026-H3K4me1.imputed.pval.signal.hg38.bigwig"
+   "columns": []
   },
   {
    "path": "tracks/hMSC/E026-H3K4me3.imputed.pval.signal.hg38.bigwig",
@@ -2836,13 +2827,12 @@
    "md5": "d63fa6e1e2d7a4eb34af6267940930e2",
    "date": "2018-04-14",
    "note": "GRCh38",
-   "dictionary": {},
-   "source": "/mnt/10T-backup-mingju/ifar/chromHMM/E026_hMSC/signal/E026-H3K4me3.imputed.pval.signal.hg38.bigwig"
+   "columns": []
   },
   {
    "path": "tracks/hMSC/chromHMM_E026_25_imputed12marks_hg38lift_dense.bb",
    "category": "Signal tracks",
-   "description": "hMSC track chromHMM_E026_25_imputed12marks_hg38lift_dense.bb, predicted (ChromImpute): Roadmap Epigenomics E026 25-state chromatin states of 12 imputed marks, lifted to GRCh38 (copied from the website server at release)",
+   "description": "hMSC track chromHMM_E026_25_imputed12marks_hg38lift_dense.bb, predicted (ChromImpute): Roadmap Epigenomics E026 25-state chromatin states of 12 imputed marks, GRCh38 (coordinates converted from Roadmap's original release) (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2878,7 +2868,7 @@
   {
    "path": "tracks/hMSC/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "hMSC track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E026 25-state chromatin states of 12 imputed marks, lifted to GRCh38 (copied from the website server at release)",
+   "description": "hMSC track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E026 25-state chromatin states of 12 imputed marks, GRCh38 (coordinates converted from Roadmap's original release) (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",

@@ -369,7 +369,7 @@ router.get("/:id", async (req, res) => {
       linkedGenes(celltype, chr, pos, variantIDs),
       CredibleSetVariant.find(
         { variant_hg38: { $in: variantIDs } },
-        { _id: 0, phenotype_id: 1, locus_id: 1, cs_uid: 1, cs_id: 1, pip: 1, rsid: 1, variant_hg38: 1 }
+        { _id: 0, phenotype_id: 1, locus_id: 1, cs_uid: 1, pip: 1, rsid: 1, variant_hg38: 1 }
       ).sort({ pip: -1 }).lean(),
       loopsIn(celltype, chr, pos - 1, pos),
       VariantGeneCislink.find({ variant_hg38: { $in: variantIDs } }, { _id: 0, __v: 0 }).lean(),

@@ -153,3 +153,6 @@ export const obmarksTitle = (o) => {
         : o.reason === "top2;rank1" ? "the top 2% and the gene's first-ranked element change" : "";
     return `${o.sensitive ? `${MARKS_TEXT}: ${why}. ` : ""}With the osteoblast's measured marks: percentile ${p}, rank ${o.rank} of ${o.n}${o.top2 ? " (in the top 2%)" : " (not in the top 2%)"}.`;
 };
+
+// the number of a credible set within its locus, from its ID <phenotype>|<locus_id>|<n> (the #n of the locus page)
+export const setNumber = (csUid) => String(csUid ?? "").split("|").pop();

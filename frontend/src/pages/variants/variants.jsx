@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import IgvVariant from "../../components/IgvVariant";
 import VariantCislink from "./VariantCislink.jsx";
-import { CELLS, BASE_MARKS_TEXT } from "../phenotypes/phenotypeShared";
+import { CELLS, BASE_MARKS_TEXT, setNumber } from "../phenotypes/phenotypeShared";
 import SetChips from "../phenotypes/SetChips.jsx";
 import BaseScore from "../phenotypes/BaseScore.jsx";
 import "./variants.css";
@@ -234,10 +234,10 @@ const Variants = () => {
                   <p key={v.variantID} className="variant-fine-line">
                     <strong>Fine-mapped allele {shortAllele(v.ref)} &gt; {shortAllele(v.alt)}:</strong>{" "}
                     {fineBy[v.variantID].map((cs, i) => (
-                      <span key={`${cs.locus_id}-${cs.cs_id}`}>
+                      <span key={cs.cs_uid}>
                         {i > 0 ? "; " : ""}
                         <Link className="phenotype-link" to={`/loci/${cs.locus_id}?celltype=${celltype}`}>{cs.phenotype_id}</Link>
-                        {" "}<span className="variant-muted">({cs.locus_id}, credible set {cs.cs_id}, PIP {cs.pip.toFixed(2)})</span>
+                        {" "}<span className="variant-muted">({cs.locus_id}, credible set {setNumber(cs.cs_uid)}, PIP {cs.pip.toFixed(2)})</span>
                       </span>
                     ))}
                   </p>
@@ -286,10 +286,10 @@ const Variants = () => {
             <li>
               <strong>Fine-mapping:</strong>{" "}
               {data.credibleSets.length === 0 ? "not in a credible set of the atlas phenotypes." : data.credibleSets.map((c, i) => (
-                <span key={`${c.locus_id}-${c.cs_id}-${c.variant_hg38}`}>
+                <span key={`${c.cs_uid}-${c.variant_hg38}`}>
                   {i > 0 ? "; " : ""}
                   <Link className="phenotype-link" to={`/loci/${c.locus_id}?celltype=${celltype}`}>{c.locus_id}</Link>{" "}
-                  <span className="variant-muted">({c.phenotype_id}, credible set {c.cs_id}, PIP {c.pip.toFixed(2)}<SetChips set={c} />)</span>
+                  <span className="variant-muted">({c.phenotype_id}, credible set {setNumber(c.cs_uid)}, PIP {c.pip.toFixed(2)}<SetChips set={c} />)</span>
                 </span>
               ))}
             </li>

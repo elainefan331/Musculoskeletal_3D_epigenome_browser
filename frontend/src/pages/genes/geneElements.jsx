@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Pagination from "../../components/Pagination/Pagination";
 import MarksDiamond from "../phenotypes/MarksDiamond.jsx";
-import { MARKS_TEXT } from "../phenotypes/phenotypeShared.js";
+import { MARKS_TEXT, setNumber } from "../phenotypes/phenotypeShared.js";
 
 const CLASSES = [
     { key: "promoter", label: "Promoter" },
@@ -143,10 +143,10 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
                                         <td>{e.extended_rank_in_gene === undefined ? "" : <>{e.extended_rank_in_gene} <span className="gene-elements-muted">of {e.n_elements_of_gene}</span></>}</td>
                                         <td>
                                             {(e.variants || []).map((v, i) => (
-                                                <span key={`${v.variant_hg38}-${v.locus_id}-${v.cs_id}`}>
+                                                <span key={`${v.variant_hg38}-${v.cs_uid}`}>
                                                     {i > 0 ? "; " : ""}
                                                     <Link className="phenotype-link" to={`/loci/${v.locus_id}?celltype=${celltype}`}
-                                                        title={`${v.phenotype_id}, credible set ${v.cs_id}, PIP ${v.pip.toFixed(2)}`}>
+                                                        title={`${v.phenotype_id}, credible set ${setNumber(v.cs_uid)}, PIP ${v.pip.toFixed(2)}`}>
                                                         {v.rsid || v.variant_hg38}
                                                     </Link>{" "}
                                                     <span className="gene-elements-muted">({v.phenotype_id}, PIP {v.pip.toFixed(2)})</span>
