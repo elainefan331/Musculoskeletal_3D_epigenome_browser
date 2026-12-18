@@ -365,9 +365,10 @@ def track_kind(cell, name):
     n = name.lower()
     if "imputed12marks" in n:
         lift = ", GRCh38 (coordinates converted from Roadmap's original release)" if "hg38lift" in n else ""
-        return f"predicted (ChromImpute): Roadmap Epigenomics {ROADMAP[cell]} 25-state chromatin states of 12 imputed marks{lift}"
+        # the wording of the site's track description (frontend/src/components/igvTracks.js)
+        return f"{cell} chromatin states (predicted): Roadmap {ROADMAP[cell]} 25-state segmentation from Roadmap's ChromImpute-imputed marks{lift}"
     if "chromhmm25" in n and "predicted12marks" in n:
-        return "predicted (ChromImpute): 25-state chromatin states of 12 marks predicted by ChromImpute"
+        return f"{cell} chromatin states (predicted): 25-state segmentation (Roadmap's 25-state model) of 12 marks predicted by ChromImpute in this study, GRCh38"
     if ".predicted." in n:
         return "predicted (ChromImpute)"
     if "chromhmm18" in n and "observed6marks" in n:

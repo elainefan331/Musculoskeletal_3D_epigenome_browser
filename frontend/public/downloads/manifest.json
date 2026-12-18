@@ -8,7 +8,7 @@
  "totals": {
   "included": {
    "files": 57,
-   "bytes": 725949523
+   "bytes": 725949731
   },
   "listed": {
    "files": 172,
@@ -163,7 +163,7 @@
    "third_party": [],
    "status": "included",
    "size": 2538844,
-   "md5": "87f480541d158140235ab76bdd6b6c6c",
+   "md5": "9881053674bd74bde24b619ec3f6af86",
    "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -253,7 +253,7 @@
    "third_party": [],
    "status": "included",
    "size": 2284824,
-   "md5": "acdf09e79f64cd19322bb68fa091047b",
+   "md5": "d73543675f7977e1aea34179d95dc55c",
    "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -343,7 +343,7 @@
    "third_party": [],
    "status": "included",
    "size": 3188584,
-   "md5": "2135755f529bd779293e10ef026ec8b5",
+   "md5": "35898faeccbb7e43a91282a08c501595",
    "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -433,7 +433,7 @@
    "third_party": [],
    "status": "included",
    "size": 1838717,
-   "md5": "489dcfb8ece02967ea47e36a23d8e36e",
+   "md5": "cd51489dcc857f5352121566f4db4e23",
    "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -523,7 +523,7 @@
    "third_party": [],
    "status": "included",
    "size": 4230727,
-   "md5": "de89865abb5ce06b120731efd5b727d3",
+   "md5": "8a833d352ff3dee28fa7d191acfc7754",
    "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -586,7 +586,7 @@
    ],
    "status": "included",
    "size": 23002156,
-   "md5": "5b1b2cb53056c51e6ca17e4c71f33686",
+   "md5": "8288de5215735beb2188deb115c15860",
    "date": "2026-12-18",
    "columns": [
     "variant_id",
@@ -613,7 +613,7 @@
    ],
    "status": "included",
    "size": 23066554,
-   "md5": "eccea7a377219414f12e30763ad2a239",
+   "md5": "828cd8e106a40a55494ad03c3044128e",
    "date": "2026-12-18",
    "columns": [
     "variant_id",
@@ -640,7 +640,7 @@
    ],
    "status": "included",
    "size": 23090960,
-   "md5": "fdce6f17eb8c39d45a478012c964d3a3",
+   "md5": "07846ca1e3db8f8c9e7a14b73e90e12f",
    "date": "2026-12-18",
    "columns": [
     "variant_id",
@@ -667,7 +667,7 @@
    ],
    "status": "included",
    "size": 23044982,
-   "md5": "3a7180cf9661875272f938c41bd81895",
+   "md5": "20132bb3fe053fcceb9764f54cf537ef",
    "date": "2026-12-18",
    "columns": [
     "variant_id",
@@ -694,7 +694,7 @@
    ],
    "status": "included",
    "size": 23105574,
-   "md5": "823dec1aa8cd6648b372c334055c289b",
+   "md5": "9dfa8ef8ef690c0988cf1b05398eeafe",
    "date": "2026-12-18",
    "columns": [
     "variant_id",
@@ -1007,8 +1007,8 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 55958,
-   "md5": "1c7a5fd1a20498d5fad2255f5f0ac3fc",
+   "size": 56166,
+   "md5": "d6b1866df992d4f45c1aaa58c59ff10e",
    "date": "2026-12-18",
    "columns": []
   },
@@ -1598,7 +1598,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_ChromHMM25.predicted12marks.hg38.bb",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track human_osteocyte_ChromHMM25.predicted12marks.hg38.bb, predicted (ChromImpute): 25-state chromatin states of 12 marks predicted by ChromImpute",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_ChromHMM25.predicted12marks.hg38.bb, Osteocyte chromatin states (predicted): 25-state segmentation (Roadmap's 25-state model) of 12 marks predicted by ChromImpute in this study, GRCh38",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -2036,7 +2036,7 @@
    ],
    "status": "included",
    "size": 3153182,
-   "md5": "367947e6b908c18c637900538d165d4a",
+   "md5": "d3915f2f30cee1cf077a97abbe907f8d",
    "date": "2026-12-18",
    "columns": [
     "phenotype_id",
@@ -2087,7 +2087,7 @@
    ],
    "status": "included",
    "size": 17895539,
-   "md5": "e18e00e8a0327799ac09c638d177d907",
+   "md5": "e54f75f9f68788186ea5c3a8a784c629",
    "date": "2026-12-18",
    "columns": [
     "phenotype_id",
@@ -2184,7 +2184,7 @@
    ],
    "status": "included",
    "size": 3226965,
-   "md5": "40ef24bf4f098a06c0f0cca3dd5d6916",
+   "md5": "fe50f93b1ab1df824bdd5b9a40d5ff79",
    "date": "2026-12-18",
    "note": "Credible sets: eBMD from the UK Biobank fine-mapping release 1.1 (Kanai et al. 2021; Weissbrod et al. 2020); the other phenotypes fine-mapped by the atlas with SuSiE-RSS and UK Biobank LD. Cite also the original GWAS of each phenotype (phenotypes.tsv) and the Musculoskeletal Knowledge Portal (mskkp.org) for the phenotype list.",
    "columns": [
@@ -2373,7 +2373,7 @@
   {
    "path": "tracks/Myoblast/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "Myoblast track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E120 25-state chromatin states of 12 imputed marks, GRCh38 (coordinates converted from Roadmap's original release)",
+   "description": "Myoblast track imputed12marks_hg38lift_dense.bed, Myoblast chromatin states (predicted): Roadmap E120 25-state segmentation from Roadmap's ChromImpute-imputed marks, GRCh38 (coordinates converted from Roadmap's original release)",
    "format": "BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2472,7 +2472,7 @@
   {
    "path": "tracks/Myotube/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "Myotube track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E121 25-state chromatin states of 12 imputed marks, GRCh38 (coordinates converted from Roadmap's original release)",
+   "description": "Myotube track imputed12marks_hg38lift_dense.bed, Myotube chromatin states (predicted): Roadmap E121 25-state segmentation from Roadmap's ChromImpute-imputed marks, GRCh38 (coordinates converted from Roadmap's original release)",
    "format": "BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2607,7 +2607,7 @@
   {
    "path": "tracks/Osteoblast/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "Osteoblast track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E129 25-state chromatin states of 12 imputed marks, GRCh38 (coordinates converted from Roadmap's original release) (copied from the website server at release)",
+   "description": "Osteoblast track imputed12marks_hg38lift_dense.bed, Osteoblast chromatin states (predicted): Roadmap E129 25-state segmentation from Roadmap's ChromImpute-imputed marks, GRCh38 (coordinates converted from Roadmap's original release) (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2649,7 +2649,7 @@
   {
    "path": "tracks/Osteocyte/ChromHMM25_predicted12marks_dense.bed",
    "category": "Signal tracks",
-   "description": "Osteocyte track ChromHMM25_predicted12marks_dense.bed, predicted (ChromImpute): 25-state chromatin states of 12 marks predicted by ChromImpute",
+   "description": "Osteocyte track ChromHMM25_predicted12marks_dense.bed, Osteocyte chromatin states (predicted): 25-state segmentation (Roadmap's 25-state model) of 12 marks predicted by ChromImpute in this study, GRCh38",
    "format": "BED",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
@@ -2832,7 +2832,7 @@
   {
    "path": "tracks/hMSC/chromHMM_E026_25_imputed12marks_hg38lift_dense.bb",
    "category": "Signal tracks",
-   "description": "hMSC track chromHMM_E026_25_imputed12marks_hg38lift_dense.bb, predicted (ChromImpute): Roadmap Epigenomics E026 25-state chromatin states of 12 imputed marks, GRCh38 (coordinates converted from Roadmap's original release) (copied from the website server at release)",
+   "description": "hMSC track chromHMM_E026_25_imputed12marks_hg38lift_dense.bb, hMSC chromatin states (predicted): Roadmap E026 25-state segmentation from Roadmap's ChromImpute-imputed marks, GRCh38 (coordinates converted from Roadmap's original release) (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",
@@ -2868,7 +2868,7 @@
   {
    "path": "tracks/hMSC/imputed12marks_hg38lift_dense.bed",
    "category": "Signal tracks",
-   "description": "hMSC track imputed12marks_hg38lift_dense.bed, predicted (ChromImpute): Roadmap Epigenomics E026 25-state chromatin states of 12 imputed marks, GRCh38 (coordinates converted from Roadmap's original release) (copied from the website server at release)",
+   "description": "hMSC track imputed12marks_hg38lift_dense.bed, hMSC chromatin states (predicted): Roadmap E026 25-state segmentation from Roadmap's ChromImpute-imputed marks, GRCh38 (coordinates converted from Roadmap's original release) (copied from the website server at release)",
    "format": "bigWig / BED",
    "analysis": "website tracks",
    "licence": "Roadmap Epigenomics' terms of use",

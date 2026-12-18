@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import IgvVariant from "../../components/IgvVariant";
+import { statesInfo } from "../../components/igvTracks";
 import VariantCislink from "./VariantCislink.jsx";
 import { CELLS, BASE_MARKS_TEXT, setNumber } from "../phenotypes/phenotypeShared";
 import SetChips from "../phenotypes/SetChips.jsx";
@@ -15,10 +16,6 @@ const na = (value) => value ?? "NA";
 // key of the per-cell annotation fields of a variant (`state`, `element`)
 const FIELD = { hMSC: "hMSC", Osteoblast: "OB", Osteocyte: "OC", Myoblast: "MB", Myotube: "MT" };
 const CLASS_LABEL = { promoter: "Promoter", proximal: "Proximal", distal: "Distal", predicted: "CisLink-predicted link" };
-// chromatin states: Roadmap Epigenomics imputed 25-state models, and for osteocyte-lineage cells the states of this
-// study's ChromImpute predictions
-const STATES_SOURCE = { hMSC: "Roadmap Epigenomics E026", Osteoblast: "Roadmap Epigenomics E129", Myoblast: "Roadmap Epigenomics E120",
-  Myotube: "Roadmap Epigenomics E121", Osteocyte: "predicted for the osteocyte-lineage cells in this study" };
 const fmtPercentile = (p) => (p >= 99.95 ? ">99.9" : p.toFixed(1));
 
 const fmtInt = (x) => Number(x).toLocaleString("en-US");
@@ -196,8 +193,8 @@ const Variants = () => {
                   <li><strong>Region:</strong> {na(v0.region)}{v0.genes || v0.nearest ? <> · <strong>Gene:</strong> {annotatedGenes(v0)}</> : null}
                     {v0.region === "intergenic" || v0.region?.startsWith("upstream") || v0.region?.startsWith("downstream") ? <> · <strong>Distance:</strong> {annotatedDistance(v0)}</> : null}</li>
                   <li>
-                    <strong title={`25-state ChromHMM model of 12 marks predicted by ChromImpute (${STATES_SOURCE[celltype]})`}>
-                      Chromatin state, predicted (ChromImpute):
+                    <strong title={statesInfo(celltype)}>
+                      {cellLabel} chromatin state (predicted):
                     </strong>{" "}{na(v0.state?.[FIELD[celltype]])}
                     {" "}· <strong title={`Open-chromatin region of ${cellLabel} that the variant overlaps (the candidate elements used by CisLink and for the Hi-C interactions)`}>Candidate element:</strong>{" "}
                     {v0.legacy ? "NA" : el ? `chr${g.chr}:${fmtInt(el[0] + 1)}-${fmtInt(el[1])}` : "not in a candidate element"}

@@ -11,7 +11,7 @@ const states = (name, url, description) => ({ name, url, type: "annotation", for
 // description, shown when the track name is clicked (A36, 2026-12-15). The histone marks are the files
 // CisLink-Extended uses for the cell type; DNase-seq is shown where it was measured, but is not a CisLink input.
 const ENCODE = (acc) => `Measured by ENCODE (${acc}).`;
-const ROADMAP_STATES = (e, cells) => `25-state chromatin states (ChromHMM) of 12 marks predicted by ChromImpute, Roadmap Epigenomics ${cells} (Roadmap ${e}), GRCh38 (coordinates converted from Roadmap's original release). Not measured in the atlas's cells.`;
+const ROADMAP_STATES = (e, cells) => `Roadmap ${e} (${cells}) 25-state segmentation (ChromHMM) from Roadmap's ChromImpute-imputed marks, GRCh38 (coordinates converted from Roadmap's original release). Not measured in the atlas's cells.`;
 const SOURCES = {
     hMSC: {
         atac: "ATAC-seq of the atlas's primary MSC, day 1 (this study); the accessibility CisLink uses.",
@@ -33,7 +33,7 @@ const SOURCES = {
     Osteocyte: {
         atac: "Pseudo-bulk of ENCODE single-nucleus ATAC-seq of H9-derived osteocyte-lineage cells (ENCSR146VJA; made by this study); the accessibility CisLink uses.",
         dnase: ENCODE("ENCFF226FAT") + " Not a CisLink input.",
-        states: "25-state chromatin states (ChromHMM) of 12 marks predicted by ChromImpute, this study.",
+        states: "25-state segmentation (ChromHMM, Roadmap's 25-state model) of 12 marks predicted by ChromImpute in this study, GRCh38.",
         marks: {
             H3K27ac: { kind: "observed", info: ENCODE("ENCFF008DGZ") + " The track CisLink-Extended uses." },
             H3K4me1: { kind: "observed", info: ENCODE("ENCFF764AIS") + " The track CisLink-Extended uses." },
@@ -68,7 +68,7 @@ const SIGNAL = (cell, label) => {
     return [
         wig(`${label} ATAC-seq (observed)`, `${BASE}/${cell}/ATAC_seq_${cell}_pvalue.bigwig`, undefined, s.atac),
         ...(s.dnase ? [wig(`${label} DNase (observed; not a CisLink input)`, `${BASE}/${cell}/DNase_seq_${cell}.bigWig`, undefined, s.dnase)] : []),
-        states(`${label} chromatin states (predicted)`, `${BASE}/${cell}/${STATES_FILE[cell] || "imputed12marks_hg38lift_dense.bed"}`, s.states),
+        states(statesName(label), `${BASE}/${cell}/${STATES_FILE[cell] || "imputed12marks_hg38lift_dense.bed"}`, s.states),
         ...Object.entries(s.marks).map(([m, x]) => wig(`${label} ${m} (${x.kind})`,
             `${BASE}/${cell}/${x.file || `${m}_${cell}_pvalue.bigWig`}`, MARK_COLOR[m], x.info)),
     ];
@@ -121,3 +121,8 @@ export const loopTrack = (loops, label) => ({
         value: l.observed, name: `loop, ${l.resolution / 1000}-kb anchors, ${l.observed} contacts`,
     })).sort((a, b) => a.start - b.start),
 });
+
+// the chromatin-state track of a cell type: its name and its source, the same wherever chromatin states are labelled
+// (genome views, variant page)
+export const statesName = (label) => `${label} chromatin states (predicted)`;
+export const statesInfo = (cell) => SOURCES[cell]?.states;

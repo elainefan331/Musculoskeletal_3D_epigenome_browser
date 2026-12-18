@@ -17,7 +17,7 @@ const IgvLocus = ({ chrom, start, end, span, variants, genes, cell }) => {
             chr: `chr${chrom}`,
             start: v.pos38 - 1,
             end: v.pos38,
-            name: `${v.rsid} PIP ${v.pip.toFixed(3)}`,
+            name: `${v.rsid} · credible set ${String(v.cs_uid).split("|").pop()} · PIP ${v.pip.toFixed(3)}`,
             color: `rgba(150, 50, 184, ${Math.max(0.15, v.pip)})`,
         }));
         const arcs = genes

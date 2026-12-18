@@ -107,7 +107,8 @@ const loci = (await readTsv("loci.tsv")).map((l) => normalised(l, "lead_variant_
     // the locus lead's own -log10 p (lead_log_pvalue, written by the export; the locus lead is the lowest-p variant of the
     // plotted summary statistics). Older exports without it: the largest -log10 p in the locus
     top_log_pvalue: typeof l.lead_log_pvalue === "number" ? l.lead_log_pvalue : topLogP[l.locus_id] ?? null,
-    credible_sets: (setsByLocus[l.locus_id] || []).sort((a, b) => b.max_pip - a.max_pip),
+    // in the order of their number, the n of <phenotype>|<locus_id>|<n> (older exports: largest PIP first)
+    credible_sets: (setsByLocus[l.locus_id] || []).sort((a, b) => (Number(String(a.cs_uid).split("|").pop()) - Number(String(b.cs_uid).split("|").pop())) || b.max_pip - a.max_pip),
 }));
 const variants = variantRows
     .map((v) => normalised(normalised(v, "variant_hg38", "credible_sets.tsv"), "pos38", "credible_sets.tsv"))
