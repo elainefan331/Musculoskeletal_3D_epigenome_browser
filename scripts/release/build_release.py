@@ -130,6 +130,19 @@ MODEL_CARD_SERVED = "osteocyte_lineage_model_card.md"  # served by the website b
 RETIRED_COLUMNS = {"capped", "capped_gt1000", "method", "ld_source"}
 
 
+# Which credible-set variants must have CisLink scores (coverage rule; the wording follows analyses/A35: the variants that
+# enter the gene ranking). Variants of large ABF sets below the PIP threshold may be unscored.
+SCORE_RULE_SHORT = "enter the gene ranking (PIP above 0.1, or every variant of a set with none above 0.1)"
+SCORE_RULE = ("Every variant of a Tier 1 set is scored. In Tier 2, every variant that enters the gene ranking is scored (PIP "
+              "above 0.1, or every variant of a set with none above 0.1); other variants of the large ABF sets are not.")
+
+
+def must_be_scored(cs):
+    """Boolean per row of credible_sets: Tier 1 rows, rows with PIP > 0.1, and rows of a set whose largest PIP is at most 0.1."""
+    top = cs.groupby("cs_uid").pip.transform("max")
+    return (cs.tier == "1") | (cs.pip > 0.1) | (top <= 0.1)
+
+
 def stack(frames, dictionary):
     """Rows of several exports (read as text, so values are written as exported) in one table: the union of their
     columns, empty where an export lacks one; retired columns dropped; booleans written True/False. Every column must be
@@ -561,22 +574,33 @@ class Release:
             for c in CELLS:
                 self.add(f"cislink_credible_sets/{c}.variant_gene_scores.tsv.gz", "CisLink", f"CisLink scores of credible-set variants, {c}", "TSV (gzip)", "A8", D["cislink_cs"], status="pending", note="waits for the normalised exports")
             return
-        # one file for both tiers (user decision 2026-12-18): the atlas-wide scores of every credible-set variant, kept
-        # for the variants of the released credible sets, with `tiers` recomputed from them
-        rel_cs = pd.read_csv(self.root / "phenotypes/credible_sets.tsv.gz", sep="\t", usecols=["phenotype_id", "variant_hg38_norm"], dtype=str)
+        # one file for both tiers (user decision 2026-12-18): the atlas-wide scores of credible-set variants, kept for the
+        # variants of the released credible sets, with `tiers` recomputed from them. Not every variant of the large ABF
+        # sets is scored; the build fails only if a variant that SCORE_RULE says must be scored is missing, and the
+        # file's note states the coverage per tier.
+        cols = ["phenotype_id", "cs_uid", "variant_hg38_norm", "pip"]
+        rel_cs = pd.read_csv(self.root / "phenotypes/credible_sets.tsv.gz", sep="\t", usecols=cols, dtype={c: str for c in cols[:3]})
         tier = pd.read_csv(self.root / "phenotypes/phenotypes.tsv", sep="\t", usecols=["phenotype_id", "tier"], dtype=str).set_index("phenotype_id").tier
-        vt = rel_cs.assign(tier=rel_cs.phenotype_id.map(tier)).groupby("variant_hg38_norm").tier.agg(lambda t: ";".join(sorted(set(t))))
+        rel_cs["tier"] = rel_cs.phenotype_id.map(tier)
+        rel_cs["required"] = must_be_scored(rel_cs)
+        vt = rel_cs.groupby("variant_hg38_norm").tier.agg(lambda t: ";".join(sorted(set(t))))
         x = pd.read_csv(ps / "variant_gene_scores.tsv.gz", sep="\t", dtype=str, keep_default_na=False)
         x = x[x.variant_hg38.isin(vt.index)].copy()
-        missing = set(vt.index) - set(x.variant_hg38)
+        scored = set(x.variant_hg38)
+        missing = sorted(set(rel_cs.variant_hg38_norm[rel_cs.required]) - scored)
         if missing:
-            raise SystemExit(f"variant_gene_scores.tsv.gz lacks {len(missing)} released credible-set variants, e.g. {sorted(missing)[:3]}")
+            raise SystemExit(f"variant_gene_scores.tsv.gz lacks {len(missing)} credible-set variants that {SCORE_RULE_SHORT}, e.g. {missing[:3]}")
+        cov = []
+        for t, g in rel_cs.groupby("tier"):
+            v = set(g.variant_hg38_norm); req = set(g.variant_hg38_norm[g.required])
+            cov.append(f"Tier {t}: {len(v & scored):,} of {len(v):,} credible-set variants scored, among them all {len(req):,} that {SCORE_RULE_SHORT}")
         x["tiers"] = x.variant_hg38.map(vt)
         x = stack([x], D["cislink_cs"])
+        note = SCORE_RULE + " " + "; ".join(cov) + "."
         rel = "cislink_credible_sets/variant_gene_scores.tsv.gz"
         write_tsv(x, self.root / rel)
         self.add(rel, "CisLink", "CisLink-Base and CisLink-Extended scores of every credible-set variant (both tiers) for every protein-coding "
-                 f"gene within 1 Mb, in the five cell types. {OSTEOCYTE_NOTE}", "TSV (gzip)", "A8, A35 (CisLink v1.5.0)", D["cislink_cs"])
+                 f"gene within 1 Mb, in the five cell types. {OSTEOCYTE_NOTE}", "TSV (gzip)", "A8, A35 (CisLink v1.5.0)", D["cislink_cs"], note=note)
 
     # -- Hi-C layers ------------------------------------------------------------------------------------------
     def hic_tables(self):
