@@ -132,15 +132,17 @@ RETIRED_COLUMNS = {"capped", "capped_gt1000", "method", "ld_source"}
 
 # Which credible-set variants must have CisLink scores (coverage rule; the wording follows analyses/A35: the variants that
 # enter the gene ranking). Variants of large ABF sets below the PIP threshold may be unscored.
-SCORE_RULE_SHORT = "enter the gene ranking (PIP above 0.1, or every variant of a set with none above 0.1)"
-SCORE_RULE = ("Every variant of a Tier 1 set is scored. In Tier 2, every variant that enters the gene ranking is scored (PIP "
-              "above 0.1, or every variant of a set with none above 0.1); other variants of the large ABF sets are not.")
+SCORE_RULE_SHORT = "enter the gene ranking of a ranked set (PIP above 0.1, or every variant of a set with none above 0.1)"
+SCORE_RULE = ("Every variant of a Tier 1 set is scored. In Tier 2, the variants that enter the gene ranking of a ranked set are "
+              "scored (PIP above 0.1, or every variant of a set with none above 0.1; sets of low purity are not ranked); the "
+              "other variants of the large ABF sets are not.")
 
 
 def must_be_scored(cs):
-    """Boolean per row of credible_sets: Tier 1 rows, rows with PIP > 0.1, and rows of a set whose largest PIP is at most 0.1."""
+    """Boolean per row of credible_sets: Tier 1 rows; Tier 2 rows of a ranked set (purity_status not low) that enter the gene
+    ranking (PIP > 0.1, or every row of a set whose largest PIP is at most 0.1)."""
     top = cs.groupby("cs_uid").pip.transform("max")
-    return (cs.tier == "1") | (cs.pip > 0.1) | (top <= 0.1)
+    return (cs.tier == "1") | ((cs.purity_status != "low") & ((cs.pip > 0.1) | (top <= 0.1)))
 
 
 def stack(frames, dictionary):
@@ -578,10 +580,13 @@ class Release:
         # variants of the released credible sets, with `tiers` recomputed from them. Not every variant of the large ABF
         # sets is scored; the build fails only if a variant that SCORE_RULE says must be scored is missing, and the
         # file's note states the coverage per tier.
-        cols = ["phenotype_id", "cs_uid", "variant_hg38_norm", "pip"]
-        rel_cs = pd.read_csv(self.root / "phenotypes/credible_sets.tsv.gz", sep="\t", usecols=cols, dtype={c: str for c in cols[:3]})
+        cols = ["phenotype_id", "cs_uid", "variant_hg38_norm", "purity_status", "pip"]
+        rel_cs = pd.read_csv(self.root / "phenotypes/credible_sets.tsv.gz", sep="\t", usecols=cols, dtype={c: str for c in cols[:4]}, keep_default_na=False)
         tier = pd.read_csv(self.root / "phenotypes/phenotypes.tsv", sep="\t", usecols=["phenotype_id", "tier"], dtype=str).set_index("phenotype_id").tier
         rel_cs["tier"] = rel_cs.phenotype_id.map(tier)
+        rel_cs["pip"] = pd.to_numeric(rel_cs.pip, errors="coerce")
+        # a variant without a normalised ID (an unresolved multi-allelic PICS lead, norm_status lead_not_in_panel) cannot be scored
+        rel_cs = rel_cs[rel_cs.variant_hg38_norm != ""]
         rel_cs["required"] = must_be_scored(rel_cs)
         vt = rel_cs.groupby("variant_hg38_norm").tier.agg(lambda t: ";".join(sorted(set(t))))
         x = pd.read_csv(ps / "variant_gene_scores.tsv.gz", sep="\t", dtype=str, keep_default_na=False)
