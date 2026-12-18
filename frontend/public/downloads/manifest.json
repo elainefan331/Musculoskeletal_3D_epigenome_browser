@@ -8,7 +8,7 @@
  "totals": {
   "included": {
    "files": 57,
-   "bytes": 725949731
+   "bytes": 725949196
   },
   "listed": {
    "files": 172,
@@ -162,8 +162,8 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 2538844,
-   "md5": "9881053674bd74bde24b619ec3f6af86",
+   "size": 2538803,
+   "md5": "43ffce56e84d28e4d741a31c5be14e50",
    "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -252,8 +252,8 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 2284824,
-   "md5": "d73543675f7977e1aea34179d95dc55c",
+   "size": 2284784,
+   "md5": "e81ab091ce14258b479bea9ca29a9342",
    "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -342,8 +342,8 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 3188584,
-   "md5": "35898faeccbb7e43a91282a08c501595",
+   "size": 3188541,
+   "md5": "ffc659440c63498b5e79c6a2523012e6",
    "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -432,8 +432,8 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 1838717,
-   "md5": "cd51489dcc857f5352121566f4db4e23",
+   "size": 1838674,
+   "md5": "b574a848b91156c665593414aad34608",
    "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -522,8 +522,8 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 4230727,
-   "md5": "8a833d352ff3dee28fa7d191acfc7754",
+   "size": 4230690,
+   "md5": "8535025641428f1a1c1b21bf1076d191",
    "date": "2026-12-18",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
@@ -585,8 +585,8 @@
     }
    ],
    "status": "included",
-   "size": 23002156,
-   "md5": "8288de5215735beb2188deb115c15860",
+   "size": 23002109,
+   "md5": "659591e20bc5bbd636661bc6ada3f112",
    "date": "2026-12-18",
    "columns": [
     "variant_id",
@@ -612,8 +612,8 @@
     }
    ],
    "status": "included",
-   "size": 23066554,
-   "md5": "828cd8e106a40a55494ad03c3044128e",
+   "size": 23066509,
+   "md5": "c19833b231f4a1a7d63451fa76aaaa4c",
    "date": "2026-12-18",
    "columns": [
     "variant_id",
@@ -639,8 +639,8 @@
     }
    ],
    "status": "included",
-   "size": 23090960,
-   "md5": "07846ca1e3db8f8c9e7a14b73e90e12f",
+   "size": 23090912,
+   "md5": "4468830f4e301a24ad6a2f00bb915cf9",
    "date": "2026-12-18",
    "columns": [
     "variant_id",
@@ -666,8 +666,8 @@
     }
    ],
    "status": "included",
-   "size": 23044982,
-   "md5": "20132bb3fe053fcceb9764f54cf537ef",
+   "size": 23044934,
+   "md5": "3276b628d8352f2040ef0404eafb61e4",
    "date": "2026-12-18",
    "columns": [
     "variant_id",
@@ -693,8 +693,8 @@
     }
    ],
    "status": "included",
-   "size": 23105574,
-   "md5": "9dfa8ef8ef690c0988cf1b05398eeafe",
+   "size": 23105532,
+   "md5": "ba9ec9fb9163fe10fed2aa7c91ea57a4",
    "date": "2026-12-18",
    "columns": [
     "variant_id",
@@ -2035,8 +2035,8 @@
     }
    ],
    "status": "included",
-   "size": 3153182,
-   "md5": "d3915f2f30cee1cf077a97abbe907f8d",
+   "size": 3153149,
+   "md5": "927030aae56126d17553300f05fb6596",
    "date": "2026-12-18",
    "columns": [
     "phenotype_id",
@@ -2086,8 +2086,8 @@
     }
    ],
    "status": "included",
-   "size": 17895539,
-   "md5": "e54f75f9f68788186ea5c3a8a784c629",
+   "size": 17895502,
+   "md5": "bf4dca89e62b38ba6b888d064b9c63b4",
    "date": "2026-12-18",
    "columns": [
     "phenotype_id",
@@ -2183,8 +2183,8 @@
     }
    ],
    "status": "included",
-   "size": 3226965,
-   "md5": "fe50f93b1ab1df824bdd5b9a40d5ff79",
+   "size": 3226934,
+   "md5": "50cfe5eac382b3f976fab304b4a46e58",
    "date": "2026-12-18",
    "note": "Credible sets: eBMD from the UK Biobank fine-mapping release 1.1 (Kanai et al. 2021; Weissbrod et al. 2020); the other phenotypes fine-mapped by the atlas with SuSiE-RSS and UK Biobank LD. Cite also the original GWAS of each phenotype (phenotypes.tsv) and the Musculoskeletal Knowledge Portal (mskkp.org) for the phenotype list.",
    "columns": [
