@@ -744,7 +744,18 @@ class Release:
             self.entries[rel].update(available_now=True, url=f"/downloads/{MODEL_CARD_SERVED}")
             self.entries_file.write_text(json.dumps(self.entries, indent=1))
         (r / "LICENSE").write_text(LICENSE_TEXT.format(version=self.version))
-        (r / "CHANGELOG.md").write_text(f"# Changelog\n\n## v{self.version} ({today}, draft)\n\nFirst release, accompanying the atlas paper. [TBD: release date at submission]\n")
+        (r / "CHANGELOG.md").write_text("\n".join([
+            "# Changelog", "", f"## v{self.version} ({today}, draft)", "",
+            "First release, accompanying the atlas paper. [TBD: release date at submission]", "",
+            "Changes to the draft listed on the website before this release:", "",
+            "- Phenotype tables (phenotypes/) hold both tiers: the Tier 1 phenotypes, fracture and grip strength, and the Tier 2 "
+            "GWAS Catalog traits; every credible set carries its fine-mapping method, confidence level, flags and purity.",
+            "- cislink_credible_sets/: one file for both tiers (variant_gene_scores.tsv.gz, with the osteoblast-marks score for "
+            "osteocyte-lineage cells) replaces the five per-cell files.",
+            "- Values in the phenotype tables are written exactly as the exports hold them; earlier drafts rounded numbers to "
+            "6 significant figures.",
+            "- Columns retired with the purity rule (capped, capped_gt1000) and duplicates of the fm_* fields (method, ld_source) "
+            "are not released.", ""]))
         own = (LICENCE, "MSK 3D Epigenome Atlas [atlas paper]")
         T = {k: v["terms"] for k, v in THIRD_PARTY.items()}
         src = pd.DataFrame([
