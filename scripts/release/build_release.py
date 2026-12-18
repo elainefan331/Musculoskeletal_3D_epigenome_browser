@@ -400,7 +400,13 @@ def md5(path, block=1 << 24):
 def write_tsv(df, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
-    df.to_csv(tmp, sep="\t", index=False, compression="gzip" if path.suffix == ".gz" else None, float_format="%.6g")
+    if path.suffix == ".gz":
+        # gzip with a fixed header (mtime 0, no file name), so the same content gives the same bytes and md5 on every
+        # build (user decision 2026-12-18, byte-reproducible outputs; the convention of the A35 exports)
+        with open(tmp, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as gz:
+            gz.write(df.to_csv(sep="\t", index=False, float_format="%.6g").encode())
+    else:
+        df.to_csv(tmp, sep="\t", index=False, float_format="%.6g")
     os.replace(tmp, path)
 
 
