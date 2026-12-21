@@ -9,6 +9,15 @@ export const CELLS = [
     { key: "myotube", label: "Myotube", igv: "Myotube" },
 ];
 
+// the cell type of a ?celltype= value: the identifier (CELLS igv, any case), or an alias of the display name
+// (Osteocyte-lineage, OCL; user decision 2026-12-21; the backend accepts the same aliases)
+const CELL_ALIASES = { "osteocyte-lineage": "Osteocyte", "osteocyte lineage": "Osteocyte", ocl: "Osteocyte" };
+export const canonicalCell = (v) => {
+    if (!v) return v;
+    const k = String(v).trim().toLowerCase();
+    return CELL_ALIASES[k] ?? CELLS.find((c) => c.igv.toLowerCase() === k)?.igv ?? v;
+};
+
 // CisLink recall-based thresholds (CisLink v1.5; Supplementary Information, Thresholds): the scores at which
 // cross-validated predictions for the K562 training pairs reach 70% recall (bold) and 50% recall (★). Each model has
 // its own; values are never compared across the two models.

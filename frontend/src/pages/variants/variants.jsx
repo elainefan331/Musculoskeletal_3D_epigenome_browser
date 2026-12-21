@@ -3,7 +3,7 @@ import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import IgvVariant from "../../components/IgvVariant";
 import { statesInfo } from "../../components/igvTracks";
 import VariantCislink from "./VariantCislink.jsx";
-import { CELLS, BASE_MARKS_TEXT, setNumber } from "../phenotypes/phenotypeShared";
+import { CELLS, BASE_MARKS_TEXT, setNumber, canonicalCell } from "../phenotypes/phenotypeShared";
 import SetChips from "../phenotypes/SetChips.jsx";
 import BaseScore from "../phenotypes/BaseScore.jsx";
 import "./variants.css";
@@ -88,7 +88,7 @@ const Variants = () => {
   const [notFound, setNotFound] = useState(false);
   const [showallele, setShowallele] = useState(null);
   const queryParams = new URLSearchParams(location.search);
-  const celltype = queryParams.get("celltype");
+  const celltype = canonicalCell(queryParams.get("celltype"));
   const cellLabel = CELLS.find((c) => c.igv === celltype)?.label || celltype;
 
   useEffect(() => {

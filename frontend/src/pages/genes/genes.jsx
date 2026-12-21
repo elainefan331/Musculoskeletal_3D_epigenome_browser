@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import IgvGene from "../../components/IgvGene";
 import GeneLoci from "./geneLoci";
 import GeneElements from "./geneElements";
-import { CELLS } from "../phenotypes/phenotypeShared";
+import { CELLS, canonicalCell } from "../phenotypes/phenotypeShared";
 import "./genes.css";
 import "../phenotypes/phenotypes.css";
 // pagination
@@ -16,7 +16,7 @@ const Genes = () => {
   const { Id } = useParams();
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
-  const celltype = queryParams.get("celltype");
+  const celltype = canonicalCell(queryParams.get("celltype"));
   const navigate = useNavigate();
   const cellLabel = CELLS.find((c) => c.igv === celltype)?.label || celltype;
   const [genedata, setGenedata] = useState(null);

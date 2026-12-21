@@ -6,7 +6,7 @@ import { CELLS, scoreColor, textColor, notRanked, RANK_COMBINED, RANK_PIP, BASE_
 import VariantLink from "./VariantLink.jsx";
 import SetChips from "./SetChips.jsx";
 import BaseScore from "./BaseScore.jsx";
-import { EXT_T70, EXT_T50 } from "./phenotypeShared.js";
+import { EXT_T70, EXT_T50, canonicalCell } from "./phenotypeShared.js";
 import "./phenotypes.css";
 
 // CisLink-Extended of a gene in one cell, under its CisLink-Base score (A36 decision 4): E (bold) at Extended's
@@ -49,7 +49,7 @@ const Locus = () => {
     const [plotTracks, setPlotTracks] = useState(null);
     const [error, setError] = useState("");
     const [csFilter, setCsFilter] = useState("all");
-    const cellParam = CELLS.find((c) => c.igv.toLowerCase() === (params.get("celltype") || "").toLowerCase())?.key;
+    const cellParam = CELLS.find((c) => c.igv === canonicalCell(params.get("celltype") || ""))?.key;
     const [cellKey, setCellKey] = useState(cellParam || "osteoblast");
     const [sortKey, setSortKey] = useState("rank");
     const [openSets, setOpenSets] = useState({});
