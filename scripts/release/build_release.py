@@ -130,6 +130,12 @@ MODEL_CARD_SERVED = "osteocyte_lineage_model_card.md"  # served by the website b
 RETIRED_COLUMNS = {"capped", "capped_gt1000", "method", "ld_source"}
 
 
+def display_cells(text):
+    """Cell-type display names in descriptions (user decision 2026-12-21): "Osteocyte" -> "Osteocyte-lineage". File names
+    (Osteocyte.*, *_Osteocyte_*) and the identifier note ("Osteocyte = osteocyte-lineage cells") are kept."""
+    return re.sub(r"(?<![\w/.-])Osteocyte(?![\w/.-]| = )", "Osteocyte-lineage", text)
+
+
 def stack(frames, dictionary):
     """Rows of several exports (read as text, so values are written as exported) in one table: the union of their
     columns, empty where an export lacks one; retired columns dropped; booleans written True/False. Every column must be
@@ -493,6 +499,7 @@ class Release:
 
     def add(self, rel, category, description, fmt, analysis, dictionary, status="included", source=None, date=None, note=None, size=None, md5sum=None):
         licence, third_party = file_terms(rel)
+        description = display_cells(description)
         e = dict(path=rel, category=category, description=description, format=fmt, analysis=analysis, licence=licence,
                  third_party=third_party, status=status, dictionary=dictionary)
         p = self.root / rel

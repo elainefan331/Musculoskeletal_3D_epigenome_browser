@@ -11,6 +11,7 @@ import geneModel from "./models/gene.js";
 import path from "path";
 import { dirname } from "path";
 import { fileURLToPath } from "url";
+import { cellAliases } from "./models/cellAlias.js";
 // import https from 'https';
 // import http from 'http';
 // import fs from 'fs';
@@ -19,6 +20,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const app = express();
+
+// cell-type aliases (Osteocyte-lineage, OCL -> Osteocyte) for every route below
+app.use(cellAliases);
 
 // Public read-only API: open CORS and its own rate limit, so it is mounted before the site's CORS settings
 app.use("/v1", v1Router);

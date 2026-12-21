@@ -3,6 +3,11 @@
 The same list is published in the OpenAPI document (`x-changelog`, written by `build_openapi.py`) and shown on the
 API page.
 
+## 2026-12-21: Cell-type aliases
+
+- `cell` also accepts `Osteocyte-lineage` and `OCL` (any case) for `Osteocyte`; answers use `Osteocyte` as before.
+- The display name of `Osteocyte` is "Osteocyte-lineage cells" (see `/v1/cells`); no value or field changes.
+
 ## 2026-12-18: GRCh38 only
 
 - Every coordinate and identifier is GRCh38 or build-independent.

@@ -271,7 +271,7 @@ Plan fixed before any result (2026-10-26); results judged under that plan (2026-
 ### 6.2 CisLink on the hFOB CRISPRi BMD screen (2026-10-26 to 10-29)
 
 CisLink-E2G and -V2G on the variants of the hFOB CRISPRi screen (Conery 2025), osteocyte-lineage inputs against the
-osteoblast. Bootstrap over variants, B = 2000. Osteocyte runs used the mergedOC v2 Hi-C at 5 kb SCALE. CisLink
+osteoblast. Bootstrap over variants, B = 2000. Osteocyte-lineage runs used the mergedOC v2 Hi-C at 5 kb SCALE. CisLink
 version: the runs used an editable install of CisLink; on 27–29 October it was v1.3.1 plus documentation and CI
 commits only, and the osteoblast run of 26 October used a commit that differs from v1.3.1 only in the
 reference-download pointer. Uncommitted local changes at that time cannot be excluded; the atlas itself uses v1.5.0.
@@ -281,9 +281,9 @@ reference-download pointer. Uncommitted local changes at that time cannot be exc
 | run | AUPRC (95% CI) | vs osteoblast | vs ens075 |
 |---|---|---|---|
 | osteoblast | 0.636 (0.435–0.841) | | |
-| osteocyte, ChromImpute marks (released) | 0.522 (0.330–0.758) | −0.114 (−0.177, −0.033) | +0.003 (−0.003, +0.015) |
-| osteocyte, ens075 marks | 0.519 (0.328–0.753) | −0.117 (−0.181, −0.035) | |
-| osteocyte, osteoblast's measured marks in place of the 5 | 0.510 (0.304–0.745) | −0.126 (−0.212, −0.031) | −0.009 (−0.064, +0.047) |
+| osteocyte-lineage, ChromImpute marks (released) | 0.522 (0.330–0.758) | −0.114 (−0.177, −0.033) | +0.003 (−0.003, +0.015) |
+| osteocyte-lineage, ens075 marks | 0.519 (0.328–0.753) | −0.117 (−0.181, −0.035) | |
+| osteocyte-lineage, osteoblast's measured marks in place of the 5 | 0.510 (0.304–0.745) | −0.126 (−0.212, −0.031) | −0.009 (−0.064, +0.047) |
 | distance only | 0.572 (0.375–0.782) | | |
 
 - The choice between ChromImpute, ens075 and the osteoblast's measured marks for the 5 unmeasured marks changes
@@ -292,7 +292,7 @@ reference-download pointer. Uncommitted local changes at that time cannot be exc
   mismatch.
 - Hi-C ablation (ens075 marks): no Hi-C 0.525, megamap 0.522, osteoblast OB13 Hi-C 0.534, earlier v1 map 0.521; none
   differs from the default by more than +0.015.
-- On all 89 tested variants (1,138 pairs, 22 positives) every osteocyte run is 0.264–0.274 against osteoblast 0.363
+- On all 89 tested variants (1,138 pairs, 22 positives) every osteocyte-lineage run is 0.264–0.274 against osteoblast 0.363
   and distance 0.291.
 
 ### 6.3 Hi-C QC of the osteocyte-lineage map
@@ -344,8 +344,8 @@ element–gene links near the display threshold often do, and the predicted mark
   `ChromHMM25.predicted12marks` and `ChromHMM18.observed6marks`.
 - **Downloads page** (release atlas_v1.0, generated 2026-12-18, genome GRCh38): the osteocyte-lineage tracks are 22
   files, 9 described as "observed (ENCODE)" and 13 as "predicted"; the 25-state file
-  `human_osteocyte_ChromHMM25.predicted12marks.hg38.bb` reads "Osteocyte chromatin states (predicted): 25-state
-  segmentation … of 12 marks predicted by ChromImpute in this study". This card is listed on the Downloads page with
+  `human_osteocyte_ChromHMM25.predicted12marks.hg38.bb` is described as the predicted chromatin states of
+  osteocyte-lineage cells (25-state segmentation of 12 marks predicted by ChromImpute in this study). This card is listed on the Downloads page with
   the osteocyte-lineage tracks it describes.
 - **Website genome-browser (IGV) views:** every track name carries "(observed)" or "(predicted)". Osteocyte-lineage
   cells show "ATAC-seq (observed)" (the snATAC-seq pseudo-bulk), "DNase (observed; not a CisLink input)", H3K27ac,

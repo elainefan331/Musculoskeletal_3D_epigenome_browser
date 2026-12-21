@@ -14,8 +14,10 @@ BASE = sys.argv[1].rstrip("/")
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else Path(__file__).resolve().parents[2] / "frontend/public/api/openapi.json")
 CELLS = ["hMSC", "Osteoblast", "Osteocyte", "Myoblast", "Myotube"]
 
-P_CELL = {"name": "cell", "in": "query", "required": True, "schema": {"type": "string", "enum": CELLS}, "description": "cell type"}
-P_CELL_OPT = dict(P_CELL, required=False, description="cell type (optional filter)")
+CELL_TEXT = ("cell type: hMSC, Osteoblast, Osteocyte (osteocyte-lineage cells: immature, SOST-negative), Myoblast, Myotube; "
+             "Osteocyte-lineage and OCL are accepted for Osteocyte")
+P_CELL = {"name": "cell", "in": "query", "required": True, "schema": {"type": "string", "enum": CELLS}, "description": CELL_TEXT}
+P_CELL_OPT = dict(P_CELL, required=False, description=CELL_TEXT + " (optional filter)")
 P_LIMIT = {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 100}, "description": "items per page"}
 P_OFFSET = {"name": "offset", "in": "query", "schema": {"type": "integer", "minimum": 0, "default": 0}, "description": "items to skip"}
 def P_PATH(name, desc, example):
@@ -27,6 +29,9 @@ REGION_VARIANTS = P_PATH("region", "chr:start-end, 1-based inclusive (e.g. chr21
 
 # changes of /v1 responses, newest first (also in scripts/api/CHANGELOG.md); shown on the API page
 CHANGELOG = [
+    {"date": "2026-12-21", "changes": [
+        "`cell` also accepts `Osteocyte-lineage` and `OCL` (any case) for `Osteocyte`; answers use `Osteocyte` as before.",
+        "The display name of `Osteocyte` is \"Osteocyte-lineage cells\" (see /v1/cells); no value or field changes."]},
     {"date": "2026-12-18", "changes": [
         "GRCh38 only: every coordinate and identifier is GRCh38 or build-independent.",
         "region (loci and credible sets): now the GRCh38 locus span chrN:start-end, the same as start-end; before, the "

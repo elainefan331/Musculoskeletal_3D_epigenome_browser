@@ -129,7 +129,7 @@ const Home = () => {
                 </option>
                 <option value="hMSC">hMSC</option>
                 <option value="Osteoblast">Osteoblast</option>
-                <option value="Osteocyte">Osteocyte</option>
+                <option value="Osteocyte">Osteocyte-lineage</option>
                 <option value="Myoblast">Myoblast</option> {/* ADD */}
                 <option value="Myotube">Myotube</option> {/* ADD */}
               </select>

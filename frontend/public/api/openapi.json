@@ -16,6 +16,13 @@
  ],
  "x-changelog": [
   {
+   "date": "2026-12-21",
+   "changes": [
+    "`cell` also accepts `Osteocyte-lineage` and `OCL` (any case) for `Osteocyte`; answers use `Osteocyte` as before.",
+    "The display name of `Osteocyte` is \"Osteocyte-lineage cells\" (see /v1/cells); no value or field changes."
+   ]
+  },
+  {
    "date": "2026-12-18",
    "changes": [
     "GRCh38 only: every coordinate and identifier is GRCh38 or build-independent.",
@@ -175,42 +182,42 @@
       "content": {
        "application/json": {
         "example": {
-         "total": 123,
+         "total": 116,
          "limit": 2,
          "offset": 0,
          "data": [
           {
-           "phenotype_id": "EFO_0009460",
-           "name": "ACPA-negative rheumatoid arthritis",
-           "synonyms": "ACPA-negative rheumatoid arthritis",
+           "phenotype_id": "MONDO_0005306",
+           "name": "ankylosing spondylitis",
+           "synonyms": "ankylosing spondylitis",
            "category": "Arthritis and arthropathy",
            "tier": 2,
-           "efo": "EFO_0009460",
-           "finemapping": "PICS, lead SNP + 1000 Genomes EUR LD (2); GCST90131439",
-           "finemapping_n": 1023986,
-           "locus_plot_sumstats": null,
-           "tier_note": "Approximate credible sets, for exploration only",
-           "gwas_study": "GCST90131439",
-           "ranking": "cislink",
-           "n_loci": 2,
-           "n_credible_sets": 2,
+           "efo": "MONDO_0005306",
+           "finemapping": "ABF, approximate (22); MVP SuSiE, in-sample LD, EUR (1); GCST90480502",
+           "finemapping_n": 632192,
+           "locus_plot_sumstats": "GCST90480502 (GWAS Catalog harmonised)",
+           "tier_note": "Fine-mapped credible sets (SuSiE) with approximate sets where noted",
+           "gwas_study": "GCST90480502",
+           "ranking": "combined",
+           "n_loci": 23,
+           "n_credible_sets": 23,
            "__v": 0
           },
           {
-           "phenotype_id": "EFO_0009459",
-           "name": "ACPA-positive rheumatoid arthritis",
-           "synonyms": "ACPA-positive rheumatoid arthritis",
+           "phenotype_id": "HP_0012317",
+           "name": "ankylosing spondylitis or sacroiliitis in inflammatory bowel disease",
+           "synonyms": "ankylosing spondylitis or sacroiliitis in inflammatory bowel disease|Sacroiliac arthritis",
            "category": "Arthritis and arthropathy",
            "tier": 2,
-           "efo": "EFO_0009459",
-           "finemapping": "PICS, lead SNP + 1000 Genomes EUR LD (42); GCST90131438",
-           "finemapping_n": 1009623,
+           "efo": "HP_0012317",
+           "finemapping": "PICS, lead SNP + 1000 Genomes EUR LD (2); GCST90435154",
+           "finemapping_n": 12027,
            "locus_plot_sumstats": null,
-           "tier_note": "Approximate credible sets, for exploration only",
-           "gwas_study": "GCST90131438",
+           "tier_note": "Approximate credible sets, for exploration only; reported trait (GCST90435154): Extraintestinal manifestations in inflammatory bowel disease (ankylosing spondylitis and sacroiliitis)",
+           "gwas_study": "GCST90435154",
            "ranking": "cislink",
-           "n_loci": 32,
-           "n_credible_sets": 42,
+           "n_loci": 1,
+           "n_credible_sets": 2,
            "__v": 0
           }
          ]
@@ -315,24 +322,24 @@
              "score": 0.63251415,
              "used_all_variants": true
             },
-            "myoblast": {
-             "gene": "CPED1",
-             "score": 0.58620756,
-             "used_all_variants": true
-            },
             "myotube": {
              "gene": "CPED1",
              "score": 0.58928822,
              "used_all_variants": true
             },
-            "osteoblast": {
-             "gene": "CPED1",
-             "score": 0.61741711,
-             "used_all_variants": true
-            },
             "osteocyte": {
              "gene": "CPED1",
              "score": 0.70450561,
+             "used_all_variants": true
+            },
+            "myoblast": {
+             "gene": "CPED1",
+             "score": 0.58620756,
+             "used_all_variants": true
+            },
+            "osteoblast": {
+             "gene": "CPED1",
+             "score": 0.61741711,
              "used_all_variants": true
             }
            },
@@ -363,16 +370,6 @@
            "low_purity_sets": 0,
            "capped_sets": 0,
            "top_genes": {
-            "hMSC": {
-             "gene": "DKK1",
-             "score": 0.1216332,
-             "used_all_variants": false
-            },
-            "myoblast": {
-             "gene": "DKK1",
-             "score": 0.021129784,
-             "used_all_variants": false
-            },
             "myotube": {
              "gene": "DKK1",
              "score": 0.02655094,
@@ -386,6 +383,16 @@
             "osteocyte": {
              "gene": "DKK1",
              "score": 0.028007967,
+             "used_all_variants": false
+            },
+            "myoblast": {
+             "gene": "DKK1",
+             "score": 0.021129784,
+             "used_all_variants": false
+            },
+            "hMSC": {
+             "gene": "DKK1",
+             "score": 0.1216332,
              "used_all_variants": false
             }
            },
@@ -514,6 +521,7 @@
             "ld_source": "UKB in-sample (published fine-mapping)",
             "capped_gt1000": false,
             "lead_variant_hg38_orig": "6-127088737-C-T",
+            "cislink_scored": "yes",
             "region": "chr6:127077450-127496614",
             "region_build": "GRCh38"
            },
@@ -546,6 +554,7 @@
             "ld_source": "UKB in-sample (published fine-mapping)",
             "capped_gt1000": false,
             "lead_variant_hg38_orig": "6-127147129-A-C",
+            "cislink_scored": "yes",
             "region": "chr6:127077450-127496614",
             "region_build": "GRCh38"
            }
@@ -1704,7 +1713,7 @@
         "Myotube"
        ]
       },
-      "description": "cell type (optional filter)"
+      "description": "cell type: hMSC, Osteoblast, Osteocyte (osteocyte-lineage cells: immature, SOST-negative), Myoblast, Myotube; Osteocyte-lineage and OCL are accepted for Osteocyte (optional filter)"
      },
      {
       "name": "limit",
@@ -1860,7 +1869,28 @@
           "Gene_Name": "LRP5",
           "Gene_Type": "Protein Coding"
          },
-         "coding_variants": [],
+         "coding_variants": [
+          {
+           "variantID": "11-68312715-A-C",
+           "rsid": "rs2153110162",
+           "pos": 68312715,
+           "func": "nonsynonymous SNV",
+           "aa": [
+            "LRP5:ENST00000294304.11:exon1:c.1A>C:p.M1L",
+            "LRP5:ENST00000529993.5:exon1:c.1A>C:p.M1L"
+           ]
+          },
+          {
+           "variantID": "11-68312715-A-G",
+           "rsid": "rs2153110162",
+           "pos": 68312715,
+           "func": "nonsynonymous SNV",
+           "aa": [
+            "LRP5:ENST00000294304.11:exon1:c.1A>G:p.M1V",
+            "LRP5:ENST00000529993.5:exon1:c.1A>G:p.M1V"
+           ]
+          }
+         ],
          "gwas_catalog": [
           {
            "#Chr": 11,
@@ -1907,8 +1937,7 @@
            "OpenChromatin_OB": "NA",
            "ATAC-MBPS_hMSC-Day15": "NA",
            "SigHiC_OB13": "NA",
-           "SigHiC_OC": "NA",
-           "_seed": "LRP5"
+           "SigHiC_OC": "NA"
           },
           {
            "#Chr": 11,
@@ -1955,8 +1984,7 @@
            "OpenChromatin_OB": "NA",
            "ATAC-MBPS_hMSC-Day15": "NA",
            "SigHiC_OB13": "NA",
-           "SigHiC_OC": "RegulatoryBin:11:68450000:68452000;PromoterBin:11:68404000:68406000,11:68440000:68442000,11:68446000:68448000,11:68460000:68462000",
-           "_seed": "LRP5"
+           "SigHiC_OC": "RegulatoryBin:11:68450000:68452000;PromoterBin:11:68404000:68406000,11:68440000:68442000,11:68446000:68448000,11:68460000:68462000"
           }
          ],
          "candidate_loci": {
@@ -2118,7 +2146,7 @@
         "Myotube"
        ]
       },
-      "description": "cell type"
+      "description": "cell type: hMSC, Osteoblast, Osteocyte (osteocyte-lineage cells: immature, SOST-negative), Myoblast, Myotube; Osteocyte-lineage and OCL are accepted for Osteocyte"
      },
      {
       "name": "limit",
@@ -2367,7 +2395,7 @@
         "Myotube"
        ]
       },
-      "description": "cell type"
+      "description": "cell type: hMSC, Osteoblast, Osteocyte (osteocyte-lineage cells: immature, SOST-negative), Myoblast, Myotube; Osteocyte-lineage and OCL are accepted for Osteocyte"
      }
     ],
     "x-example-request": "/v1/variants/rs2298684?cell=Myoblast",
@@ -2598,7 +2626,8 @@
            "fm_flags": "ld_same_cohort",
            "population": "EUR",
            "low_conf": false,
-           "unranked": false
+           "unranked": false,
+           "cislink_scored": "yes"
           }
          ],
          "element": {
@@ -2674,7 +2703,8 @@
            "ext_myotube": 0.06767,
            "tiers": [
             "1"
-           ]
+           ],
+           "allele_resolved": true
           },
           {
            "variant_hg38": "21-37072795-G-A",
@@ -2694,7 +2724,8 @@
            "ext_myotube": 0.1778,
            "tiers": [
             "1"
-           ]
+           ],
+           "allele_resolved": true
           }
          ]
         }
@@ -2759,7 +2790,7 @@
         "Myotube"
        ]
       },
-      "description": "cell type"
+      "description": "cell type: hMSC, Osteoblast, Osteocyte (osteocyte-lineage cells: immature, SOST-negative), Myoblast, Myotube; Osteocyte-lineage and OCL are accepted for Osteocyte"
      },
      {
       "name": "limit",
@@ -2891,7 +2922,7 @@
         "Myotube"
        ]
       },
-      "description": "cell type"
+      "description": "cell type: hMSC, Osteoblast, Osteocyte (osteocyte-lineage cells: immature, SOST-negative), Myoblast, Myotube; Osteocyte-lineage and OCL are accepted for Osteocyte"
      },
      {
       "name": "limit",
@@ -3021,7 +3052,7 @@
         "Myotube"
        ]
       },
-      "description": "cell type"
+      "description": "cell type: hMSC, Osteoblast, Osteocyte (osteocyte-lineage cells: immature, SOST-negative), Myoblast, Myotube; Osteocyte-lineage and OCL are accepted for Osteocyte"
      },
      {
       "name": "limit",
