@@ -16,6 +16,8 @@ if (!file || !collection || !/^variant_gene_cislink(_v\d+)?$/.test(collection)) 
     process.exit(1);
 }
 const TEXT = new Set(["variant_hg38", "gene", "gene_id", "tiers"]);
+// allele_resolved (since addendum 15): False for the candidate alleles of PICS leads whose allele the GWAS Catalog does not resolve
+const BOOL = new Set(["allele_resolved"]);
 const REQUIRED = ["variant_hg38", "gene", "gene_id", "distance", "base_hMSC", "base_osteoblast", "base_osteocyte", "base_myoblast",
     "base_myotube", "ext_hMSC", "ext_osteoblast", "ext_osteocyte", "ext_osteocyte_obmarks", "ext_myoblast", "ext_myotube", "tiers"];
 
@@ -41,7 +43,7 @@ for await (const line of readline.createInterface({ input: file.endsWith(".gz") 
     header.forEach((h, i) => {
         const v = f[i] ?? "";
         if (v === "" || v === "NA") return;
-        doc[h] = TEXT.has(h) ? v : Number(v);
+        doc[h] = TEXT.has(h) ? v : BOOL.has(h) ? /^true$/i.test(v) : Number(v);
         filled[h] = (filled[h] || 0) + 1;
     });
     if (doc.tiers !== undefined) doc.tiers = doc.tiers.split(";");

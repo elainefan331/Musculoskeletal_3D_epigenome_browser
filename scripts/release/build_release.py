@@ -125,6 +125,26 @@ REPLACED_TRACKS = {"hMSC/DNase_seq_hMSC.bigWig", "hMSC/H3K27ac_hMSC_pvalue.bigWi
 MODEL_CARD_SERVED = "osteocyte_lineage_model_card.md"  # served by the website before publication
 
 
+# columns of the exports that the release leaves out: retired (the 1,000-variant cap, replaced by the purity rule) or
+# duplicates of the fm_* fields
+RETIRED_COLUMNS = {"capped", "capped_gt1000", "method", "ld_source"}
+
+
+def stack(frames, dictionary):
+    """Rows of several exports (read as text, so values are written as exported) in one table: the union of their
+    columns, empty where an export lacks one; retired columns dropped; booleans written True/False. Every column must be
+    in the data dictionary and every dictionary column in the table."""
+    x = pd.concat(frames, ignore_index=True, sort=False).fillna("")
+    x = x.drop(columns=[c for c in x.columns if c in RETIRED_COLUMNS])
+    for c, (kind, _) in dictionary.items():
+        if kind == "boolean" and c in x:
+            x[c] = x[c].replace({"true": "True", "false": "False", "TRUE": "True", "FALSE": "False"})
+    extra, absent = set(x.columns) - set(dictionary), set(dictionary) - set(x.columns)
+    if extra or absent:
+        raise SystemExit(f"columns and data dictionary differ: not documented {sorted(extra)}; documented but absent {sorted(absent)}")
+    return x
+
+
 def file_terms(rel):
     """Licence of one release file and the third-party material it holds: (licence, [dict(scope, source, terms)]).
     A file that is a third party's data (copied or only reformatted) takes that party's terms as its licence; a file of
@@ -139,11 +159,13 @@ def file_terms(rel):
             if rel in EBMD_FILE_COLUMNS else None)
     if rel == "phenotypes/credible_sets.tsv.gz":
         return LICENCE, [ebmd,
-                         tp("gwas", "columns beta_marginal, se_marginal, chisq_marginal of the other phenotypes (from their GWAS summary statistics)"), ukb]
+                         tp("gwas", "columns beta_marginal, se_marginal, chisq_marginal, p_marginal and z_marginal of the other phenotypes "
+                                    "(from their GWAS summary statistics); pip of the Million Veteran Program sets (fm_source 'MVP SuSiE')"), ukb]
     if rel in ("phenotypes/candidate_genes.tsv.gz", "phenotypes/candidate_genes_all.tsv.gz"):
         return LICENCE, [ebmd, ukb]
     if rel == "phenotypes/credible_set_summary.tsv":
-        return LICENCE, [ebmd, ukb]
+        return LICENCE, [ebmd, tp("gwas", "max_pip, pip_sum and lead_chisq_marginal of the Million Veteran Program sets and lead "
+                                          "statistics of the other phenotypes (from their GWAS summary statistics)"), ukb]
     if rel == "phenotypes/loci.tsv":
         return LICENCE, [ebmd, tp("gwas", "lead_chisq_marginal of the other phenotypes (from their GWAS summary statistics)"), ukb]
     if rel.startswith("phenotypes/") or rel.startswith("cislink_credible_sets/"):
@@ -184,12 +206,19 @@ D = {}
 D["phenotypes"] = {
     "phenotype_id": ("string", "identifier used by the website"), "name": ("string", "phenotype name"),
     "synonyms": ("string", "names and abbreviations, separated by |"), "category": ("string", "phenotype group"),
-    "tier": ("integer", "1: passed all inclusion rules; 2: fine-mapped but did not pass the cell-type enrichment rule"),
-    "mskkp_phenotype": ("string", "identifier in the Musculoskeletal Knowledge Portal (mskkp.org)"),
+    "tier": ("integer", "1: an MSK-KP phenotype with a UK Biobank GWAS whose heritability is enriched in the regulatory "
+                        "elements of at least one atlas cell type (four rules fixed in advance); 2: all other musculoskeletal "
+                        "phenotypes (fracture and grip strength, fine-mapped like Tier 1, and GWAS Catalog traits, one study per "
+                        "trait, fine-mapped with the most reliable method the study allows; approximate, for exploration)"),
+    "tier_note": ("string", "note shown with the phenotype on the website (Tier 2: approximate credible sets, for exploration)"),
+    "mskkp_phenotype": ("string", "identifier in the Musculoskeletal Knowledge Portal (mskkp.org); Tier 1, fracture and grip strength"),
+    "gwas_study": ("string", "GWAS Catalog accession (GCST) of the study fine-mapped for a Tier 2 GWAS Catalog trait"),
+    "default_cell": ("string", "cell type the website shows first for the phenotype (empty: the site default)"),
     "efo": ("string", "Experimental Factor Ontology term"),
     "finemapping": ("string", "source of the credible sets"), "finemapping_n": ("integer", "GWAS sample size of the fine-mapping"),
     "locus_plot_sumstats": ("string", "summary statistics drawn on the locus page"),
-    "ranking": ("string", "default gene ranking of the phenotype on the website"),
+    "ranking": ("string", "default gene ranking on the website: combined (CisLink-Base x PoPS) for phenotypes with genome-wide "
+                          "summary statistics; cislink (CisLink-Base x PIP) for PICS phenotypes, which have no PoPS"),
     "n_loci": ("integer", "loci"), "n_credible_sets": ("integer", "95% credible sets"),
 }
 D["loci"] = {
@@ -199,6 +228,7 @@ D["loci"] = {
     "n_credible_sets": ("integer", "credible sets merged into the locus (leads within 1 Mb)"),
     "lead_variant_hg38": ("string", "locus lead chr-pos-ref-alt: the lowest-p variant within start-end in the summary "
                                     "statistics of the locus plot, else the credible-set lead with the largest chi-square (see lead_source)"),
+    "lead_variant_hg38_norm": ("string", "the locus lead normalised as variant_hg38_norm (joins to the variant annotation)"),
     "lead_rsid": ("string", "rsID of the locus lead"),
     "lead_pos38": ("integer", "GRCh38 position of the locus lead"),
     "lead_log_pvalue": ("float", "-log10 p of the locus lead in those summary statistics"),
@@ -206,6 +236,26 @@ D["loci"] = {
     "lead_source": ("string", "how the locus lead was chosen: plotted_min_p (lowest p of the plotted summary statistics "
                               "within start-end); set_lead_no_plotted_variant_in_bounds (no plotted variant within start-end: "
                               "the credible-set lead with the largest chi-square); set_lead_no_plot (no locus plot, e.g. PICS)"),
+}
+FM_COLS = {
+    "fm_method": ("string", "fine-mapping method that gave the PIPs: SuSiE, ABF (approximate Bayes factors; one causal variant "
+                            "assumed) or PICS (from the lead variant and LD)"),
+    "fm_ld": ("string", "LD used by the fine-mapping: in-sample (the study's own samples), out-of-sample (a reference panel) or none (ABF)"),
+    "fm_ld_source": ("string", "LD panel of the fine-mapping (empty for ABF)"),
+    "fm_confidence": ("string", "confidence level, as Open Targets: SuSiE, in-sample LD; SuSiE, out-of-sample LD; ABF, single causal "
+                                "variant; PICS, lead variant and LD"),
+    "fm_flags": ("string", "';'-separated codes: ld_mismatch_abf (summary statistics did not fit the LD panel, locus fine-mapped "
+                           "with ABF); sumstats_not_genome_wide (fine-mapped with ABF); locus_from_mvp (locus added from the Million "
+                           "Veteran Program fine-mapping); ld_same_cohort (UK Biobank LD reference, same cohort as the GWAS); ld_ukb_40k "
+                           "(LD from a 40k UK Biobank subsample); ukb_release_hwe (eBMD: contains a variant flagged in the UK Biobank "
+                           "release); multi_ancestry_eur_ld (multi-ancestry study, PICS with 1000 Genomes EUR LD)"),
+    "fm_source": ("string", "source of the set in words (e.g. 'MVP SuSiE, in-sample LD, EUR')"),
+    "population": ("string", "population of the study: EUR, AFR, AMR, EAS, SAS or multi-ancestry (no group of 90% or more)"),
+    "purity": ("float", "smallest |r| between two variants of the set, over the variants with LD information"),
+    "purity_status": ("string", "pass (purity at least 0.5); low (below 0.5: candidate genes are not ranked); not_assessable (the "
+                                "variants with LD carry less than 80% of the set's PIP; the set is ranked)"),
+    "low_purity": ("boolean", "purity_status is low"),
+    "purity_ld_source": ("string", "LD panel used for purity (marked approximate for a multi-ancestry study)"),
 }
 CS_COLS = {
     "phenotype_id": ("string", "phenotype"), "cs_uid": ("string", "credible-set identifier <phenotype>|<locus_id>|<n>, n numbering the sets of the locus (by lead position, then largest PIP)"),
@@ -216,22 +266,33 @@ CS_COLS = {
     "rsid": ("string", "rsID"), "chr38": ("string", "chromosome"), "pos38": ("integer", "GRCh38 position, 1-based"),
     "allele1": ("string", "first allele"), "allele2": ("string", "second allele"),
     "maf": ("float", "minor allele frequency"), "beta_marginal": ("float", "marginal effect"), "se_marginal": ("float", "standard error"),
-    "chisq_marginal": ("float", "marginal chi-square"), "pip": ("float", "posterior inclusion probability (SuSiE)"),
+    "chisq_marginal": ("float", "marginal chi-square (Tier 1, fracture, grip strength)"),
+    "p_marginal": ("float", "GWAS p-value of the variant (Tier 2 GWAS Catalog studies)"),
+    "z_marginal": ("float", "GWAS z-score of the variant (Tier 2 GWAS Catalog studies)"),
+    "pip": ("float", "posterior inclusion probability from the method in fm_method"),
+    "norm_status": ("string", "Tier 2: same (the variant as written was already normalised); normalised; lead_resolved_dbsnp (a PICS "
+                              "lead absent from 1000 Genomes, completed from dbSNP by rsID); lead_allele_not_resolved (a PICS lead "
+                              "whose allele the GWAS Catalog does not resolve: each dbSNP candidate allele at the position is listed, "
+                              "PIP 1/k each)"),
     "pip_finemap": ("float", "PIP from FINEMAP (eBMD release only)"), "beta_posterior": ("float", "posterior effect"),
     "LD_HWE": ("boolean", "in LD with a variant failing HWE (eBMD release)"), "LD_SV": ("boolean", "in LD with a structural variant (eBMD release)"),
-    "locus_id": ("string", "locus"),
+    "locus_id": ("string", "locus"), **FM_COLS,
     "variant_hg38_merged": ("string", "when the GWAS carried one allele in two spellings: both ids as written, ';'-separated (the row holds the summed PIP); empty otherwise"),
 }
 D["credible_sets"] = CS_COLS
 D["credible_set_summary"] = {
     "phenotype_id": ("string", "phenotype"), "cs_uid": ("string", "credible set"), "chrom": ("string", "chromosome"),
     "n_variants": ("integer", "variants in the 95% set"), "max_pip": ("float", "largest PIP"), "pip_sum": ("float", "sum of PIPs"),
-    "span_kb": ("float", "span of the set in kb"), "low_conf": ("boolean", "set flagged as lower confidence"),
+    "span_kb": ("float", "span of the set in kb"),
+    "low_conf": ("boolean", "eBMD: the set contains a variant flagged in the UK Biobank fine-mapping release (fm_flags ukb_release_hwe)"),
     "lead_variant_hg38": ("string", "lead variant"), "lead_rsid": ("string", "rsID of the lead"),
     "lead_pos38": ("integer", "GRCh38 position of the lead"),
     "lead_chisq_marginal": ("float", "chi-square of the lead"),
-    "locus_id": ("string", "locus"), "nearest_gene": ("string", "protein-coding gene nearest to the lead"),
-    "capped_gt1000": ("boolean", "the set has more than 1,000 variants: candidate genes are not ranked"),
+    "lead_variant_hg38_norm": ("string", "the lead normalised as variant_hg38_norm"),
+    "locus_id": ("string", "locus"), "nearest_gene": ("string", "protein-coding gene nearest to the lead"), **FM_COLS,
+    "cislink_scored": ("string", "whether the set's variants have CisLink scores (cislink_credible_sets/): yes; no: set_over_1000_variants "
+                                 "(Tier 2 sets of more than 1,000 variants, all of low purity and not ranked); no or partial: "
+                                 "no_protein_coding_tss_1mb (no protein-coding TSS within 1 Mb of the set's or some of its variants)"),
 }
 D["candidate_genes"] = {
     "phenotype_id": ("string", "phenotype"), "driver_variant": ("string", "variant with the highest PIP-weighted CisLink-Base score for the gene in the set"),
@@ -243,22 +304,31 @@ D["candidate_genes"] = {
     "cislink_pip": ("float", "PIP-weighted CisLink-Base score of the gene over the set"),
     "cell": ("string", "cell type of the CisLink run (hMSC, osteoblast, osteocyte, myoblast, myotube)"),
     "used_all_variants": ("boolean", "the set has no variant with PIP > 0.1, so all variants were used"),
-    "pops": ("float", "PoPS score"), "pops_z": ("float", "PoPS z-score within the phenotype"),
+    "pops": ("float", "PoPS v0.2 score, leave-one-chromosome-out (empty for PICS phenotypes: no genome-wide summary statistics)"),
+    "pops_z": ("float", "PoPS z-score among the candidate genes of the phenotype"),
     "combined": ("float", "combined score (PoPS x CisLink-Base) used for the default ranking"),
     "rank_cislink": ("integer", "rank by cislink_pip within the set"), "rank_combined": ("integer", "rank by combined"),
     "rank_pops": ("integer", "rank by PoPS"), "agree_top2": ("boolean", "CisLink and PoPS agree on the top two"),
     "rank": ("integer", "rank in the phenotype's default ranking (website)"), "is_nearest": ("boolean", "nearest gene to the lead"),
     "above_70pct_recall": ("boolean", "score above the CisLink 70%-recall threshold"),
     "above_50pct_recall": ("boolean", "score above the CisLink 50%-recall threshold"),
-    "capped_gt1000": ("boolean", "the set has more than 1,000 variants: no ranks (rank columns empty; such sets have no rows in candidate_genes.tsv.gz)"),
 }
 D["cislink_cs"] = {
-    "variant_id": ("string", "credible-set variant, normalised (joins to variant_hg38_norm and to the variant annotation)"),
-    "variant_finemap": ("string", "the variant as written by the fine-mapping (variant_hg38)"),
-    "gene": ("string", "protein-coding gene with a TSS within 1 Mb"),
+    "variant_hg38": ("string", "credible-set variant of either tier, normalised (joins to variant_hg38_norm and to the variant annotation)"),
+    "gene": ("string", "protein-coding gene (GENCODE v29) with a TSS within 1 Mb"), "gene_id": ("string", "Ensembl gene identifier"),
     "distance": ("integer", "distance from the variant to the nearest scored TSS of the gene (bp)"),
-    "cislink_base": ("float", "CisLink-Base score (highest over the gene's transcripts)"),
-    "cislink_extended": ("float", "CisLink-Extended score (highest over the gene's transcripts); not comparable between cell types"),
+    **{f"base_{c}": ("float", f"CisLink-Base score in {c} (highest over the gene's transcripts)") for c in ("hMSC", "osteoblast", "osteocyte", "myoblast", "myotube")},
+    **{f"ext_{c}": ("float", f"CisLink-Extended score in {c} (highest over the gene's transcripts); not comparable between cell types") for c in ("hMSC", "osteoblast", "osteocyte", "myoblast", "myotube")},
+    "ext_osteocyte_obmarks": ("float", "CisLink-Extended score in osteocyte-lineage cells with the osteoblast's measured histone marks in place of the predicted ones"),
+    "tiers": ("string", "tiers whose credible sets in this release contain the variant: 1, 2 or 1;2"),
+    "allele_resolved": ("boolean", "False for the candidate alleles of PICS lead variants whose allele the GWAS Catalog does not resolve "
+                                   "(the scores do not depend on the allele)"),
+}
+D["cislink_unscored"] = {
+    "variant_hg38": ("string", "credible-set variant without CisLink scores, normalised as variant_hg38_norm"),
+    "cs_uid": ("string", "credible set that contains it (one row per variant and set)"),
+    "reason": ("string", "set_over_1000_variants (a Tier 2 set of more than 1,000 variants, of low purity and not ranked) or "
+                         "no_protein_coding_tss_1mb (no protein-coding TSS within 1 Mb)"),
 }
 D["loops"] = {
     "chr1": ("string", "chromosome of anchor 1 (chr-prefixed)"), "x1": ("integer", "anchor 1 start, 0-based"), "x2": ("integer", "anchor 1 end, exclusive"),
@@ -453,35 +523,45 @@ class Release:
                 self.add(f"phenotypes/{name}", "Phenotypes and loci", name, "TSV", "A22 section 11 (normalised exports)", {}, status="pending",
                          note="waits for the normalised fine-mapping exports (export_norm) of all 11 phenotypes")
             return False
-        frames = {k: [] for k in ["phenotypes", "loci", "credible_sets", "credible_set_summary", "locus_genes"]}
-        for t in TRAITS:
-            ex = ps / t / "export_norm"
+        # Tier 1, fracture and grip strength (TRAITS), then the Tier 2 GWAS Catalog traits (tier2/<term>/export_norm, by
+        # phenotype_id; tier2/ also holds copies of Fracture and GripR, which come from TRAITS)
+        dirs = [(t, ps / t / "export_norm") for t in TRAITS]
+        t2 = {}
+        for ex in (ps / "tier2").glob("*/export_norm"):
+            pid = pd.read_csv(ex / "phenotypes.tsv", sep="\t").phenotype_id.iloc[0]
+            if pid not in TRAITS:
+                t2[pid] = ex
+        dirs += sorted(t2.items())
+        frames = {k: [] for k in ["phenotypes", "loci", "credible_sets", "credible_set_summary", "locus_genes", "locus_genes_all"]}
+        for pid, ex in dirs:
             for k in frames:
-                x = pd.read_csv(ex / f"{k}.tsv", sep="\t", low_memory=False)
+                x = pd.read_csv(ex / (f"{k}.tsv.gz" if k == "locus_genes_all" else f"{k}.tsv"), sep="\t", low_memory=False, dtype=str, keep_default_na=False)
                 if k != "phenotypes":
-                    x.insert(0, "phenotype_id", t)
+                    x.insert(0, "phenotype_id", pid)
                 frames[k].append(x)
         out = self.root / "phenotypes"
+        ph = stack(frames["phenotypes"], D["phenotypes"])
+        n1, n2 = int((ph.tier == "1").sum()), int((ph.tier == "2").sum())
+        tiers = f"both tiers: {n1} Tier 1 and {n2} Tier 2 phenotypes"
         cite = ("Credible sets: eBMD from the UK Biobank fine-mapping release 1.1 (Kanai et al. 2021; Weissbrod et al. 2020); "
-                "the other phenotypes fine-mapped by the atlas with SuSiE-RSS and UK Biobank LD. Cite also the original GWAS "
-                "of each phenotype (phenotypes.tsv) and the Musculoskeletal Knowledge Portal (mskkp.org) for the phenotype list.")
-        write_tsv(pd.concat(frames["phenotypes"]), out / "phenotypes.tsv")
-        self.add("phenotypes/phenotypes.tsv", "Phenotypes and loci", "The 11 fine-mapped phenotypes (Tier 1 and the two Tier 2 phenotypes with full fine-mapping)", "TSV", "phenotype search (A8, A11, A12)", D["phenotypes"], note=cite)
-        write_tsv(pd.concat(frames["loci"]), out / "loci.tsv")
-        self.add("phenotypes/loci.tsv", "Phenotypes and loci", "Loci of each phenotype", "TSV", "phenotype search", D["loci"], note=COORD_1)
-        write_tsv(pd.concat(frames["credible_sets"]), out / "credible_sets.tsv.gz")
-        self.add("phenotypes/credible_sets.tsv.gz", "Phenotypes and loci", "95% credible-set variants with PIP", "TSV (gzip)", "phenotype search; normalisation A22 section 11", D["credible_sets"], note=cite)
-        write_tsv(pd.concat(frames["credible_set_summary"]), out / "credible_set_summary.tsv")
-        self.add("phenotypes/credible_set_summary.tsv", "Phenotypes and loci", "One row per credible set", "TSV", "phenotype search", D["credible_set_summary"])
-        write_tsv(pd.concat(frames["locus_genes"]), out / "candidate_genes.tsv.gz")
-        self.add("phenotypes/candidate_genes.tsv.gz", "Phenotypes and loci", "Candidate genes of each credible set and cell type with CisLink-Base, PoPS and the website ranking", "TSV (gzip)", "A8, A11, A12", D["candidate_genes"])
-        allg = []
-        for t in TRAITS:
-            x = pd.read_csv(ps / t / "export_norm/locus_genes_all.tsv.gz", sep="\t", low_memory=False)
-            x.insert(0, "phenotype_id", t)
-            allg.append(x)
-        write_tsv(pd.concat(allg), out / "candidate_genes_all.tsv.gz")
-        self.add("phenotypes/candidate_genes_all.tsv.gz", "Phenotypes and loci", "All candidate genes within 1 Mb of each credible set (not only the top-ranked ones), same columns", "TSV (gzip)", "A8", D["candidate_genes"])
+                "the other Tier 1 phenotypes, fracture and grip strength fine-mapped by the atlas with SuSiE-RSS and UK Biobank LD; "
+                "Tier 2 GWAS Catalog traits fine-mapped by the atlas (SuSiE, ABF or PICS; fm_method) or from the Million Veteran "
+                "Program's published SuSiE fine-mapping (Verma et al. 2024). Tier 2 sets are approximate, for exploration. Cite "
+                "also the original GWAS of each phenotype (phenotypes.tsv; sources.tsv) and the Musculoskeletal Knowledge Portal "
+                "(mskkp.org) for the Tier 1 phenotype list.")
+        tables = [("phenotypes.tsv", ph, "phenotypes", f"The phenotypes of the atlas, {tiers}", "TSV", "phenotype search (A8, A11, A12, A35)", cite),
+                  ("loci.tsv", stack(frames["loci"], D["loci"]), "loci", f"Loci of each phenotype ({tiers})", "TSV", "phenotype search", COORD_1),
+                  ("credible_sets.tsv.gz", stack(frames["credible_sets"], D["credible_sets"]), "credible_sets",
+                   f"95% credible-set variants with PIP and the fine-mapping method of each set ({tiers})", "TSV (gzip)", "phenotype search; normalisation A22 section 11", cite),
+                  ("credible_set_summary.tsv", stack(frames["credible_set_summary"], D["credible_set_summary"]), "credible_set_summary",
+                   f"One row per credible set, with method, confidence level, flags and purity ({tiers})", "TSV", "phenotype search; A35", None),
+                  ("candidate_genes.tsv.gz", stack(frames["locus_genes"], D["candidate_genes"]), "candidate_genes",
+                   f"Candidate genes of each credible set and cell type with CisLink-Base, PoPS and the website ranking ({tiers}; PICS phenotypes have no PoPS)", "TSV (gzip)", "A8, A11, A12, A35", None),
+                  ("candidate_genes_all.tsv.gz", stack(frames["locus_genes_all"], D["candidate_genes"]), "candidate_genes",
+                   f"All candidate genes within 1 Mb of each credible set (not only the top-ranked ones), same columns ({tiers})", "TSV (gzip)", "A8, A35", None)]
+        for name, x, dic, desc, fmt, ana, note in tables:
+            write_tsv(x, out / name)
+            self.add(f"phenotypes/{name}", "Phenotypes and loci", desc, fmt, ana, D[dic], note=note)
         return True
 
     # -- CisLink scores of credible-set variants (A8 feature tables) -----------------------------------------
@@ -493,22 +573,38 @@ class Release:
             for c in CELLS:
                 self.add(f"cislink_credible_sets/{c}.variant_gene_scores.tsv.gz", "CisLink", f"CisLink scores of credible-set variants, {c}", "TSV (gzip)", "A8", D["cislink_cs"], status="pending", note="waits for the normalised exports")
             return
-        cs = pd.concat([pd.read_csv(ps / t / "export_norm/credible_sets.tsv", sep="\t", usecols=["variant_hg38", "variant_hg38_norm"]).assign(prefix=TRAITS[t]["features"]) for t in TRAITS])
-        jobs = []
-        for c in CELLS:
-            for prefix, g in cs.groupby("prefix"):
-                jobs.append((c, prefix, str(ps / "cislink" / f"{prefix}_{CISLINK[c]}_ext.features.tsv"), sorted(set(g.variant_hg38))))
-        with ProcessPoolExecutor(self.workers) as ex:
-            parts = list(ex.map(_score_part, jobs))
-        norm = cs.drop_duplicates("variant_hg38").set_index("variant_hg38").variant_hg38_norm
-        for c in CELLS:
-            x = pd.concat([p for (cc, p) in parts if cc == c])
-            x = x.groupby(["variant_finemap", "gene"], as_index=False).agg(distance=("distance", "min"), cislink_base=("cislink_base", "max"), cislink_extended=("cislink_extended", "max"))
-            x.insert(0, "variant_id", x.variant_finemap.map(norm))
-            x = x.sort_values(["variant_id", "gene"])
-            rel = f"cislink_credible_sets/{c}.variant_gene_scores.tsv.gz"
-            write_tsv(x, self.root / rel)
-            self.add(rel, "CisLink", f"CisLink-Base and CisLink-Extended scores of every credible-set variant (11 phenotypes) for every protein-coding gene within 1 Mb, {c}" + (f". {OSTEOCYTE_NOTE}" if c == "Osteocyte" else ""), "TSV (gzip)", "A8 (CisLink v1.5.0)", D["cislink_cs"])
+        # one file for both tiers (user decision 2026-12-18) and its companion of unscored variants (addendum 15): together
+        # they hold every credible-set variant of the release; the build stops if a variant is in neither or in both
+        cols = ["phenotype_id", "cs_uid", "variant_hg38_norm"]
+        rel_cs = pd.read_csv(self.root / "phenotypes/credible_sets.tsv.gz", sep="\t", usecols=cols, dtype=str, keep_default_na=False)
+        tier = pd.read_csv(self.root / "phenotypes/phenotypes.tsv", sep="\t", usecols=["phenotype_id", "tier"], dtype=str).set_index("phenotype_id").tier
+        rel_cs["tier"] = rel_cs.phenotype_id.map(tier)
+        if (rel_cs.variant_hg38_norm == "").any():
+            raise SystemExit(f"{int((rel_cs.variant_hg38_norm == '').sum())} credible-set rows without a normalised variant ID")
+        vt = rel_cs.groupby("variant_hg38_norm").tier.agg(lambda t: ";".join(sorted(set(t))))
+        x = pd.read_csv(ps / "variant_gene_scores.tsv.gz", sep="\t", dtype=str, keep_default_na=False)
+        x = x[x.variant_hg38.isin(vt.index)].copy()
+        un = pd.read_csv(ps / "variant_gene_scores_unscored.tsv.gz", sep="\t", dtype=str, keep_default_na=False)
+        un = un[un.cs_uid.isin(set(rel_cs.cs_uid))]
+        scored, unscored = set(x.variant_hg38), set(un.variant_hg38)
+        neither, both = set(vt.index) - scored - unscored, scored & unscored
+        if neither or both:
+            raise SystemExit(f"credible-set variants in neither score file: {len(neither)} (e.g. {sorted(neither)[:3]}); in both: {len(both)} (e.g. {sorted(both)[:3]})")
+        cov = "; ".join(f"Tier {t}: {len(set(g.variant_hg38_norm) & scored):,} of {g.variant_hg38_norm.nunique():,} credible-set variants scored"
+                        for t, g in rel_cs.groupby("tier"))
+        x["tiers"] = x.variant_hg38.map(vt)
+        x = stack([x], D["cislink_cs"])
+        un = stack([un.sort_values(["variant_hg38", "cs_uid"])], D["cislink_unscored"])
+        write_tsv(un, self.root / "cislink_credible_sets/variant_gene_scores_unscored.tsv.gz")
+        self.add("cislink_credible_sets/variant_gene_scores_unscored.tsv.gz", "CisLink",
+                 "Credible-set variants without CisLink scores and the reason (" + ", ".join(f"{r}: {n:,}" for r, n in un.reason.value_counts().items())
+                 + " variant-set rows); with variant_gene_scores.tsv.gz it covers every credible-set variant", "TSV (gzip)", "A35 (addendum 15)", D["cislink_unscored"])
+        note = ("Together with variant_gene_scores_unscored.tsv.gz, every credible-set variant of the release. " + cov
+                + ". allele_resolved = False marks the candidate alleles of PICS leads whose allele the GWAS Catalog does not resolve.")
+        rel = "cislink_credible_sets/variant_gene_scores.tsv.gz"
+        write_tsv(x, self.root / rel)
+        self.add(rel, "CisLink", "CisLink-Base and CisLink-Extended scores of every credible-set variant (both tiers) for every protein-coding "
+                 f"gene within 1 Mb, in the five cell types. {OSTEOCYTE_NOTE}", "TSV (gzip)", "A8, A35 (CisLink v1.5.0)", D["cislink_cs"], note=note)
 
     # -- Hi-C layers ------------------------------------------------------------------------------------------
     def hic_tables(self):
@@ -676,7 +772,18 @@ class Release:
             self.entries[rel].update(available_now=True, url=f"/downloads/{MODEL_CARD_SERVED}")
             self.entries_file.write_text(json.dumps(self.entries, indent=1))
         (r / "LICENSE").write_text(LICENSE_TEXT.format(version=self.version))
-        (r / "CHANGELOG.md").write_text(f"# Changelog\n\n## v{self.version} ({today}, draft)\n\nFirst release, accompanying the atlas paper. [TBD: release date at submission]\n")
+        (r / "CHANGELOG.md").write_text("\n".join([
+            "# Changelog", "", f"## v{self.version} ({today}, draft)", "",
+            "First release, accompanying the atlas paper. [TBD: release date at submission]", "",
+            "Changes to the draft listed on the website before this release:", "",
+            "- Phenotype tables (phenotypes/) hold both tiers: the Tier 1 phenotypes, fracture and grip strength, and the Tier 2 "
+            "GWAS Catalog traits; every credible set carries its fine-mapping method, confidence level, flags and purity.",
+            "- cislink_credible_sets/: one file for both tiers (variant_gene_scores.tsv.gz, with the osteoblast-marks score for "
+            "osteocyte-lineage cells) replaces the five per-cell files.",
+            "- Values in the phenotype tables are written exactly as the exports hold them; earlier drafts rounded numbers to "
+            "6 significant figures.",
+            "- Columns retired with the purity rule (capped, capped_gt1000) and duplicates of the fm_* fields (method, ld_source) "
+            "are not released.", ""]))
         own = (LICENCE, "MSK 3D Epigenome Atlas [atlas paper]")
         T = {k: v["terms"] for k, v in THIRD_PARTY.items()}
         src = pd.DataFrame([
@@ -697,6 +804,23 @@ class Release:
             ("Allele frequencies", "1000 Genomes; gnomAD v3.1", "IGSR; gnomAD", "", "1000 Genomes: " + T["1000g"] + "; gnomAD: " + T["gnomad"], "1000 Genomes Project Consortium; gnomAD (Karczewski et al. 2020)"),
             ("Gene annotation", "GENCODE v29 protein-coding", "GENCODE", "", "GENCODE's terms of use", "GENCODE (Frankish et al.)"),
         ], columns=["data", "samples", "source", "accession_or_reference", "licence_or_terms", "attribution"])
+        # Tier 2: one row per GWAS Catalog study, and the fine-mapping and LD resources of Tier 2
+        phen = r / "phenotypes/phenotypes.tsv"
+        if phen.exists():
+            p2 = pd.read_csv(phen, sep="\t", dtype=str, keep_default_na=False)
+            p2 = p2[(p2.tier == "2") & (p2.gwas_study != "")]
+            studies = p2.groupby("gwas_study").name.agg(lambda n: "; ".join(sorted(n)))
+            src = pd.concat([src, pd.DataFrame(
+                [("GWAS summary statistics or lead variants (Tier 2)", names, "NHGRI-EBI GWAS Catalog", gcst, T["gwas"],
+                  f"the original publication of {gcst} (GWAS Catalog)") for gcst, names in studies.items()]
+                + [("Fine-mapping (Tier 2, Million Veteran Program)", "cross-population PheCode analyses", "Verma et al. 2024, Data S1 on Dryad",
+                    "doi:10.5061/dryad.zgmsbcck4 (version 4)", "CC0 1.0", "Verma et al. (2024) Science"),
+                   ("LD reference (Tier 2 SuSiE, African and Central/South Asian studies; purity)", "Pan-UK Biobank LD matrices", "Pan-UK Biobank",
+                    "Registry of Open Data on AWS (pan-ukb-us-east-1)", "CC BY 4.0; usage may be restricted by UK Biobank", "Pan-UK Biobank; Karczewski et al. 2025"),
+                   ("LD reference (Tier 2 PICS)", "1000 Genomes Project, GRCh38 sites", "IGSR", "release 20170504", T["1000g"], "1000 Genomes Project Consortium (2015)"),
+                   ("Fine-mapping design (Tier 2)", "method rules and credible-set quality control", "Open Targets (gentropy)", "Ghoussaini et al. 2021; Mountjoy et al. 2021",
+                    "methods only; no Open Targets data redistributed", "Open Targets")],
+                columns=src.columns)], ignore_index=True)
         src.to_csv(r / "sources.tsv", sep="\t", index=False)
         cats = {}
         for e in self.entries.values():
@@ -706,6 +830,12 @@ class Release:
                  "BED-like files use 0-based starts and exclusive ends; other positions are 1-based (each file's entry in manifest.json states its convention).",
                  "Cell types: hMSC, Osteoblast, Osteocyte (osteocyte-lineage cells: immature, SOST-negative), Myoblast, Myotube.",
                  "Predicted data are labelled predicted in file names and descriptions.", "",
+                 "Phenotypes come in two tiers that differ in how their credible sets were obtained. Tier 1: MSK-KP phenotypes with a "
+                 "UK Biobank GWAS whose heritability is enriched in the regulatory elements of at least one atlas cell type, fine-mapped "
+                 "with SuSiE and UK Biobank LD. Tier 2: all other musculoskeletal phenotypes (fracture and grip strength, fine-mapped like "
+                 "Tier 1, and GWAS Catalog traits, one study per trait, fine-mapped with SuSiE, the Million Veteran Program's published "
+                 "SuSiE, ABF or PICS). Every credible set states its method (fm_method, fm_confidence, fm_flags) and purity; Tier 2 "
+                 "credible sets are approximate and meant for exploration. Everything after fine-mapping is the same for both tiers.", "",
                  "Files: MD5SUMS (check with `md5sum -c MD5SUMS`), files.txt (relative paths, for `wget -i`), manifest.json (all metadata, data dictionaries), sources.tsv (data sources), CHANGELOG.md.", "",
                  "Cite the atlas paper [TBD] and the sources in sources.tsv; for credible sets, the fine-mapping sources in phenotypes/phenotypes.tsv.", ""]
         for cat, es in cats.items():

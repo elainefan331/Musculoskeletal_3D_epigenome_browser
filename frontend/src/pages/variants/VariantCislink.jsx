@@ -10,6 +10,9 @@ import ExtScore from "../phenotypes/ExtScore.jsx";
 // 5): genes where any marked score passes its 70%-recall threshold, and the first three genes of every cell type and
 // score column.
 const TOP = 3;
+// wording of the A35 record (addendum 15)
+const ALLELE_NOT_RESOLVED_TEXT = "The GWAS Catalog does not resolve this lead variant's allele; each candidate allele at the position is "
+    + "listed and scored (the scores do not depend on the allele).";
 const fmtDistance = (d) => (d === undefined || d === null ? "" : d >= 1000 ? `${(d / 1000).toFixed(1)} kb` : `${d} bp`);
 
 const columns = CELLS.flatMap((c) => (c.key === "osteocyte"
@@ -44,6 +47,7 @@ const VariantCislink = ({ rows, celltype }) => {
                 70%-recall threshold as with the osteoblast&apos;s marks or in the other cell types.
                 {showAll ? "" : ` Shown: genes with a marked score at a 70%-recall threshold, and the first ${TOP} genes of each column.`}
             </p>
+            {rows.some((r) => r.allele_resolved === false) && <p className="phenotype-note">{ALLELE_NOT_RESOLVED_TEXT}</p>}
             <div className="phenotype-toolbar">
                 <label>
                     <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
