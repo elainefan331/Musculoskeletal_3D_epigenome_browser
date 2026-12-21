@@ -8,7 +8,7 @@
  "totals": {
   "included": {
    "files": 55,
-   "bytes": 771765321
+   "bytes": 771765521
   },
   "listed": {
    "files": 172,
@@ -83,7 +83,7 @@
   {
    "path": "elements/Osteocyte.candidate_elements.bed",
    "category": "Candidate elements",
-   "description": "Candidate regulatory elements (open chromatin) used by CisLink and the Hi-C layer, Osteocyte",
+   "description": "Candidate regulatory elements (open chromatin) used by CisLink and the Hi-C layer, Osteocyte-lineage",
    "format": "BED (no header)",
    "analysis": "CisLink input",
    "licence": "CC BY 4.0",
@@ -393,7 +393,7 @@
   {
    "path": "interactions/Osteocyte.element_gene.tsv.gz",
    "category": "Cis-regulatory interactions",
-   "description": "Element-gene pairs: promoter, proximal and distal (significant Hi-C interaction) classes, Osteocyte",
+   "description": "Element-gene pairs: promoter, proximal and distal (significant Hi-C interaction) classes, Osteocyte-lineage",
    "format": "TSV (gzip)",
    "analysis": "A29 (second version: promoter at every transcript TSS)",
    "licence": "CC BY 4.0",
@@ -426,7 +426,7 @@
   {
    "path": "interactions/Osteocyte.interactions.bedpe.gz",
    "category": "Cis-regulatory interactions",
-   "description": "Distal element-promoter interactions as BEDPE for genome browsers (anchor 2 = TSS in contact), Osteocyte",
+   "description": "Distal element-promoter interactions as BEDPE for genome browsers (anchor 2 = TSS in contact), Osteocyte-lineage",
    "format": "BEDPE with header (gzip)",
    "analysis": "A29",
    "licence": "CC BY 4.0",
@@ -454,7 +454,7 @@
   {
    "path": "interactions/Osteocyte.promoter_contacts.tsv.gz",
    "category": "Cis-regulatory interactions",
-   "description": "Significant promoter contacts at 5-kb resolution, including bins without a candidate element, Osteocyte",
+   "description": "Significant promoter contacts at 5-kb resolution, including bins without a candidate element, Osteocyte-lineage",
    "format": "TSV (gzip)",
    "analysis": "A29 (second version: promoter at every transcript TSS)",
    "licence": "CC BY 4.0",
@@ -795,7 +795,7 @@
   {
    "path": "cislink_elements/Osteocyte.element_gene_scores.tsv.gz",
    "category": "CisLink",
-   "description": "CisLink-Extended and CisLink-Base scores of every candidate element for every gene within 1 Mb, Osteocyte",
+   "description": "CisLink-Extended and CisLink-Base scores of every candidate element for every gene within 1 Mb, Osteocyte-lineage",
    "format": "TSV (gzip)",
    "analysis": "A31 (CisLink v1.5.0, element centre)",
    "licence": "CC BY 4.0",
@@ -821,7 +821,7 @@
   {
    "path": "cislink_elements/Osteocyte.predicted_links.tsv.gz",
    "category": "CisLink",
-   "description": "Element-gene pairs without a listed Hi-C pair and with CisLink-Extended in the top 5% of the cell type; top2 marks those the website shows, Osteocyte",
+   "description": "Element-gene pairs without a listed Hi-C pair and with CisLink-Extended in the top 5% of the cell type; top2 marks those the website shows, Osteocyte-lineage",
    "format": "TSV (gzip)",
    "analysis": "A31 (CisLink v1.5.0, element centre)",
    "licence": "CC BY 4.0",
@@ -935,8 +935,8 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 64010,
-   "md5": "4a8c20ca5dcd98ec02d35e6bf9d15b8b",
+   "size": 64146,
+   "md5": "d605a505aa9f9560c92a1e919bc0bbac",
    "date": "2026-12-21",
    "columns": []
   },
@@ -1026,7 +1026,7 @@
   {
    "path": "hic/Osteocyte.hic",
    "category": "Hi-C maps",
-   "description": "Hi-C contact map (.hic, SCALE), Osteocyte",
+   "description": "Hi-C contact map (.hic, SCALE), Osteocyte-lineage",
    "format": ".hic",
    "analysis": "Hi-C v2",
    "licence": "CC BY 4.0",
@@ -1296,7 +1296,7 @@
   {
    "path": "loops/Osteocyte.loops.bedpe",
    "category": "Loops",
-   "description": "HiCCUPS loops (5 and 10 kb, SCALE), full sequencing depth, Osteocyte",
+   "description": "HiCCUPS loops (5 and 10 kb, SCALE), full sequencing depth, Osteocyte-lineage",
    "format": "BEDPE with header",
    "analysis": "A2",
    "licence": "CC BY 4.0",
@@ -1336,7 +1336,7 @@
   {
    "path": "loops/Osteocyte.loops_depth_matched.bedpe",
    "category": "Loops",
-   "description": "HiCCUPS loops at the depth of the osteoblast map (841 million contacts), Osteocyte",
+   "description": "HiCCUPS loops at the depth of the osteoblast map (841 million contacts), Osteocyte-lineage",
    "format": "BEDPE with header",
    "analysis": "A2",
    "licence": "CC BY 4.0",
@@ -1490,8 +1490,8 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 30333,
-   "md5": "5ae6fa18ab1fed92b4c0b45e3d9737db",
+   "size": 30397,
+   "md5": "b574f2b408a5f30546b735a92a5c29d9",
    "date": "2026-12-21",
    "available_now": true,
    "url": "/downloads/osteocyte_lineage_model_card.md",
@@ -1542,7 +1542,7 @@
   {
    "path": "tracks/osteocyte_lineage_all_marks/human_osteocyte_ChromHMM25.predicted12marks.hg38.bb",
    "category": "Osteocyte-lineage tracks",
-   "description": "Osteocyte-lineage chromatin track human_osteocyte_ChromHMM25.predicted12marks.hg38.bb, Osteocyte chromatin states (predicted): 25-state segmentation (Roadmap's 25-state model) of 12 marks predicted by ChromImpute in this study, GRCh38",
+   "description": "Osteocyte-lineage chromatin track human_osteocyte_ChromHMM25.predicted12marks.hg38.bb, Osteocyte-lineage chromatin states (predicted): 25-state segmentation (Roadmap's 25-state model) of 12 marks predicted by ChromImpute in this study, GRCh38",
    "format": "bigWig / bigBed",
    "analysis": "A5, A6 (ChromImpute; observed tracks from ENCODE H9-derived osteocyte-lineage cells)",
    "licence": "CC BY 4.0",
@@ -2605,7 +2605,7 @@
   {
    "path": "tracks/Osteocyte/ATAC_seq_Osteocyte_pvalue.bigwig",
    "category": "Signal tracks",
-   "description": "Osteocyte track ATAC_seq_Osteocyte_pvalue.bigwig, observed (ENCODE snATAC-seq ENCSR146VJA, fragments ENCFF723UHM): pseudo-bulk of 6,582 cells, MACS2 -log10 P, made by this study",
+   "description": "Osteocyte-lineage track ATAC_seq_Osteocyte_pvalue.bigwig, observed (ENCODE snATAC-seq ENCSR146VJA, fragments ENCFF723UHM): pseudo-bulk of 6,582 cells, MACS2 -log10 P, made by this study",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
@@ -2626,7 +2626,7 @@
   {
    "path": "tracks/Osteocyte/ChromHMM25_predicted12marks_dense.bed",
    "category": "Signal tracks",
-   "description": "Osteocyte track ChromHMM25_predicted12marks_dense.bed, Osteocyte chromatin states (predicted): 25-state segmentation (Roadmap's 25-state model) of 12 marks predicted by ChromImpute in this study, GRCh38",
+   "description": "Osteocyte-lineage track ChromHMM25_predicted12marks_dense.bed, Osteocyte-lineage chromatin states (predicted): 25-state segmentation (Roadmap's 25-state model) of 12 marks predicted by ChromImpute in this study, GRCh38",
    "format": "BED",
    "analysis": "website tracks",
    "licence": "CC BY 4.0",
@@ -2647,7 +2647,7 @@
   {
    "path": "tracks/Osteocyte/DNase_seq_Osteocyte.bigWig",
    "category": "Signal tracks",
-   "description": "Osteocyte track DNase_seq_Osteocyte.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_DNase.observed.ENCODE_ENCFF226FAT.hg38.bigWig",
+   "description": "Osteocyte-lineage track DNase_seq_Osteocyte.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_DNase.observed.ENCODE_ENCFF226FAT.hg38.bigWig",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2668,7 +2668,7 @@
   {
    "path": "tracks/Osteocyte/H3K27ac_Osteocyte_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Osteocyte track H3K27ac_Osteocyte_pvalue.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K27ac.observed.ENCODE_ENCFF008DGZ.hg38.bigWig",
+   "description": "Osteocyte-lineage track H3K27ac_Osteocyte_pvalue.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K27ac.observed.ENCODE_ENCFF008DGZ.hg38.bigWig",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2689,7 +2689,7 @@
   {
    "path": "tracks/Osteocyte/H3K4me1_Osteocyte_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Osteocyte track H3K4me1_Osteocyte_pvalue.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me1.observed.ENCODE_ENCFF764AIS.hg38.bigWig",
+   "description": "Osteocyte-lineage track H3K4me1_Osteocyte_pvalue.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me1.observed.ENCODE_ENCFF764AIS.hg38.bigWig",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
@@ -2710,7 +2710,7 @@
   {
    "path": "tracks/Osteocyte/H3K4me3_Osteocyte_pvalue.bigWig",
    "category": "Signal tracks",
-   "description": "Osteocyte track H3K4me3_Osteocyte_pvalue.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me3.observed.ENCODE_ENCFF025HQN.hg38.bigWig",
+   "description": "Osteocyte-lineage track H3K4me3_Osteocyte_pvalue.bigWig, observed (ENCODE); identical to tracks/osteocyte_lineage_all_marks/human_osteocyte_H3K4me3.observed.ENCODE_ENCFF025HQN.hg38.bigWig",
    "format": "bigWig",
    "analysis": "website tracks",
    "licence": "ENCODE's terms of use",
