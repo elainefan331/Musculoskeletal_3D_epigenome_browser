@@ -378,16 +378,15 @@ router.get("/:id", async (req, res) => {
     // locus's set list
     if (credibleSets.length > 0) {
       const loci = await Locus.find({ locus_id: { $in: [...new Set(credibleSets.map((c) => c.locus_id))] } },
-        { _id: 0, "credible_sets.cs_uid": 1, "credible_sets.max_pip": 1, ...Object.fromEntries([...PURITY_FIELDS, ...FM_FIELDS].map((f) => [`credible_sets.${f}`, 1])) }).lean();
+        { _id: 0, "credible_sets.cs_uid": 1, "credible_sets.cislink_scored": 1, ...Object.fromEntries([...PURITY_FIELDS, ...FM_FIELDS].map((f) => [`credible_sets.${f}`, 1])) }).lean();
       const sets = new Map(loci.flatMap((l) => l.credible_sets || []).map((s) => [s.cs_uid, s]));
       for (const c of credibleSets) {
         const s = sets.get(c.cs_uid);
         if (!s) continue;
         for (const f of [...PURITY_FIELDS, ...FM_FIELDS]) if (s[f] !== undefined) c[f] = s[f];
         c.unranked = unranked(s);
-        // whether the variant enters the set's gene ranking (PIP > 0.1, or every variant when the set has none above 0.1);
-        // only those variants of Tier 2 sets have CisLink scores
-        if (typeof s.max_pip === "number") c.in_ranking = c.pip > 0.1 || s.max_pip <= 0.1;
+        // yes | no: <reason> | partial: <reason> (addendum 15): why a set's variants have no CisLink scores
+        if (s.cislink_scored !== undefined) c.cislink_scored = s.cislink_scored;
       }
     }
     // the candidate element of the variant: the one its gene rows come from, or else the element recorded in the

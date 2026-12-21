@@ -130,21 +130,6 @@ MODEL_CARD_SERVED = "osteocyte_lineage_model_card.md"  # served by the website b
 RETIRED_COLUMNS = {"capped", "capped_gt1000", "method", "ld_source"}
 
 
-# Which credible-set variants must have CisLink scores (coverage rule; the wording follows analyses/A35: the variants that
-# enter the gene ranking). Variants of large ABF sets below the PIP threshold may be unscored.
-SCORE_RULE_SHORT = "enter the gene ranking of a ranked set (PIP above 0.1, or every variant of a set with none above 0.1)"
-SCORE_RULE = ("Every variant of a Tier 1 set is scored. In Tier 2, the variants that enter the gene ranking of a ranked set are "
-              "scored (PIP above 0.1, or every variant of a set with none above 0.1; sets of low purity are not ranked); the "
-              "other variants of the large ABF sets are not.")
-
-
-def must_be_scored(cs):
-    """Boolean per row of credible_sets: Tier 1 rows; Tier 2 rows of a ranked set (purity_status not low) that enter the gene
-    ranking (PIP > 0.1, or every row of a set whose largest PIP is at most 0.1)."""
-    top = cs.groupby("cs_uid").pip.transform("max")
-    return (cs.tier == "1") | ((cs.purity_status != "low") & ((cs.pip > 0.1) | (top <= 0.1)))
-
-
 def stack(frames, dictionary):
     """Rows of several exports (read as text, so values are written as exported) in one table: the union of their
     columns, empty where an export lacks one; retired columns dropped; booleans written True/False. Every column must be
@@ -286,8 +271,9 @@ CS_COLS = {
     "z_marginal": ("float", "GWAS z-score of the variant (Tier 2 GWAS Catalog studies)"),
     "pip": ("float", "posterior inclusion probability from the method in fm_method"),
     "norm_status": ("string", "Tier 2: same (the variant as written was already normalised); normalised; lead_resolved_dbsnp (a PICS "
-                              "lead absent from 1000 Genomes, completed from dbSNP by rsID); lead_not_in_panel (multi-allelic PICS lead "
-                              "that could not be resolved; position kept)"),
+                              "lead absent from 1000 Genomes, completed from dbSNP by rsID); lead_allele_not_resolved (a PICS lead "
+                              "whose allele the GWAS Catalog does not resolve: each dbSNP candidate allele at the position is listed, "
+                              "PIP 1/k each)"),
     "pip_finemap": ("float", "PIP from FINEMAP (eBMD release only)"), "beta_posterior": ("float", "posterior effect"),
     "LD_HWE": ("boolean", "in LD with a variant failing HWE (eBMD release)"), "LD_SV": ("boolean", "in LD with a structural variant (eBMD release)"),
     "locus_id": ("string", "locus"), **FM_COLS,
@@ -304,6 +290,9 @@ D["credible_set_summary"] = {
     "lead_chisq_marginal": ("float", "chi-square of the lead"),
     "lead_variant_hg38_norm": ("string", "the lead normalised as variant_hg38_norm"),
     "locus_id": ("string", "locus"), "nearest_gene": ("string", "protein-coding gene nearest to the lead"), **FM_COLS,
+    "cislink_scored": ("string", "whether the set's variants have CisLink scores (cislink_credible_sets/): yes; no: set_over_1000_variants "
+                                 "(Tier 2 sets of more than 1,000 variants, all of low purity and not ranked); no or partial: "
+                                 "no_protein_coding_tss_1mb (no protein-coding TSS within 1 Mb of the set's or some of its variants)"),
 }
 D["candidate_genes"] = {
     "phenotype_id": ("string", "phenotype"), "driver_variant": ("string", "variant with the highest PIP-weighted CisLink-Base score for the gene in the set"),
@@ -332,6 +321,14 @@ D["cislink_cs"] = {
     **{f"ext_{c}": ("float", f"CisLink-Extended score in {c} (highest over the gene's transcripts); not comparable between cell types") for c in ("hMSC", "osteoblast", "osteocyte", "myoblast", "myotube")},
     "ext_osteocyte_obmarks": ("float", "CisLink-Extended score in osteocyte-lineage cells with the osteoblast's measured histone marks in place of the predicted ones"),
     "tiers": ("string", "tiers whose credible sets in this release contain the variant: 1, 2 or 1;2"),
+    "allele_resolved": ("boolean", "False for the candidate alleles of PICS lead variants whose allele the GWAS Catalog does not resolve "
+                                   "(the scores do not depend on the allele)"),
+}
+D["cislink_unscored"] = {
+    "variant_hg38": ("string", "credible-set variant without CisLink scores, normalised as variant_hg38_norm"),
+    "cs_uid": ("string", "credible set that contains it (one row per variant and set)"),
+    "reason": ("string", "set_over_1000_variants (a Tier 2 set of more than 1,000 variants, of low purity and not ranked) or "
+                         "no_protein_coding_tss_1mb (no protein-coding TSS within 1 Mb)"),
 }
 D["loops"] = {
     "chr1": ("string", "chromosome of anchor 1 (chr-prefixed)"), "x1": ("integer", "anchor 1 start, 0-based"), "x2": ("integer", "anchor 1 end, exclusive"),
@@ -576,32 +573,34 @@ class Release:
             for c in CELLS:
                 self.add(f"cislink_credible_sets/{c}.variant_gene_scores.tsv.gz", "CisLink", f"CisLink scores of credible-set variants, {c}", "TSV (gzip)", "A8", D["cislink_cs"], status="pending", note="waits for the normalised exports")
             return
-        # one file for both tiers (user decision 2026-12-18): the atlas-wide scores of credible-set variants, kept for the
-        # variants of the released credible sets, with `tiers` recomputed from them. Not every variant of the large ABF
-        # sets is scored; the build fails only if a variant that SCORE_RULE says must be scored is missing, and the
-        # file's note states the coverage per tier.
-        cols = ["phenotype_id", "cs_uid", "variant_hg38_norm", "purity_status", "pip"]
-        rel_cs = pd.read_csv(self.root / "phenotypes/credible_sets.tsv.gz", sep="\t", usecols=cols, dtype={c: str for c in cols[:4]}, keep_default_na=False)
+        # one file for both tiers (user decision 2026-12-18) and its companion of unscored variants (addendum 15): together
+        # they hold every credible-set variant of the release; the build stops if a variant is in neither or in both
+        cols = ["phenotype_id", "cs_uid", "variant_hg38_norm"]
+        rel_cs = pd.read_csv(self.root / "phenotypes/credible_sets.tsv.gz", sep="\t", usecols=cols, dtype=str, keep_default_na=False)
         tier = pd.read_csv(self.root / "phenotypes/phenotypes.tsv", sep="\t", usecols=["phenotype_id", "tier"], dtype=str).set_index("phenotype_id").tier
         rel_cs["tier"] = rel_cs.phenotype_id.map(tier)
-        rel_cs["pip"] = pd.to_numeric(rel_cs.pip, errors="coerce")
-        # a variant without a normalised ID (an unresolved multi-allelic PICS lead, norm_status lead_not_in_panel) cannot be scored
-        rel_cs = rel_cs[rel_cs.variant_hg38_norm != ""]
-        rel_cs["required"] = must_be_scored(rel_cs)
+        if (rel_cs.variant_hg38_norm == "").any():
+            raise SystemExit(f"{int((rel_cs.variant_hg38_norm == '').sum())} credible-set rows without a normalised variant ID")
         vt = rel_cs.groupby("variant_hg38_norm").tier.agg(lambda t: ";".join(sorted(set(t))))
         x = pd.read_csv(ps / "variant_gene_scores.tsv.gz", sep="\t", dtype=str, keep_default_na=False)
         x = x[x.variant_hg38.isin(vt.index)].copy()
-        scored = set(x.variant_hg38)
-        missing = sorted(set(rel_cs.variant_hg38_norm[rel_cs.required]) - scored)
-        if missing:
-            raise SystemExit(f"variant_gene_scores.tsv.gz lacks {len(missing)} credible-set variants that {SCORE_RULE_SHORT}, e.g. {missing[:3]}")
-        cov = []
-        for t, g in rel_cs.groupby("tier"):
-            v = set(g.variant_hg38_norm); req = set(g.variant_hg38_norm[g.required])
-            cov.append(f"Tier {t}: {len(v & scored):,} of {len(v):,} credible-set variants scored, among them all {len(req):,} that {SCORE_RULE_SHORT}")
+        un = pd.read_csv(ps / "variant_gene_scores_unscored.tsv.gz", sep="\t", dtype=str, keep_default_na=False)
+        un = un[un.cs_uid.isin(set(rel_cs.cs_uid))]
+        scored, unscored = set(x.variant_hg38), set(un.variant_hg38)
+        neither, both = set(vt.index) - scored - unscored, scored & unscored
+        if neither or both:
+            raise SystemExit(f"credible-set variants in neither score file: {len(neither)} (e.g. {sorted(neither)[:3]}); in both: {len(both)} (e.g. {sorted(both)[:3]})")
+        cov = "; ".join(f"Tier {t}: {len(set(g.variant_hg38_norm) & scored):,} of {g.variant_hg38_norm.nunique():,} credible-set variants scored"
+                        for t, g in rel_cs.groupby("tier"))
         x["tiers"] = x.variant_hg38.map(vt)
         x = stack([x], D["cislink_cs"])
-        note = SCORE_RULE + " " + "; ".join(cov) + "."
+        un = stack([un.sort_values(["variant_hg38", "cs_uid"])], D["cislink_unscored"])
+        write_tsv(un, self.root / "cislink_credible_sets/variant_gene_scores_unscored.tsv.gz")
+        self.add("cislink_credible_sets/variant_gene_scores_unscored.tsv.gz", "CisLink",
+                 "Credible-set variants without CisLink scores and the reason (" + ", ".join(f"{r}: {n:,}" for r, n in un.reason.value_counts().items())
+                 + " variant-set rows); with variant_gene_scores.tsv.gz it covers every credible-set variant", "TSV (gzip)", "A35 (addendum 15)", D["cislink_unscored"])
+        note = ("Together with variant_gene_scores_unscored.tsv.gz, every credible-set variant of the release. " + cov
+                + ". allele_resolved = False marks the candidate alleles of PICS leads whose allele the GWAS Catalog does not resolve.")
         rel = "cislink_credible_sets/variant_gene_scores.tsv.gz"
         write_tsv(x, self.root / rel)
         self.add(rel, "CisLink", "CisLink-Base and CisLink-Extended scores of every credible-set variant (both tiers) for every protein-coding "

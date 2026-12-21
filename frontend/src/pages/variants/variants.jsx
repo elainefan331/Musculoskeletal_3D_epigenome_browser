@@ -16,10 +16,9 @@ const na = (value) => value ?? "NA";
 // key of the per-cell annotation fields of a variant (`state`, `element`)
 const FIELD = { hMSC: "hMSC", Osteoblast: "OB", Osteocyte: "OC", Myoblast: "MB", Myotube: "MT" };
 const CLASS_LABEL = { promoter: "Promoter", proximal: "Proximal", distal: "Distal", predicted: "CisLink-predicted link" };
-// a Tier 2 credible-set variant that enters no gene ranking (PIP at most 0.1 in a set with a variant above 0.1) is not
-// scored [wording to be confirmed by the A35 analysis record]
-const UNSCORED_BELOW_PIP_TEXT = "This variant has a PIP of 0.1 or less in a credible set that has variants above 0.1, so it does not enter the "
-  + "set's gene ranking. Only the variants that enter a ranking are scored with CisLink; see the set's ranked genes on its locus page.";
+// why a credible-set variant has no CisLink scores (wording of the A35 record, addendum 15)
+const UNSCORED_LARGE_SET_TEXT = "Not scored by CisLink: this variant belongs only to credible sets with more than 1,000 variants; these sets have "
+  + "low purity and are shown but not ranked.";
 const fmtPercentile = (p) => (p >= 99.95 ? ">99.9" : p.toFixed(1));
 
 const fmtInt = (x) => Number(x).toLocaleString("en-US");
@@ -404,16 +403,16 @@ const Variants = () => {
       {data && showallele && ((data.cislinkScores || []).some((r) => r.variant_hg38 === showallele.variantID) ? (
         <VariantCislink rows={data.cislinkScores.filter((r) => r.variant_hg38 === showallele.variantID)} celltype={celltype} />
       ) : data.credibleSets.some((c) => c.variant_hg38 === showallele.variantID) ? (
-        // a fine-mapped variant without scores: all its credible sets have no gene ranking (low purity; their variants
-        // are not scored); or it enters no ranking (Tier 2: PIP at most 0.1 in a set that has a variant above 0.1; only
-        // the variants that enter a ranking are scored); or no protein-coding gene lies within 1 Mb (gene deserts)
+        // a fine-mapped variant without scores (addendum 15: the score and unscored files together hold every
+        // credible-set variant): its sets have more than 1,000 variants (cislink_scored "no: set_over_1000_variants");
+        // or no protein-coding gene lies within 1 Mb (gene deserts); older exports: low purity
         <div className="variant-cislink">
           <h3 className="variant-section-title">CisLink scores of this variant</h3>
           <p className="phenotype-note">
             {(() => {
               const sets = data.credibleSets.filter((c) => c.variant_hg38 === showallele.variantID);
-              if (sets.every((c) => c.unranked)) return "Its credible sets have low purity, so their candidate genes are not ranked and their variants have no CisLink scores.";
-              if (sets.every((c) => c.unranked || c.in_ranking === false)) return UNSCORED_BELOW_PIP_TEXT;
+              if (sets.every((c) => String(c.cislink_scored ?? "").startsWith("no: set_over_1000"))) return UNSCORED_LARGE_SET_TEXT;
+              if (sets.every((c) => c.cislink_scored === undefined && c.unranked)) return "Its credible sets have low purity, so their candidate genes are not ranked and their variants have no CisLink scores.";
               return "No protein-coding gene has a transcription start site within 1 Mb of this variant, so CisLink gives it no scores.";
             })()}
           </p>
