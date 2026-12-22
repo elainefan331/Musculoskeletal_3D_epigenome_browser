@@ -96,7 +96,9 @@ def main():
                             else:
                                 continue
                             break
-                elif re.search(r"\.(json|tsv|txt|md|csv|html|js)$", low) and p.stat().st_size < 50_000_000:
+                # data and documentation text; JavaScript bundles are code (igv.js carries "hg19" only as its default
+                # genome id when none is set; the site always sets hg38), not data or a coordinate system served
+                elif re.search(r"\.(json|tsv|txt|md|csv|html)$", low) and p.stat().st_size < 50_000_000:
                     m = TEXT.search(p.read_text(errors="replace"))
                     if m:
                         hits.append(f"{rel}: text {m.group(0)}")
