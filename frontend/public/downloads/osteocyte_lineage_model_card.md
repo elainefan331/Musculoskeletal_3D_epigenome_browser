@@ -2,8 +2,8 @@
 
 Version 2, 2026-12-15, updated 2026-12-18 to the deployed atlas (data release atlas_v1.0 of 2026-12-18, GRCh38 only;
 genome-wide counts of displayed links; the credible-set comparison rerun on the final exports). Version 1 was written
-on 2026-10-25; this version adds the results of 2026-10-26 to 10-29 (within-sample ensemble ens075, S-LDSC, CisLink,
-Hi-C QC), the comparison with ens075 and eDICE and the reasons neither was adopted, and later evidence from the atlas
+on 2026-10-25; this version adds the results of 2026-10-26 to 10-29 (within-sample ensemble ens075, S-LDSC; the CisLink
+and Hi-C checks of that period are superseded, Sections 6.2–6.3), the comparison with ens075 and eDICE and the reasons neither was adopted, and later evidence from the atlas
 (Section 6.4). Numbers of version 1 are kept unchanged. Supplementary notes and tables cited below are those of the
 atlas paper (Additional file 1: notes; Additional file 2: tables).
 
@@ -232,8 +232,8 @@ MSCproxy gave w = 0.75 (Pearson +0.004), but choosing on MSCproxy and scoring on
 1. The extra cell-specific peaks are few in absolute terms (about 1% → 3% of specific bins).
 2. Its weight cannot be chosen robustly: the cross-validation failed, and leave-one-test-out choices moved between
    0.6 and 0.75.
-3. ChromImpute keeps all 12 tracks from one method, so the ChromHMM segmentation, S-LDSC and CisLink results built
-   on it stand.
+3. ChromImpute keeps all 12 tracks from one method, so the ChromHMM segmentation, the S-LDSC results and the atlas's
+   CisLink-Extended scores built on it stand.
 
 **Why eDICE was not adopted**
 1. Its accuracy gain is small (mean Pearson +0.014; C4 +0.015), below the pre-specified +0.02.
@@ -268,42 +268,25 @@ Plan fixed before any result (2026-10-26); results judged under that plan (2026-
   threshold and of the same order as measured comparators (osteoblast H3K4me2 6.17, osteoblast H2A.Z 2.75, MSC H3K9ac
   4.17; the MSC H3K9ac comparator is itself enriched for T2D, z 2.48).
 
-### 6.2 CisLink on the hFOB CRISPRi BMD screen (2026-10-26 to 10-29)
+### 6.2 CisLink on the hFOB CRISPRi BMD screen (2026-10-26 to 10-29) — superseded
 
-CisLink-E2G and -V2G on the variants of the hFOB CRISPRi screen (Conery 2025), osteocyte-lineage inputs against the
-osteoblast. Bootstrap over variants, B = 2000. Osteocyte-lineage runs used the mergedOC v2 Hi-C at 5 kb SCALE. CisLink
-version: the runs used an editable install of CisLink; on 27–29 October it was v1.3.1 plus documentation and CI
-commits only, and the osteoblast run of 26 October used a commit that differs from v1.3.1 only in the
-reference-download pointer. Uncommitted local changes at that time cannot be excluded; the atlas itself uses v1.5.0.
+**Superseded; results withdrawn.** In October 2026 CisLink was run on the variants of the hFOB CRISPRi screen
+(Conery 2025) with osteocyte-lineage inputs, comparing the ChromImpute marks, the ens075 marks and the osteoblast's
+measured marks for the five unmeasured marks, with several Hi-C maps. Those runs used a merged osteocyte Hi-C map
+(cultured cells plus bone powder) whose bone-powder part was built from only half of its read pairs, because of a
+pairing error in the conversion script. Their numbers are therefore not reported here. The atlas does not use that
+map: it uses the cultured osteocyte-lineage map (v2) everywhere (Section 6.3). The atlas's own evaluation on the hFOB
+perturbation screens, with the inputs the atlas uses, is Additional file 2: Table S19.
 
-"Manuscript" pair set (variants with ≥ 1 positive; 306 pairs, 22 positives), E2G AUPRC:
+### 6.3 Hi-C map of osteocyte-lineage cells
 
-| run | AUPRC (95% CI) | vs osteoblast | vs ens075 |
-|---|---|---|---|
-| osteoblast | 0.636 (0.435–0.841) | | |
-| osteocyte-lineage, ChromImpute marks (released) | 0.522 (0.330–0.758) | −0.114 (−0.177, −0.033) | +0.003 (−0.003, +0.015) |
-| osteocyte-lineage, ens075 marks | 0.519 (0.328–0.753) | −0.117 (−0.181, −0.035) | |
-| osteocyte-lineage, osteoblast's measured marks in place of the 5 | 0.510 (0.304–0.745) | −0.126 (−0.212, −0.031) | −0.009 (−0.064, +0.047) |
-| distance only | 0.572 (0.375–0.782) | | |
-
-- The choice between ChromImpute, ens075 and the osteoblast's measured marks for the 5 unmeasured marks changes
-  AUPRC by ≤ 0.012 (all CIs include 0). V2G is identical across these runs (0.512).
-- Osteocyte-lineage inputs score below the osteoblast on this osteoblast (hFOB) screen, as expected for a cell-type
-  mismatch.
-- Hi-C ablation (ens075 marks): no Hi-C 0.525, megamap 0.522, osteoblast OB13 Hi-C 0.534, earlier v1 map 0.521; none
-  differs from the default by more than +0.015.
-- On all 89 tested variants (1,138 pairs, 22 positives) every osteocyte-lineage run is 0.264–0.274 against osteoblast 0.363
-  and distance 0.291.
-
-### 6.3 Hi-C QC of the osteocyte-lineage map
-
-- 2026-10-28: mergedOC had 1.41 × 10⁹ intra- and 3.04 × 10⁸ inter-chromosomal contacts (cis share 0.82), 28.5% of
-  intra contacts under 20 kb against 48.6% in OB13, and a P(s) slope (50 kb–2 Mb) of −1.12 against −1.30; the
-  deduplicated v2 map had no inter-chromosomal contacts.
-- **Superseded by the atlas map** (2026-11-28; Additional file 2: Table S11): the atlas uses cultOC alone, rebuilt as
-  v2 with chrX (8.83 × 10⁸ intra contacts, 30.6% within 150 kb, P(s) slope 300 kb–3 Mb −1.34; OB13 v2 44.6%, −1.41).
-  mergedOC and powderOC are not used (powderOC 21.2%, −0.99; mostly haematopoietic). The Hi-C map is not an input of
-  the imputation model; it matters only for CisLink.
+- **Superseded:** a first quality check (2026-10-28) was done on the merged map described in Section 6.2 (cultured
+  cells plus bone powder), whose bone-powder part was built from only half of its read pairs; it is not used and its
+  numbers are not reported.
+- **The atlas map** (2026-11-28; Additional file 2: Table S11): the atlas uses the cultured osteocyte-lineage map alone,
+  rebuilt as v2 with chrX (8.83 × 10⁸ intra-chromosomal contacts, 30.6% within 150 kb, P(s) slope 300 kb–3 Mb −1.34;
+  osteoblast v2 44.6%, −1.41). The bone-powder map is not used and not deposited. The Hi-C map is not an input of the
+  imputation model; it matters only for CisLink.
 
 ### 6.4 Predicted against measured osteoblast marks in CisLink-Extended
 

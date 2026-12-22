@@ -193,9 +193,11 @@ router.get("/:id", async (req, res) => {
   try {
     const found = await resolveGene(id);
     const gene = found ? [found] : [];
+    // GWAS Catalog associations that report the gene: only the fields the gene page shows (the collection also holds
+    // columns of the former pipeline, which the site no longer uses)
     const diseases = await Disease2variant.find({
       Reported_gene: geneListRegex(id),
-    }).sort({ "P-value": 1 });
+    }, { Disease_trait: 1, "OR-Beta": 1, Pubmed: 1, "P-value": 1, Reported_gene: 1, RSID: 1, STUDY_ACCESSION: 1 }).sort({ "P-value": 1 });
     // exonic variants of the gene; the final annotation has the genes as an indexed array
     const coding = (await variantShape()) === "v1"
       ? await VariantModel.find({ GeneName_ID_Ensembl: id, Region_Ensembl: "exonic" }).lean()

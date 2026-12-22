@@ -44,9 +44,10 @@ const Phenotype = () => {
                 {" "}(N = {phenotype.finemapping_n?.toLocaleString()}).
                 {phenotype.fm_counts ? <>{" "}<span title={SET_CHIPS_LEGEND}>Credible sets by method: {fmSummary(phenotype.fm_counts)}.</span></> : ""}
                 {" "}Locus plots: {phenotype.locus_plot_sumstats}.
-                {" "}<a className="phenotype-link" target="_blank" rel="noreferrer"
-                    href={`https://msk.hugeamp.org/phenotype.html?phenotype=${phenotype.mskkp_phenotype}`}>
-                    View in the Musculoskeletal Knowledge Portal</a>
+                {/* only phenotypes curated by MSK-KP have a portal page (Tier 1, fracture, grip strength) */}
+                {phenotype.mskkp_phenotype && <>{" "}<a className="phenotype-link" target="_blank" rel="noreferrer"
+                    href={`https://msk.hugeamp.org/phenotype.html?phenotype=${encodeURIComponent(phenotype.mskkp_phenotype)}`}>
+                    View in the Musculoskeletal Knowledge Portal</a></>}
             </p>
             <p className="phenotype-note">
                 Each cell shows the top-ranked target gene of the locus in that cell type, ranked by{" "}

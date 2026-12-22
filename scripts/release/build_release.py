@@ -44,6 +44,9 @@ CHROMS = [str(c) for c in range(1, 23)] + ["X", "Y"]
 # original terms. Each third-party clause is written once, here, and used by LICENSE, sources.tsv, README and the
 # manifest's per-file fields. The eBMD clause changes if the authors of the UK Biobank fine-mapping release grant
 # permission: edit EBMD only.
+# date of this release (draft), written to CHANGELOG.md, the manifest's `generated` field and the documentation files;
+# file entries carry the date of their data (the newest input), so a rebuild changes only what changed
+RELEASE_DATE = "2026-12-22"
 LICENCE = "CC BY 4.0"
 LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/legalcode"
 LICENCE_SUMMARY = "CC BY 4.0 with third-party exceptions (see LICENSE)"
@@ -496,8 +499,11 @@ class Release:
         self.entries = json.loads(self.entries_file.read_text()) if self.entries_file.exists() else {}
         self.workers = a.workers
         self.model_card = getattr(a, "model_card", None)
+        self.model_card_date = getattr(a, "model_card_date", None)
+        if self.model_card and not self.model_card_date:
+            raise SystemExit("--model-card needs --model-card-date (the date of the card's version, e.g. its last commit on main)")
 
-    def add(self, rel, category, description, fmt, analysis, dictionary, status="included", source=None, date=None, note=None, size=None, md5sum=None):
+    def add(self, rel, category, description, fmt, analysis, dictionary, status="included", source=None, date=None, note=None, size=None, md5sum=None, inputs=None):
         licence, third_party = file_terms(rel)
         description = display_cells(description)
         e = dict(path=rel, category=category, description=description, format=fmt, analysis=analysis, licence=licence,
@@ -506,7 +512,11 @@ class Release:
         if status == "included":
             e["size"] = p.stat().st_size
             e["md5"] = md5(p)
-            e["date"] = date or dt.date.fromtimestamp(p.stat().st_mtime).isoformat()
+            # the date of the data: given, or the newest input (the source file of a copy); never the release copy's mtime
+            ins = [Path(x) for x in (inputs or ([source] if source else []))]
+            if not date and not ins:
+                raise SystemExit(f"{rel}: no data date (pass date= or inputs=)")
+            e["date"] = date or dt.date.fromtimestamp(max(x.stat().st_mtime for x in ins)).isoformat()
         else:
             e["size"] = size
             e["md5"] = md5sum
@@ -540,9 +550,12 @@ class Release:
                 t2[pid] = ex
         dirs += sorted(t2.items())
         frames = {k: [] for k in ["phenotypes", "loci", "credible_sets", "credible_set_summary", "locus_genes", "locus_genes_all"]}
+        self.pheno_inputs = []
         for pid, ex in dirs:
             for k in frames:
-                x = pd.read_csv(ex / (f"{k}.tsv.gz" if k == "locus_genes_all" else f"{k}.tsv"), sep="\t", low_memory=False, dtype=str, keep_default_na=False)
+                f = ex / (f"{k}.tsv.gz" if k == "locus_genes_all" else f"{k}.tsv")
+                self.pheno_inputs.append(f)
+                x = pd.read_csv(f, sep="\t", low_memory=False, dtype=str, keep_default_na=False)
                 if k != "phenotypes":
                     x.insert(0, "phenotype_id", pid)
                 frames[k].append(x)
@@ -568,7 +581,7 @@ class Release:
                    f"All candidate genes within 1 Mb of each credible set (not only the top-ranked ones), same columns ({tiers})", "TSV (gzip)", "A8, A35", None)]
         for name, x, dic, desc, fmt, ana, note in tables:
             write_tsv(x, out / name)
-            self.add(f"phenotypes/{name}", "Phenotypes and loci", desc, fmt, ana, D[dic], note=note)
+            self.add(f"phenotypes/{name}", "Phenotypes and loci", desc, fmt, ana, D[dic], note=note, inputs=self.pheno_inputs)
         return True
 
     # -- CisLink scores of credible-set variants (A8 feature tables) -----------------------------------------
@@ -605,13 +618,15 @@ class Release:
         write_tsv(un, self.root / "cislink_credible_sets/variant_gene_scores_unscored.tsv.gz")
         self.add("cislink_credible_sets/variant_gene_scores_unscored.tsv.gz", "CisLink",
                  "Credible-set variants without CisLink scores and the reason (" + ", ".join(f"{r}: {n:,}" for r, n in un.reason.value_counts().items())
-                 + " variant-set rows); with variant_gene_scores.tsv.gz it covers every credible-set variant", "TSV (gzip)", "A35 (addendum 15)", D["cislink_unscored"])
+                 + " variant-set rows); with variant_gene_scores.tsv.gz it covers every credible-set variant", "TSV (gzip)", "A35 (addendum 15)", D["cislink_unscored"],
+                 inputs=[ps / "variant_gene_scores_unscored.tsv.gz"])
         note = ("Together with variant_gene_scores_unscored.tsv.gz, every credible-set variant of the release. " + cov
                 + ". allele_resolved = False marks the candidate alleles of PICS leads whose allele the GWAS Catalog does not resolve.")
         rel = "cislink_credible_sets/variant_gene_scores.tsv.gz"
         write_tsv(x, self.root / rel)
         self.add(rel, "CisLink", "CisLink-Base and CisLink-Extended scores of every credible-set variant (both tiers) for every protein-coding "
-                 f"gene within 1 Mb, in the five cell types. {OSTEOCYTE_NOTE}", "TSV (gzip)", "A8, A35 (CisLink v1.5.0)", D["cislink_cs"], note=note)
+                 f"gene within 1 Mb, in the five cell types. {OSTEOCYTE_NOTE}", "TSV (gzip)", "A8, A35 (CisLink v1.5.0)", D["cislink_cs"], note=note,
+                 inputs=[ps / "variant_gene_scores.tsv.gz"])
 
     # -- Hi-C layers ------------------------------------------------------------------------------------------
     def hic_tables(self):
@@ -631,11 +646,12 @@ class Release:
                 rel = f"loops/{c}.{kind}.bedpe"
                 write_tsv(x, self.root / rel)
                 self.add(rel, "Loops", desc, "BEDPE with header", "A2", D["loops"], source=src, note="; ".join(filter(None, [COORD_BED, note])))
-            el = pd.read_csv(d / f"phenotype_search/cislink/{ELEMENT_SET[c]}.features.tsv.candidates.bed", sep="\t", header=None, names=["chr", "start", "end", "signal"]).drop_duplicates()
+            el_src = d / f"phenotype_search/cislink/{ELEMENT_SET[c]}.features.tsv.candidates.bed"
+            el = pd.read_csv(el_src, sep="\t", header=None, names=["chr", "start", "end", "signal"]).drop_duplicates()
             rel = f"elements/{c}.candidate_elements.bed"
             (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
             el.sort_values(["chr", "start"]).to_csv(self.root / rel, sep="\t", index=False, header=False)
-            self.add(rel, "Candidate elements", f"Candidate regulatory elements (open chromatin) used by CisLink and the Hi-C layer, {c}", "BED (no header)", "CisLink input", D["elements"], note="; ".join(filter(None, [COORD_BED, note])))
+            self.add(rel, "Candidate elements", f"Candidate regulatory elements (open chromatin) used by CisLink and the Hi-C layer, {c}", "BED (no header)", "CisLink input", D["elements"], note="; ".join(filter(None, [COORD_BED, note])), inputs=[el_src])
             for kind, desc, dic in [("element_gene", f"Element-gene pairs: promoter, proximal and distal (significant Hi-C interaction) classes, {c}", "element_gene"),
                                     ("promoter_contacts", f"Significant promoter contacts at 5-kb resolution, including bins without a candidate element, {c}", "promoter_contacts")]:
                 src = d / f"hic_interactions/export_v2/{h}.{kind}.tsv.gz"
@@ -652,7 +668,8 @@ class Release:
                               "confidence": conf.map({True: "high", False: "standard"})})
             rel = f"interactions/{c}.interactions.bedpe.gz"
             write_tsv(b.sort_values(["chrom1", "start1"]), self.root / rel)
-            self.add(rel, "Cis-regulatory interactions", f"Distal element-promoter interactions as BEDPE for genome browsers (anchor 2 = TSS in contact), {c}", "BEDPE with header (gzip)", "A29", D["interactions_bedpe"], note=COORD_BED)
+            self.add(rel, "Cis-regulatory interactions", f"Distal element-promoter interactions as BEDPE for genome browsers (anchor 2 = TSS in contact), {c}", "BEDPE with header (gzip)", "A29", D["interactions_bedpe"], note=COORD_BED,
+                     inputs=[d / f"hic_interactions/export_v2/{h}.element_gene.tsv.gz"])
         src = d / "hic_loops/a3/union_classified.tsv"
         shutil.copyfile(src, self.root / "loops/union_loops_classified.tsv")
         self.add("loops/union_loops_classified.tsv", "Loops", "Union of the loops of the five cell types with per-cell calls, enrichment and the sharing class", "TSV", "A3", D["union_loops"], source=src, note="chromosomes without chr prefix; " + COORD_BED)
@@ -689,7 +706,8 @@ class Release:
         for cell in cells:
             x[f"percentile_{cell}"] = x[f"percentile_{cell}"].astype("Int64")
         write_tsv(x, self.root / "expression/gene_expression.tsv")
-        self.add("expression/gene_expression.tsv", "Expression", "TPM and within-cell percentile of each protein-coding gene in the five cell types", "TSV", "website expression table (CisLink RNA-seq inputs)", D["expression"])
+        self.add("expression/gene_expression.tsv", "Expression", "TPM and within-cell percentile of each protein-coding gene in the five cell types", "TSV", "website expression table (CisLink RNA-seq inputs)", D["expression"],
+                 inputs=[d / "site_tracks/gene_expression_tpm.json"])
 
     # -- large files: listed, copied at release --------------------------------------------------------------
     def large(self, server_tracks=None, copy=False):
@@ -764,7 +782,7 @@ class Release:
     # -- documentation, MD5SUMS, manifest --------------------------------------------------------------------
     def docs(self, copy_manifest_to=None):
         r = self.root
-        today = dt.date.today().isoformat()
+        today = RELEASE_DATE
         # the model card of the predicted osteocyte-lineage tracks (MODEL_CARD.md of the manuscript repository, as merged
         # there), next to the tracks it describes
         if self.model_card:
@@ -772,7 +790,7 @@ class Release:
             (r / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(self.model_card, r / rel)
             self.add(rel, "Osteocyte-lineage tracks", "Model card of the predicted osteocyte-lineage tracks: data, method, "
-                     "validation, limitations and intended use", "Markdown", "A6 (model card)", {}, date=today)
+                     "validation, limitations and intended use", "Markdown", "A6 (model card)", {}, date=self.model_card_date)
             # documentation, so available before publication: the website serves a copy from /downloads/
             served = Path(__file__).resolve().parents[2] / "frontend/public/downloads" / MODEL_CARD_SERVED
             shutil.copyfile(self.model_card, served)
@@ -865,7 +883,7 @@ class Release:
         (r / "README.md").write_text("\n".join(lines))
         grch38_gate(r, self.entries)
         for f in ["README.md", "LICENSE", "CHANGELOG.md", "sources.tsv"]:
-            self.add(f, "Documentation", {"README.md": "Overview, file list and data dictionaries", "LICENSE": LICENCE_SUMMARY, "CHANGELOG.md": "Changes between releases", "sources.tsv": "Data sources, accessions, licences or terms, and attribution"}[f], "text", "release", {})
+            self.add(f, "Documentation", {"README.md": "Overview, file list and data dictionaries", "LICENSE": LICENCE_SUMMARY, "CHANGELOG.md": "Changes between releases", "sources.tsv": "Data sources, accessions, licences or terms, and attribution"}[f], "text", "release", {}, date=RELEASE_DATE)
         inc = [e for e in self.entries.values() if e["status"] in ("included", "listed") and e.get("md5")]
         (r / "MD5SUMS").write_text("".join(f"{e['md5']}  {e['path']}\n" for e in sorted(inc, key=lambda e: e["path"])))
         (r / "files.txt").write_text("".join(f"{e['path']}\n" for e in sorted(inc, key=lambda e: e["path"])) + "MD5SUMS\n")
@@ -943,6 +961,7 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--manifest-copy")
     ap.add_argument("--model-card", help="MODEL_CARD.md of the predicted osteocyte-lineage tracks (docs stage)")
+    ap.add_argument("--model-card-date", help="date of that version of the card (YYYY-MM-DD; its last commit on the manuscript main)")
     a = ap.parse_args()
     r = Release(a)
     st = set(a.stages.split(",")) if a.stages != "all" else {"tables", "cislink_cs", "large", "docs"}
