@@ -4,23 +4,25 @@
 
 Most genetic associations with bone and muscle traits lie in noncoding DNA. The MSK 3D Epigenome Atlas links
 fine-mapped association signals of 116 musculoskeletal phenotypes to candidate target genes in five human
-musculoskeletal cell types, using Hi-C, chromatin accessibility, histone marks and gene expression processed with one
-pipeline. It can be explored from a phenotype to a locus, a variant and a gene, down to the 3D chromatin contacts
-behind each link.
+musculoskeletal cell types. It integrates Hi-C maps processed with one pipeline with chromatin accessibility, histone
+modifications (measured, or imputed where unavailable) and gene expression. It can be explored from a phenotype to a
+locus, a variant and a gene, down to the 3D chromatin contacts behind each link.
 
 ## What the atlas contains
 
-**Cell types and data**
+**Cell types and data** (measured unless marked predicted; in-house = generated in the lab)
 
-| Cell type | Generated for the atlas | Public data |
-|---|---|---|
-| Mesenchymal stem cells (hMSC) | Hi-C; ATAC-seq and RNA-seq over osteogenic differentiation (days 1, 4, 7 and 10) | Histone marks and chromatin states: Roadmap Epigenomics imputed tracks of bone-marrow-derived MSC (E026); no histone mark was measured in the atlas's hMSC. CTCF ChIP-seq of bone-marrow MSC (GEO GSE144195) |
-| Osteoblasts (differentiated from hMSC) | Hi-C, ATAC-seq, RNA-seq | ENCODE histone marks, CTCF and DNase-seq |
-| Osteocyte-lineage cells | Hi-C of cultured cells | ENCODE H9-derived cells: six histone marks, CTCF, DNase-seq, single-nucleus ATAC-seq, RNA-seq; five further marks and the chromatin states predicted with ChromImpute in this study |
-| Skeletal myoblasts and myotubes | Hi-C, ATAC-seq | ENCODE histone marks and CTCF; public RNA-seq |
+| Cell type | Hi-C | Accessibility | RNA-seq | Histone marks (11) | CTCF | Chromatin states (25-state) |
+|---|---|---|---|---|---|---|
+| Mesenchymal stem cells (hMSC) | In-house | ATAC-seq, in-house (osteogenic differentiation, days 1, 4, 7 and 10; day 1 is the CisLink input) | In-house (same time course) | Predicted, all 11: Roadmap Epigenomics imputed tracks of bone-marrow-derived MSC (E026); no mark measured | ChIP-seq of primary bone-marrow MSC (GEO GSE144195) | Predicted: Roadmap segmentation E026 |
+| Osteoblasts (from hMSC) | In-house, day 13 | ATAC-seq, in-house, day 15 | In-house, day 15 | 10 from ENCODE; H3K9ac predicted (Roadmap imputed, E129) | ENCODE | Predicted: Roadmap segmentation E129 |
+| Osteocyte-lineage cells | In-house, cultured osteocyte-lineage cells | ENCODE H9-derived cells: snATAC-seq pseudo-bulk and DNase-seq | ENCODE H9-derived cells | 6 from ENCODE H9-derived cells; 5 predicted with ChromImpute in this study | ENCODE H9-derived cells | Predicted in this study (25-state model on the 12 predicted tracks) |
+| Myoblasts | In-house | ATAC-seq, in-house | ENCODE | 11 from ENCODE | ENCODE | Predicted: Roadmap segmentation E120 |
+| Myotubes | In-house | ATAC-seq, in-house | GEO GSE230047 | 11 from ENCODE | ENCODE | Predicted: Roadmap segmentation E121 |
 
-"Osteocyte-lineage" because neither the cultured cells nor the ENCODE H9-derived cells express the mature osteocyte
-markers SOST, DMP1 or FGF23. Every genome-browser track is labelled observed (measured) or predicted, with its source.
+DNase-seq of osteoblasts (ENCODE) and osteocyte-lineage cells is also shown in the genome views; it is not a CisLink
+input. "Osteocyte-lineage" because neither the cultured cells nor the ENCODE H9-derived cells express the mature
+osteocyte markers SOST, DMP1 or FGF23. Every genome-browser track is labelled observed (measured) or predicted, with its source.
 
 **Hi-C.** All five maps were processed alike: bowtie2 alignment to GRCh38 in two steps (end-to-end, then the 5′ part
 of reads trimmed at the ligation junction), mapping quality of at least 30 on both ends and duplicates removed;
@@ -32,7 +34,7 @@ genes (GENCODE v29) and candidate regulatory elements.
 - *Tier 1* (9): Musculoskeletal Knowledge Portal phenotypes with a UK Biobank GWAS whose heritability is enriched in the
   regulatory elements of at least one atlas cell type; SuSiE fine-mapping with UK Biobank LD.
 - *Tier 2* (107): all other musculoskeletal phenotypes (fracture and grip strength, fine-mapped like Tier 1, and GWAS
-  Catalog traits, one study per trait), fine-mapped with the most reliable method each study allows: SuSiE, the
+  Catalog traits, one study per trait), each fine-mapped with the most reliable method its data allow: SuSiE, the
   Million Veteran Program's published SuSiE, approximate Bayes factors or PICS. Tier 2 credible sets are approximate
   and meant for exploration; every set states its method, confidence level and purity.
 
