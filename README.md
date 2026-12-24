@@ -1,62 +1,166 @@
 # Musculoskeletal (MSK) 3D Epigenome Atlas
 
-The **Musculoskeletal (MSK) 3D Epigenome Atlas** is a comprehensive platform designed to empower researchers in the exploration of gene regulation, single nucleotide polymorphisms (SNPs), and traits within cell-type-specific omics data relevant to the musculoskeletal system. This intuitive tool integrates multiple high-quality datasets, enabling in-depth analysis of the genome-wide regulatory landscape across critical MSK cell types.
+**Website:** https://3dgenome.hsl.harvard.edu · **API:** https://3dgenome-api.hsl.harvard.edu/v1/ ([documentation](https://3dgenome.hsl.harvard.edu/api))
 
-In this study, we conducted extensive profiling using **ATAC-seq** and **RNA-seq** on human primary mesenchymal stem cells, osteoblasts, osteocytes, skeletal myoblasts, and myotubes, all derived from bone and skeletal muscle biopsies. To further enrich the data, we incorporated **DNase-seq** and **ChIP-seq** data from the **ENCODE** and **Roadmap Epigenomics** projects. Additionally, we generated high-resolution (2kb) MSK-specific **Hi-C** data to construct comprehensive maps of regulatory elements and 3D chromatin looping structures in MSK-related primary cell types.
+Most genetic associations with bone and muscle traits lie in noncoding DNA. The MSK 3D Epigenome Atlas links
+fine-mapped association signals of 116 musculoskeletal phenotypes to candidate target genes in five human
+musculoskeletal cell types, using Hi-C, chromatin accessibility, histone marks and gene expression processed with one
+pipeline. It can be explored from a phenotype to a locus, a variant and a gene, down to the 3D chromatin contacts
+behind each link.
 
-By combining these robust datasets, the MSK 3D Epigenome Atlas provides a unique and powerful resource for advancing our understanding of gene regulatory mechanisms in human musculoskeletal biology. Researchers can utilize this atlas to gain insights that may inform the development of novel therapeutic strategies targeting musculoskeletal diseases and disorders.
+## What the atlas contains
 
-## Phenotype search
+**Cell types and data**
 
-Phenotype pages start from genome-wide association studies (GWAS) of musculoskeletal phenotypes: phenotype → fine-mapped
-loci → 95% credible sets → predicted target genes (CisLink-Base) in the five cell types → 3D view.
+| Cell type | Generated for the atlas | Public data |
+|---|---|---|
+| Mesenchymal stem cells (hMSC) | Hi-C; ATAC-seq and RNA-seq over osteogenic differentiation (days 1, 4, 7 and 10) | Histone marks and chromatin states: Roadmap Epigenomics imputed tracks of bone-marrow-derived MSC (E026); no histone mark was measured in the atlas's hMSC. CTCF ChIP-seq of bone-marrow MSC (GEO GSE144195) |
+| Osteoblasts (differentiated from hMSC) | Hi-C, ATAC-seq, RNA-seq | ENCODE histone marks, CTCF and DNase-seq |
+| Osteocyte-lineage cells | Hi-C of cultured cells | ENCODE H9-derived cells: six histone marks, CTCF, DNase-seq, single-nucleus ATAC-seq, RNA-seq; five further marks and the chromatin states predicted with ChromImpute in this study |
+| Skeletal myoblasts and myotubes | Hi-C, ATAC-seq | ENCODE histone marks and CTCF; public RNA-seq |
 
-- `/phenotypes`, `/phenotypes/:id`, `/loci/:id` (frontend); `/phenotypes`, `/phenotypes/:id`, `/phenotypes/loci/:id`,
-  `/phenotypes/loci/:id/assoc` (backend, `routes/phenotypes.js`).
-- Collections: `phenotypes`, `loci`, `credible_sets`, `locus_genes`, `locus_assoc` (`models/phenotypeSearch.js`).
-- Load or update one phenotype from its analysis exports (rerunnable; replaces that phenotype's documents and adds it to
-  the home-page autocomplete):
+"Osteocyte-lineage" because neither the cultured cells nor the ENCODE H9-derived cells express the mature osteocyte
+markers SOST, DMP1 or FGF23. Every genome-browser track is labelled observed (measured) or predicted, with its source.
 
-  ```bash
-  cd backend && node scripts/import_phenotype.js /path/to/<phenotype>/export
-  ```
+**Hi-C.** All five maps were processed alike: bowtie2 alignment to GRCh38 in two steps (end-to-end, then the 5′ part
+of reads trimmed at the ligation junction), mapping quality of at least 30 on both ends and duplicates removed;
+Juicer Tools maps analysed at 5-kb resolution with SCALE normalization. The atlas provides chromatin loops (HiCCUPS)
+and significant promoter contacts (FitHiC2) between the transcription start site of every transcript of protein-coding
+genes (GENCODE v29) and candidate regulatory elements.
 
-  The exports are made by the atlas analysis pipeline (`MSK_browser/data/phenotype_search/scripts/`). One phenotype is
-  about 100 MB in MongoDB, most of it the locus-plot data.
-- Load many phenotypes at once (Tier 2 when the A35 exports land), with a check of every collection against the
-  files and a count of the credible sets that carry the fine-mapping (`fm_*`) and purity fields:
+**Phenotypes.** 116 musculoskeletal phenotypes in two tiers that differ in how their credible sets were obtained:
+- *Tier 1* (9): Musculoskeletal Knowledge Portal phenotypes with a UK Biobank GWAS whose heritability is enriched in the
+  regulatory elements of at least one atlas cell type; SuSiE fine-mapping with UK Biobank LD.
+- *Tier 2* (107): all other musculoskeletal phenotypes (fracture and grip strength, fine-mapped like Tier 1, and GWAS
+  Catalog traits, one study per trait), fine-mapped with the most reliable method each study allows: SuSiE, the
+  Million Veteran Program's published SuSiE, approximate Bayes factors or PICS. Tier 2 credible sets are approximate
+  and meant for exploration; every set states its method, confidence level and purity.
 
-  ```bash
-  cd backend && node scripts/import_phenotypes_batch.mjs /path/phenotype_search/tier2/*/export_norm
-  ```
+**Candidate genes.** Every credible-set variant is scored against the protein-coding genes within 1 Mb with
+CisLink-Base (accessibility and expression with a multi-tissue Hi-C reference) and CisLink-Extended (adds the cell
+type's own Hi-C map, histone marks and CTCF). Genes are ranked within each credible set by CisLink-Base × PoPS
+(PoPS v0.2), or by CisLink-Base × PIP for phenotypes without genome-wide summary statistics. CisLink-Extended also
+links every candidate element to its genes. Scores rank candidates; they are not probabilities of regulation.
 
-  Procedure: local test database first (run the page tests, check the summary table: every phenotype "ok", sets with
-  `fm_*` and purity fields as expected), then production with the user's approval: check the backend's disk space,
-  back up the phenotype collections, run the same command there, restart the backend.
-- The locus plot uses locusplot, our own React regional-plot package (npm `locusplot`, version pinned in
-  `frontend/package.json`); its gene track comes from the backend (`/phenotypes/loci/:id/genes`, read from the same
-  GENCODE v29 file as the IGV gene track below).
-- The locus page's IGV view reads its gene track from `frontend/public/igv/annotation/gencode_v29_protein_coding_genes.bed.gz`
-  on the server (one row per protein-coding gene, GENCODE v29; made by `phenotype_search/scripts/gene_track_bed.py`).
+**Variants.** dbSNP build 157 on the primary chromosomes (1,391,346,639 alleles, normalized against GRCh38) with
+consequence, allele frequencies, chromatin state, candidate element and linked genes in each cell type.
 
-## Per-variant CisLink scores
+**Genome build.** GRCh38 only, on every page, in the API and in the data release; GRCh37 is not used.
 
-The variant page's "CisLink scores of this variant" table and `/v1/variants/:id` (`cislinkScores`) read the
-collection named by `CISLINK_VARIANT_COLLECTION` (default `variant_gene_cislink`): CisLink-Base and CisLink-Extended of
-every credible-set variant for every protein-coding gene within 1 Mb, five cell types, from
-`MSK_browser/data/phenotype_search/variant_gene_scores.tsv.gz`. Load a new version into a new collection, check it,
-then switch:
+## Access
 
-```bash
-df -h /                       # about 140 bytes per row stored, plus indexes (5M rows: < 1 GB)
-cd backend && node scripts/import_variant_gene_cislink.js /path/to/variant_gene_scores.tsv.gz variant_gene_cislink_v1
-# prints document count and sizes; "checks passed" = rows and non-empty values per column match the file
-# then set CISLINK_VARIANT_COLLECTION=variant_gene_cislink_v1 in backend/.env and restart the backend
-```
+- **Website:** https://3dgenome.hsl.harvard.edu, no registration.
+- **API:** read-only, versioned JSON at https://3dgenome-api.hsl.harvard.edu/v1/, described by an OpenAPI 3.0 document
+  and the [API page](https://3dgenome.hsl.harvard.edu/api), with a changelog. Cell types: `hMSC`, `Osteoblast`,
+  `Osteocyte` (osteocyte-lineage cells; `Osteocyte-lineage` and `OCL` are accepted), `Myoblast`, `Myotube`.
+- **Data release (atlas_v1.0):** the [Downloads page](https://3dgenome.hsl.harvard.edu/downloads) lists every file with
+  its size, MD5 checksum and data dictionary. The data files will be available on publication; the model card of the
+  predicted osteocyte-lineage tracks is available now.
+- **Regional association plots** are drawn with [locusplot](https://github.com/mingjutsai/locusplot), a React
+  component written for the atlas (npm `locusplot`; version 0.3.9: doi:10.5281/zenodo.25363377; all versions:
+  doi:10.5281/zenodo.24987404).
 
-The script refuses to load into an existing collection, so the one in use is never changed in place.
+## How to cite
+
+The atlas paper is in preparation. Until it is published, please cite the website (https://3dgenome.hsl.harvard.edu)
+and the original data sources (listed on the About page and in the data release's `sources.tsv`).
 
 ## License
 
-Code: MIT (`LICENSE`; the website's frontend and backend). Data: CC BY 4.0 for the atlas's own outputs; third-party
-data remain under their original terms (see the data release LICENSE).
+- Code: MIT (`LICENSE`).
+- Data: the atlas's own outputs under CC BY 4.0; third-party material (GWAS summary statistics, ENCODE and Roadmap
+  Epigenomics tracks, dbSNP, 1000 Genomes, gnomAD, the UK Biobank fine-mapping release) remains under its original
+  terms, stated per file in the data release. Results derived from UK Biobank data may not be used to attempt to
+  re-identify participants.
+
+## Contact
+
+See the [Team page](https://3dgenome.hsl.harvard.edu/team).
+
+---
+
+## For developers
+
+### Repository layout
+
+| Path | Contents |
+|---|---|
+| `frontend/` | React (Vite) website. `src/pages/` one folder per page; `src/components/` genome views (igv.js) and the locus plot; `public/` static files (API document, downloads manifest, model card, icons). Genome-browser tracks under `public/igv/` live on the servers, not in git |
+| `backend/` | Node.js (Express) server on MongoDB. `routes/` site routes (`/phenotypes`, `/genes`, `/variants`) and the public API (`v1.js`); `models/` collections; `scripts/` importers; `test/` API tests |
+| `scripts/api/` | `build_openapi.py` (OpenAPI document from a running backend), `check_examples.py` (every documented example against a backend), `check_grch38.py` (no other genome build in API answers), `CHANGELOG.md` |
+| `scripts/release/` | `build_release.py` (data release and downloads manifest), `check_model_card.py`, `check_served_files.py`, `README.md` |
+| `scripts/site_checks/` | Playwright checks of the website (below) |
+| `scripts/genes/` | `build_gencode_v29_genes.py` (gene fallback table `backend/data/gencode_v29_genes.json`) |
+
+### Local setup
+
+- Node.js 20 or later (`frontend/package.json`: `>=20`; `backend/package.json`: `>=20.19.0`), MongoDB 4.4.
+- Backend: `cd backend && npm ci && npm start`. Settings in `backend/.env` (names only; never commit values):
+  `PORT`, `HOST`, `NODE_ENV`, `FRONTEND_URL`, `MONGO_IP`, `MONGO_PORT`, `MONGO_DB`, `MONGO_USER`, `MONGO_PWD`, and the
+  collection names `VARIANT_COLLECTION`, `CISLINK_VARIANT_COLLECTION`, `OSTEOCYTE_OBMARKS_PAIRS`,
+  `OSTEOCYTE_OBMARKS_ONLY` (defaults in `backend/config.js`).
+- Frontend: `cd frontend && npm ci`, then `VITE_EXPRESS_URL=<backend URL> npm run dev` (or `npm run build`).
+  `VITE_DOWNLOADS_AVAILABLE=true` turns on the links of the data files on the Downloads page (at publication).
+- A local database needs the collections loaded by the importers below; the API examples and checks expect the
+  production data.
+
+### Loading data
+
+All importers read the outputs of the atlas analysis pipeline and are rerunnable unless stated otherwise.
+
+- **Phenotypes** (`phenotypes`, `loci`, `credible_sets`, `locus_genes`, `locus_genes_all`, `locus_assoc`, and the search
+  names in `api_category`):
+
+  ```bash
+  cd backend && node scripts/import_phenotype.js <phenotype>/export_norm          # one phenotype; replaces its documents
+  cd backend && node scripts/import_phenotypes_batch.mjs <dir>/*/export_norm      # many, with a check of every collection
+  ```
+
+  The export directories hold the normalised exports (`*_norm` columns: variant IDs left-aligned on GRCh38). Back up
+  the phenotype collections before loading into production.
+- **Per-variant CisLink scores** (variant page "CisLink scores of this variant", `cislinkScores` in the API): load a new
+  version into a NEW collection, check, then switch:
+
+  ```bash
+  cd backend && node scripts/import_variant_gene_cislink.js variant_gene_scores.tsv.gz variant_gene_cislink_vN
+  # "checks passed" = document count and non-empty values per column match the file;
+  # then set CISLINK_VARIANT_COLLECTION=variant_gene_cislink_vN in backend/.env and restart the backend
+  ```
+
+  The script refuses an existing collection, so the one in use is never changed in place; the previous collection is
+  the rollback. The current file has 2,040,831 rows (about 0.3 GB stored plus indexes).
+- **Hi-C and elements:** `import_hic_tables.js` (promoter contacts and loops), `import_element_gene.js` (element–gene
+  pairs), `import_predicted_links.js` (CisLink-predicted links, top 2%), `import_osteocyte_obmarks.js`
+  (osteocyte-lineage scores with osteoblast marks; new collections), `import_locus_genes_all.js` (all candidate genes
+  without re-importing a phenotype), `import_variants.js` (variant annotation, one chromosome at a time). Each script's
+  header gives its input and usage.
+
+*Maintainer note:* the analysis outputs live in the project's data directory (`phenotype_search/`,
+`hic_interactions/`, `element_cislink/`, `variant_annotation/`); `phenotype_search/scripts/export_pipeline.sh verify`
+checks the exports against their frozen manifest and must pass before any import.
+
+### Tests
+
+- API: `API=<backend URL> node --test backend/test/v1.test.mjs`; `python scripts/api/check_examples.py <backend URL>`;
+  `python scripts/api/check_grch38.py <backend URL>`.
+- Website (Playwright; `node scripts/site_checks/<test>.mjs <site URL> [<backend URL>]`): `tiers_about_test`
+  (Phenotypes and About), `downloads_now_test`, `variant_notes_test`, `setnum_test` (credible-set numbers),
+  `osteocyte_label_test` (display name and aliases), `phenotype_links_test`, `icons_test`.
+- Served files: `python scripts/release/check_served_files.py <folder> ...` (no other genome build in served data).
+
+### Data release
+
+`scripts/release/build_release.py` assembles `atlas_v<version>/` and writes `frontend/public/downloads/manifest.json`;
+see `scripts/release/README.md`. Every build is checked for other genome builds and for complete data dictionaries,
+and gzip output is byte-reproducible: build twice and compare `MD5SUMS` before shipping. Files are dated by their data,
+documentation by the release date. `check_model_card.py` checks that the shipped model card equals the version on the
+manuscript repository's main.
+
+### Deployment outline
+
+1. Merge the pull request; back up the served frontend, the backend commit and `.env`, and any database collection a
+   data step changes.
+2. Backend: fast-forward the server checkout, `npm ci --omit=dev`, restart the process manager.
+3. Frontend: build from a clean checkout of the merged commit (`VITE_EXPRESS_URL=<API URL> npm run build`; the
+   build must not contain `public/igv`), copy `dist/` to the web root without deleting other files.
+4. Run the checks above against production (site checks, API examples, GRCh38 checks of the API and served files).
