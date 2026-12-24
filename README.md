@@ -141,7 +141,11 @@ All importers read the outputs of the atlas analysis pipeline and are rerunnable
 `hic_interactions/`, `element_cislink/`, `variant_annotation/`); `phenotype_search/scripts/export_pipeline.sh verify`
 checks the exports against their frozen manifest and must pass before any import.
 
-### Tests
+### Testing
+
+Running a copy needs Node.js 20 or later and MongoDB 4.4 (4.4.31 in production). The website's automated page tests run
+in Chromium 130 (Playwright 1.48) at desktop and phone widths; Firefox and Safari were not tested for the website as a
+whole. Every documented example of the /v1 interface is checked against the live interface after each deployment.
 
 - API: `API=<backend URL> node --test backend/test/v1.test.mjs`; `python scripts/api/check_examples.py <backend URL>`;
   `python scripts/api/check_grch38.py <backend URL>`.

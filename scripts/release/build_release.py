@@ -87,7 +87,7 @@ THIRD_PARTY = {
 LICENSE_PARAGRAPHS = [
     "MSK 3D Epigenome Atlas data release v{version}",
     "Except where stated below, the data in the MSK 3D Epigenome Atlas release are released under CC BY 4.0 ("
-    + LICENCE_URL + "). Please cite [atlas paper] and the original sources listed in sources.tsv.",
+    + LICENCE_URL + "). Please cite the atlas paper (in preparation; until it is published, the website https://3dgenome.hsl.harvard.edu) and the original sources listed in sources.tsv.",
     "The licence covers our own contributions only and grants no rights in third-party material, which remains under "
     "its original terms: " + EBMD["text"] + " GWAS summary statistics are from the NHGRI-EBI GWAS Catalog (CC0 1.0 or "
     "the EMBL-EBI Terms of Use, per study) and the Million Veteran Program release on Dryad (CC0 1.0). ENCODE, Roadmap "
@@ -131,6 +131,38 @@ MODEL_CARD_SERVED = "osteocyte_lineage_model_card.md"  # served by the website b
 # columns of the exports that the release leaves out: retired (the 1,000-variant cap, replaced by the purity rule) or
 # duplicates of the fm_* fields
 RETIRED_COLUMNS = {"capped", "capped_gt1000", "method", "ld_source"}
+
+
+# The release README's "Attribution requested by each source" and "Third-party data used and their terms" are kept
+# verbatim in readme_sources.md (moved from the manuscript). Open items there are written as [CHECK: ...]; the public
+# README shows each as a plain note. Every marker must have an entry here, or the build stops. The one GRCh37 mention
+# (Roadmap's conversion) uses the site's wording (user decision 2026-12-18), so the release text has GRCh38 only.
+TO_COMPLETE = {
+    "[CHECK: application number]": "(to be completed: the UK Biobank application number)",
+    "[CHECK: confirm in a browser on https://www.encodeproject.org/help/citing-encode/, which shows a bot check to automated "
+    "access and could not be read on 21 December 2026]":
+        "(to be completed: confirmation of these terms on https://www.encodeproject.org/help/citing-encode/, which could not "
+        "be read by automated access on 21 December 2026)",
+    "[CHECK: update when they reply]": "(to be completed: the authors' reply)",
+    "(converted from its original GRCh37 release)": "(converted by Roadmap from its original release)",
+}
+PLACEHOLDER = re.compile(r"\[(CHECK|TBD)\b|\[atlas paper\]")
+
+
+def render_readme_sources():
+    """README lines of readme_sources.md: the HTML comment dropped, line breaks inside a paragraph joined, open items
+    rendered as plain notes (TO_COMPLETE)."""
+    text = (Path(__file__).resolve().parent / "readme_sources.md").read_text()
+    text = re.sub(r"<!--.*?-->\s*", "", text, flags=re.S)
+    text = re.sub(r"\n(?=  \S)", " ", text)          # continuation lines of list items
+    text = re.sub(r"  +", " ", text)
+    text = re.sub(r"\[(CHECK|TBD):?\s*([^\]]*)\]", lambda m: "[%s: %s]" % (m.group(1), " ".join(m.group(2).split())) if m.group(2) else m.group(0), text)
+    for k, v in TO_COMPLETE.items():
+        text = text.replace(k, v)
+    left = PLACEHOLDER.findall(text)
+    if left:
+        raise SystemExit(f"readme_sources.md: markers without a TO_COMPLETE entry: {left}")
+    return ["", *text.strip().splitlines(), ""]
 
 
 def display_cells(text):
@@ -799,7 +831,7 @@ class Release:
         (r / "LICENSE").write_text(LICENSE_TEXT.format(version=self.version))
         (r / "CHANGELOG.md").write_text("\n".join([
             "# Changelog", "", f"## v{self.version} ({today}, draft)", "",
-            "First release, accompanying the atlas paper. [TBD: release date at submission]", "",
+            "First release, accompanying the atlas paper (in preparation). The release date will be set at publication.", "",
             "Changes to the draft listed on the website before this release:", "",
             "- Phenotype tables (phenotypes/) hold both tiers: the Tier 1 phenotypes, fracture and grip strength, and the Tier 2 "
             "GWAS Catalog traits; every credible set carries its fine-mapping method, confidence level, flags and purity.",
@@ -809,11 +841,11 @@ class Release:
             "6 significant figures.",
             "- Columns retired with the purity rule (capped, capped_gt1000) and duplicates of the fm_* fields (method, ld_source) "
             "are not released.", ""]))
-        own = (LICENCE, "MSK 3D Epigenome Atlas [atlas paper]")
+        own = (LICENCE, "MSK 3D Epigenome Atlas (paper in preparation)")
         T = {k: v["terms"] for k, v in THIRD_PARTY.items()}
         src = pd.DataFrame([
-            ("Hi-C", "hMSC, osteoblasts (day 13), cultured osteocyte-lineage cells, myoblasts, myotubes", "this study / CisLink paper", "[TBD: GEO accession]", *own),
-            ("ATAC-seq", "hMSC (day 1), osteoblasts (day 15), myoblasts, myotubes", "this study / CisLink paper", "[TBD: GEO accession]", *own),
+            ("Hi-C", "hMSC, osteoblasts (day 13), cultured osteocyte-lineage cells, myoblasts, myotubes", "this study / CisLink paper", "GEO accession to be completed", *own),
+            ("ATAC-seq", "hMSC (day 1), osteoblasts (day 15), myoblasts, myotubes", "this study / CisLink paper", "GEO accession to be completed", *own),
             ("snATAC-seq (pseudo-bulk)", "osteocyte-lineage cells", "ENCODE", "ENCSR146VJA (fragments ENCFF723UHM); pseudo-bulk made by this study", T["encode"], "ENCODE Project Consortium; ENCODE portal"),
             ("Histone marks and DNase-seq", "osteocyte-lineage cells (H9-derived)", "ENCODE", "observed_md5.txt in the tracks folder", T["encode"], "ENCODE Project Consortium; ENCODE portal"),
             ("Histone marks and DNase-seq", "osteoblasts; myoblasts, myotubes (histone marks)", "ENCODE", "osteoblasts: ENCFF300IKA, ENCFF048BRN, ENCFF103BYE, ENCFF327MED; myoblasts, myotubes: site_tracks/make_tracks.sh", T["encode"], "ENCODE Project Consortium; ENCODE portal"),
@@ -823,7 +855,7 @@ class Release:
             ("RNA-seq", "five cell types", "this study; ENCODE; GSE230047", "CisLink inputs", "own data: CC BY 4.0; ENCODE: " + T["encode"], "MSK 3D Epigenome Atlas; ENCODE Project Consortium; GEO GSE230047"),
             ("GWAS summary statistics", "phenotypes; see phenotypes/phenotypes.tsv (locus_plot_sumstats, finemapping)", "NHGRI-EBI GWAS Catalog; Million Veteran Program (Dryad doi:10.5061/dryad.zgmsbcck4)", "original publications", T["gwas"], "the original publication of each study"),
             ("Fine-mapping (eBMD)", "UK Biobank fine-mapping release 1.1", "Ulirsch, Kanai, Finucane et al.; Kanai et al. 2021; Weissbrod et al. 2020", "https://www.finucanelab.org/data", EBMD["terms"], "Ulirsch, Kanai, Finucane et al., UK Biobank fine-mapping release 1.1"),
-            ("UK Biobank", "GWAS and LD reference of the fine-mapped phenotypes", "UK Biobank Resource; Pan-UK Biobank", "UK Biobank application [CHECK: application number]", T["ukb"], "This research has been conducted using the UK Biobank Resource under application number [CHECK]; Pan-UK Biobank (CC BY 4.0)"),
+            ("UK Biobank", "GWAS and LD reference of the fine-mapped phenotypes", "UK Biobank Resource; Pan-UK Biobank", "UK Biobank application (number to be completed)", T["ukb"], "This research has been conducted using the UK Biobank Resource under application number (to be completed); Pan-UK Biobank (CC BY 4.0)"),
             ("Phenotype list", "musculoskeletal phenotypes", "Musculoskeletal Knowledge Portal", "mskkp.org", "used for selection only; no data redistributed", "Musculoskeletal Knowledge Portal"),
             ("Variants", "dbSNP build 157", "NCBI", "dbSNP", T["dbsnp"], "NCBI dbSNP build 157"),
             ("Allele frequencies", "1000 Genomes; gnomAD v3.1", "IGSR; gnomAD", "", "1000 Genomes: " + T["1000g"] + "; gnomAD: " + T["gnomad"], "1000 Genomes Project Consortium; gnomAD (Karczewski et al. 2020)"),
@@ -862,7 +894,8 @@ class Release:
                  "SuSiE, ABF or PICS). Every credible set states its method (fm_method, fm_confidence, fm_flags) and purity; Tier 2 "
                  "credible sets are approximate and meant for exploration. Everything after fine-mapping is the same for both tiers.", "",
                  "Files: MD5SUMS (check with `md5sum -c MD5SUMS`), files.txt (relative paths, for `wget -i`), manifest.json (all metadata, data dictionaries), sources.tsv (data sources), CHANGELOG.md.", "",
-                 "Cite the atlas paper [TBD] and the sources in sources.tsv; for credible sets, the fine-mapping sources in phenotypes/phenotypes.tsv.", ""]
+                 "Cite the atlas paper (in preparation; until it is published, the website https://3dgenome.hsl.harvard.edu) and the sources in sources.tsv; for credible sets, the fine-mapping sources in phenotypes/phenotypes.tsv.", ""]
+        lines += render_readme_sources()
         for cat, es in cats.items():
             lines += [f"## {cat}", "", "| File | Status | Size | Description |", "|---|---|---|---|"]
             for e in sorted(es, key=lambda e: e["path"]):
@@ -881,6 +914,11 @@ class Release:
                 lines.append(f"| `{col}` | {t} | {desc} |")
             lines.append("")
         (r / "README.md").write_text("\n".join(lines))
+        # no editorial marker in the public documentation
+        for f in ["README.md", "LICENSE", "CHANGELOG.md", "sources.tsv"]:
+            left = PLACEHOLDER.findall((r / f).read_text())
+            if left:
+                raise SystemExit(f"{f}: editorial markers left: {left}")
         grch38_gate(r, self.entries)
         for f in ["README.md", "LICENSE", "CHANGELOG.md", "sources.tsv"]:
             self.add(f, "Documentation", {"README.md": "Overview, file list and data dictionaries", "LICENSE": LICENCE_SUMMARY, "CHANGELOG.md": "Changes between releases", "sources.tsv": "Data sources, accessions, licences or terms, and attribution"}[f], "text", "release", {}, date=RELEASE_DATE)
