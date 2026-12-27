@@ -167,3 +167,88 @@
   margin: 8px 0 0;
   line-height: 1.6;
 }
+
+/* fine-mapping: one row per credible set of the variant, under the "Fine-mapping" field */
+.variant-fm-wrapper {
+  margin: 4px 0 8px;
+  line-height: 1.4;
+}
+
+.variant-fm-table {
+  border-collapse: collapse;
+}
+
+.variant-fm-table th,
+.variant-fm-table td {
+  border: 1px solid lightgray;
+  text-align: left;
+}
+
+.variant-fm-table th {
+  background-color: #f2f2f2;
+  color: rgb(34, 78, 115);
+}
+
+/* long phenotype names and the label lists wrap instead of widening the table */
+.variant-fm-table td.variant-fm-phenotype,
+.variant-fm-table td.variant-fm-chips {
+  white-space: normal;
+}
+
+.variant-fm-table td.variant-fm-phenotype {
+  min-width: 160px;
+  max-width: 320px;
+}
+
+/* phones: each credible set becomes a block of "label: value" lines (no sideways scrolling) */
+@media (max-width: 600px) {
+  .variant-fm-table,
+  .variant-fm-table tbody,
+  .variant-fm-table tr,
+  .variant-fm-table td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .variant-fm-table thead {
+    display: none;
+  }
+
+  .variant-fm-table tr {
+    border: 1px solid lightgray;
+    margin-bottom: 8px;
+  }
+
+  .variant-fm-table td,
+  .variant-fm-table td.variant-fm-phenotype {
+    border: none;
+    border-bottom: 1px solid #eee;
+    white-space: normal;
+    max-width: none;
+    min-width: 0;
+    padding: 4px 6px;
+  }
+
+  .variant-fm-table td:last-child {
+    border-bottom: none;
+  }
+
+  /* tier, locus, set number and PIP share one line (wrapping when needed) */
+  .variant-fm-table td.variant-fm-short {
+    display: inline-block;
+    width: auto;
+    border-bottom: none;
+    padding-right: 10px;
+  }
+
+  .variant-fm-table td::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: rgb(34, 78, 115);
+  }
+
+  .variant-fm-table td:empty {
+    display: none;
+  }
+}

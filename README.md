@@ -150,7 +150,8 @@ whole. Every documented example of the /v1 interface is checked against the live
 - API: `API=<backend URL> node --test backend/test/v1.test.mjs`; `python scripts/api/check_examples.py <backend URL>`;
   `python scripts/api/check_grch38.py <backend URL>`.
 - Website (Playwright; `node scripts/site_checks/<test>.mjs <site URL> [<backend URL>]`): `tiers_about_test`
-  (Phenotypes and About), `downloads_now_test`, `variant_notes_test`, `setnum_test` (credible-set numbers),
+  (Phenotypes and About), `downloads_now_test`, `variant_notes_test`, `variant_finemapping_test` (the variant
+  page's fine-mapping table), `setnum_test` (credible-set numbers),
   `osteocyte_label_test` (display name and aliases), `phenotype_links_test`, `icons_test`.
 - Served files: `python scripts/release/check_served_files.py <folder> ...` (no other genome build in served data).
 

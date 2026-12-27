@@ -3,6 +3,11 @@
 The same list is published in the OpenAPI document (`x-changelog`, written by `build_openapi.py`) and shown on the
 API page.
 
+## 2026-12-27: Phenotype name and tier on a variant's credible sets
+
+- `/v1/variants/{id}`: each `credibleSets` entry adds `phenotype_name` and `tier` (the phenotype's display name and
+  tier, as in `/v1/phenotypes`); no field is changed or removed.
+
 ## 2026-12-21: Cell-type aliases
 
 - `cell` also accepts `Osteocyte-lineage` and `OCL` (any case) for `Osteocyte`; answers use `Osteocyte` as before.

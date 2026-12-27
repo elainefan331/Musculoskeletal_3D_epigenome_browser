@@ -377,10 +377,19 @@ router.get("/:id", async (req, res) => {
     // whether each credible set has a gene ranking (purity, or the size cap of older exports) and its purity, from the
     // locus's set list
     if (credibleSets.length > 0) {
-      const loci = await Locus.find({ locus_id: { $in: [...new Set(credibleSets.map((c) => c.locus_id))] } },
-        { _id: 0, "credible_sets.cs_uid": 1, "credible_sets.cislink_scored": 1, ...Object.fromEntries([...PURITY_FIELDS, ...FM_FIELDS].map((f) => [`credible_sets.${f}`, 1])) }).lean();
+      const [loci, phenotypes] = await Promise.all([
+        Locus.find({ locus_id: { $in: [...new Set(credibleSets.map((c) => c.locus_id))] } },
+          { _id: 0, "credible_sets.cs_uid": 1, "credible_sets.cislink_scored": 1, ...Object.fromEntries([...PURITY_FIELDS, ...FM_FIELDS].map((f) => [`credible_sets.${f}`, 1])) }).lean(),
+        // display name and tier of each set's phenotype, for the variant page's fine-mapping table (additive fields)
+        Phenotype.find({ phenotype_id: { $in: [...new Set(credibleSets.map((c) => c.phenotype_id))] } },
+          { _id: 0, phenotype_id: 1, name: 1, tier: 1 }).lean(),
+      ]);
       const sets = new Map(loci.flatMap((l) => l.credible_sets || []).map((s) => [s.cs_uid, s]));
+      const pheno = new Map(phenotypes.map((p) => [p.phenotype_id, p]));
       for (const c of credibleSets) {
+        const p = pheno.get(c.phenotype_id);
+        if (p?.name !== undefined) c.phenotype_name = p.name;
+        if (p?.tier !== undefined) c.tier = p.tier;
         const s = sets.get(c.cs_uid);
         if (!s) continue;
         for (const f of [...PURITY_FIELDS, ...FM_FIELDS]) if (s[f] !== undefined) c[f] = s[f];

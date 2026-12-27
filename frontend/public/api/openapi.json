@@ -16,6 +16,12 @@
  ],
  "x-changelog": [
   {
+   "date": "2026-12-27",
+   "changes": [
+    "/v1/variants/{id}: each credibleSets entry adds phenotype_name and tier (the phenotype's display name and tier, as in /v1/phenotypes); no field is changed or removed."
+   ]
+  },
+  {
    "date": "2026-12-21",
    "changes": [
     "`cell` also accepts `Osteocyte-lineage` and `OCL` (any case) for `Osteocyte`; answers use `Osteocyte` as before.",
