@@ -840,7 +840,12 @@ class Release:
             "- Values in the phenotype tables are written exactly as the exports hold them; earlier drafts rounded numbers to "
             "6 significant figures.",
             "- Columns retired with the purity rule (capped, capped_gt1000) and duplicates of the fm_* fields (method, ld_source) "
-            "are not released.", ""]))
+            "are not released.",
+            "- Myoblast and myotube expression inputs are poly(A) RNA-seq, as in the CisLink paper: myoblast ENCODE ENCSR000COY "
+            "(mean TPM of biological replicates 1 and 2), myotube GEO GSE230047 (mean TPM of nine control libraries); earlier "
+            "drafts used ENCODE total RNA-seq (ENCSR444WHQ, ENCSR828TEI). The CisLink scores and gene rankings in these two "
+            "cell types, the CisLink scores of credible-set variants and of candidate elements, and the expression table were "
+            "recomputed.", ""]))
         own = (LICENCE, "MSK 3D Epigenome Atlas (paper in preparation)")
         T = {k: v["terms"] for k, v in THIRD_PARTY.items()}
         src = pd.DataFrame([
@@ -852,7 +857,7 @@ class Release:
             ("Histone marks and DNase-seq", "hMSC (H1-derived mesenchymal stem cells)", "Roadmap Epigenomics, via the ENCODE portal", "ENCFF387STL, ENCFF223NOV, ENCFF648BRC, ENCFF611FKW, ENCFF757SDY", T["roadmap"], "Roadmap Epigenomics Consortium (2015)"),
             ("Predicted chromatin marks", "osteocyte-lineage cells", "this study (ChromImpute)", "A5, A6", *own),
             ("Chromatin states", "hMSC E026, osteoblasts E129, myoblasts E120, myotubes E121", "Roadmap Epigenomics", "Roadmap", T["roadmap"], "Roadmap Epigenomics Consortium (2015)"),
-            ("RNA-seq", "five cell types", "this study; ENCODE; GSE230047", "CisLink inputs", "own data: CC BY 4.0; ENCODE: " + T["encode"], "MSK 3D Epigenome Atlas; ENCODE Project Consortium; GEO GSE230047"),
+            ("RNA-seq", "five cell types", "this study; ENCODE; GSE230047", "CisLink inputs; myoblast poly(A) ENCSR000COY (mean of biological replicates 1 and 2); myotube GSE230047 (mean of nine poly(A) control libraries)", "own data: CC BY 4.0; ENCODE: " + T["encode"], "MSK 3D Epigenome Atlas; ENCODE Project Consortium; GEO GSE230047"),
             ("GWAS summary statistics", "phenotypes; see phenotypes/phenotypes.tsv (locus_plot_sumstats, finemapping)", "NHGRI-EBI GWAS Catalog; Million Veteran Program (Dryad doi:10.5061/dryad.zgmsbcck4)", "original publications", T["gwas"], "the original publication of each study"),
             ("Fine-mapping (eBMD)", "UK Biobank fine-mapping release 1.1", "Ulirsch, Kanai, Finucane et al.; Kanai et al. 2021; Weissbrod et al. 2020", "https://www.finucanelab.org/data", EBMD["terms"], "Ulirsch, Kanai, Finucane et al., UK Biobank fine-mapping release 1.1"),
             ("UK Biobank", "GWAS and LD reference of the fine-mapped phenotypes", "UK Biobank Resource; Pan-UK Biobank", "UK Biobank application (number to be completed)", T["ukb"], "This research has been conducted using the UK Biobank Resource under application number (to be completed); Pan-UK Biobank (CC BY 4.0)"),
