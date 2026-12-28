@@ -8,7 +8,7 @@
  "totals": {
   "included": {
    "files": 55,
-   "bytes": 771771940
+   "bytes": 772084624
   },
   "listed": {
    "files": 172,
@@ -585,9 +585,9 @@
     }
    ],
    "status": "included",
-   "size": 73951027,
-   "md5": "9a6f744936ff4418a4775f9fcc684d62",
-   "date": "2026-12-21",
+   "size": 74232249,
+   "md5": "fb74b4caa62c7ce9040f3c6df2e0632e",
+   "date": "2026-12-27",
    "note": "Together with variant_gene_scores_unscored.tsv.gz, every credible-set variant of the release. Tier 1: 73,080 of 73,125 credible-set variants scored; Tier 2: 45,444 of 1,828,813 credible-set variants scored. allele_resolved = False marks the candidate alleles of PICS leads whose allele the GWAS Catalog does not resolve.",
    "columns": [
     "variant_hg38",
@@ -626,7 +626,7 @@
    "status": "included",
    "size": 8373680,
    "md5": "4702d2bf8a7479c4f0f3f49838b38878",
-   "date": "2026-12-21",
+   "date": "2026-12-27",
    "columns": [
     "variant_hg38",
     "cs_uid",
@@ -642,9 +642,9 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 59707938,
-   "md5": "3f84ca8925ec9f7af2564eaeab1c5310",
-   "date": "2026-12-07",
+   "size": 59704781,
+   "md5": "45e5ff960b7515bcd290841dd9c98038",
+   "date": "2026-12-28",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -668,9 +668,9 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 1076718,
-   "md5": "a83d0f5d7deef4120199d12cb14757a2",
-   "date": "2026-12-07",
+   "size": 1076205,
+   "md5": "7104ddd812e7024a3f9ad068bbaf88c4",
+   "date": "2026-12-28",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -695,9 +695,9 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 67226604,
-   "md5": "9111fb014af7ee93b78dd1a18b2a6f14",
-   "date": "2026-12-07",
+   "size": 67228977,
+   "md5": "0edf401c8b851379dc72866431206c8d",
+   "date": "2026-12-28",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -721,9 +721,9 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 1305382,
-   "md5": "2ecf07c7b4739645ed4d9a2f9233087d",
-   "date": "2026-12-07",
+   "size": 1305808,
+   "md5": "9f0731b189622d15872b8a260098e236",
+   "date": "2026-12-28",
    "note": "GRCh38; 0-based start, end exclusive (BED convention)",
    "columns": [
     "chr",
@@ -907,8 +907,8 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 885,
-   "md5": "3633855bc71dfb58b612153765aefbbd",
+   "size": 1349,
+   "md5": "d7a1ee2ec748675c0728f46bbf412e31",
    "date": "2026-12-22",
    "columns": []
   },
@@ -936,7 +936,7 @@
    "third_party": [],
    "status": "included",
    "size": 71396,
-   "md5": "6f1e3b618605895ce898418466614772",
+   "md5": "91aa6cd06682d2a5bcaf9fb912b76794",
    "date": "2026-12-22",
    "columns": []
   },
@@ -949,8 +949,8 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 32567,
-   "md5": "b89139e85be3ab70866a037d6f8dbc63",
+   "size": 32697,
+   "md5": "cff4d14481874b5516eb9a4255bfe01a",
    "date": "2026-12-22",
    "columns": []
   },
@@ -969,9 +969,9 @@
     }
    ],
    "status": "included",
-   "size": 865332,
-   "md5": "bcdaaf166ecb2ead87dad7dd56219916",
-   "date": "2026-12-04",
+   "size": 890250,
+   "md5": "3319e7982346ff47613d023d93933719",
+   "date": "2026-12-27",
    "columns": [
     "gene",
     "tpm_<cell>",
@@ -1979,9 +1979,9 @@
     }
    ],
    "status": "included",
-   "size": 6133108,
-   "md5": "10473bc5b85a6024a688aad391235974",
-   "date": "2026-12-21",
+   "size": 6138981,
+   "md5": "e192d3f55a6691d1b9972b777d32f0b3",
+   "date": "2026-12-27",
    "columns": [
     "phenotype_id",
     "driver_variant",
@@ -2029,9 +2029,9 @@
     }
    ],
    "status": "included",
-   "size": 37294981,
-   "md5": "fa7480897a4ce700dcce706452e3104d",
-   "date": "2026-12-21",
+   "size": 37296283,
+   "md5": "7b6b5bb30ad1cc509d3641b2309f5a3c",
+   "date": "2026-12-27",
    "columns": [
     "phenotype_id",
     "driver_variant",
@@ -2084,9 +2084,9 @@
     }
    ],
    "status": "included",
-   "size": 1570389,
-   "md5": "023d6c3a28f0d0a4b3a545f92b662328",
-   "date": "2026-12-21",
+   "size": 1570390,
+   "md5": "94a74af3abc9f6853098438b89daedea",
+   "date": "2026-12-27",
    "columns": [
     "phenotype_id",
     "cs_uid",
@@ -2142,9 +2142,9 @@
     }
    ],
    "status": "included",
-   "size": 58648322,
-   "md5": "91e522b0583dc6689793f26a664d7434",
-   "date": "2026-12-21",
+   "size": 58647967,
+   "md5": "193658acc56242a936d01d5051305a8a",
+   "date": "2026-12-27",
    "note": "Credible sets: eBMD from the UK Biobank fine-mapping release 1.1 (Kanai et al. 2021; Weissbrod et al. 2020); the other Tier 1 phenotypes, fracture and grip strength fine-mapped by the atlas with SuSiE-RSS and UK Biobank LD; Tier 2 GWAS Catalog traits fine-mapped by the atlas (SuSiE, ABF or PICS; fm_method) or from the Million Veteran Program's published SuSiE fine-mapping (Verma et al. 2024). Tier 2 sets are approximate, for exploration. Cite also the original GWAS of each phenotype (phenotypes.tsv; sources.tsv) and the Musculoskeletal Knowledge Portal (mskkp.org) for the Tier 1 phenotype list.",
    "columns": [
     "phenotype_id",
@@ -2213,7 +2213,7 @@
    "status": "included",
    "size": 461588,
    "md5": "84f6f761e1111a60e9564b535298ae63",
-   "date": "2026-12-21",
+   "date": "2026-12-27",
    "note": "GRCh38; 1-based positions",
    "columns": [
     "phenotype_id",
@@ -2248,7 +2248,7 @@
    "status": "included",
    "size": 39670,
    "md5": "940379c4ccd4da2a4942773bd2a35ba2",
-   "date": "2026-12-21",
+   "date": "2026-12-27",
    "note": "Credible sets: eBMD from the UK Biobank fine-mapping release 1.1 (Kanai et al. 2021; Weissbrod et al. 2020); the other Tier 1 phenotypes, fracture and grip strength fine-mapped by the atlas with SuSiE-RSS and UK Biobank LD; Tier 2 GWAS Catalog traits fine-mapped by the atlas (SuSiE, ABF or PICS; fm_method) or from the Million Veteran Program's published SuSiE fine-mapping (Verma et al. 2024). Tier 2 sets are approximate, for exploration. Cite also the original GWAS of each phenotype (phenotypes.tsv; sources.tsv) and the Musculoskeletal Knowledge Portal (mskkp.org) for the Tier 1 phenotype list.",
    "columns": [
     "phenotype_id",
