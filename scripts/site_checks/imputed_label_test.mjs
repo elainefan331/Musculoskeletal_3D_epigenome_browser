@@ -5,7 +5,7 @@
 // unchanged, so this checks labels only.
 import { chromium } from "playwright";
 const U = process.argv[2] || "http://localhost:5632", API = process.argv[3] || "http://localhost:5631";
-const GENE = process.argv[4] || "DKK1", VAR = process.argv[5] || "rs1159798", LOCUS = process.argv[6] || "eBMD_L0046";
+const GENE = process.argv[4] || "DKK1", VAR = process.argv[5] || "rs2298684", LOCUS = process.argv[6] || "eBMD_L0046";
 let pass = 0, fail = 0;
 const ok = (n, c, x = "") => { c ? pass++ : fail++; if (!c) console.log("FAIL " + n + (x ? " | " + x : "")); };
 // "predicted" as a track or marks label; "CisLink-predicted", "predicted link(s)" and file names are allowed
@@ -18,6 +18,7 @@ const names = async () => (await p.locator(".igv-track-label, .igv-track-name, .
 for (const cell of ["hMSC", "Osteocyte"]) {
   for (const path of [`/genes/${GENE}?celltype=${cell}`, `/variants/${VAR}?celltype=${cell}`, `/loci/${LOCUS}?celltype=${cell}`]) {
     await p.goto(U + path, { waitUntil: "networkidle", timeout: 120000 }).catch(() => {});
+    if (path.startsWith("/variants")) await p.waitForSelector(".variant-links", { timeout: 60000 }).catch(() => {});
     await p.waitForTimeout(3000);
     const t = await p.innerText("body"), n = await names();
     ok(`${path}: no old label in the text`, !OLD.test(t), (t.match(OLD) || [])[0]);
