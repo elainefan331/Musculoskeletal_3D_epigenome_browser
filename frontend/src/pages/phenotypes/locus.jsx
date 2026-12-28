@@ -11,6 +11,10 @@ import "./phenotypes.css";
 
 // CisLink-Extended of a gene in one cell, under its CisLink-Base score (A36 decision 4): E (bold) at Extended's
 // 70%-recall threshold, E★ at its 50%-recall threshold, nothing below; the score and its variant in the tooltip.
+// the cell type a locus opens in without celltype= in the URL: the phenotype's default_cell (myotube for muscle
+// phenotypes, from the category in the export), otherwise osteoblast (user decision 2026-12-28)
+const DEFAULT_CELL_TEXT = "The page opens in Myotube for muscle phenotypes and in Osteoblast for all others; choose another cell type under “Rank in”.";
+
 // Osteocyte-lineage cells: both versions' scores, without markers (decision 2).
 const ExtIndicator = ({ e, cell }) => {
     if (!e) return null;
@@ -316,6 +320,7 @@ const Locus = () => {
                     </select>
                 </label>
             </div>
+            <p className="phenotype-note default-cell-note">{DEFAULT_CELL_TEXT}</p>
             {cappedNotes.map((n) => <p key={n} className="phenotype-note capped-set-note">{n}</p>)}
             {showRanking && (
                 <div className="ranking-caption">

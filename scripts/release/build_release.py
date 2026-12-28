@@ -254,7 +254,7 @@ D["phenotypes"] = {
     "tier_note": ("string", "note shown with the phenotype on the website (Tier 2: approximate credible sets, for exploration)"),
     "mskkp_phenotype": ("string", "identifier in the Musculoskeletal Knowledge Portal (mskkp.org); Tier 1, fracture and grip strength"),
     "gwas_study": ("string", "GWAS Catalog accession (GCST) of the study fine-mapped for a Tier 2 GWAS Catalog trait"),
-    "default_cell": ("string", "cell type the website shows first for the phenotype (empty: the site default)"),
+    "default_cell": ("string", "cell type the website shows first for the phenotype: myotube for muscle phenotypes (categories Muscle mass and strength, Muscle); empty: osteoblast, the site default"),
     "efo": ("string", "Experimental Factor Ontology term"),
     "finemapping": ("string", "source of the credible sets"), "finemapping_n": ("integer", "GWAS sample size of the fine-mapping"),
     "locus_plot_sumstats": ("string", "summary statistics drawn on the locus page"),
@@ -847,7 +847,9 @@ class Release:
             "cell types, the CisLink scores of credible-set variants and of candidate elements, and the expression table were "
             "recomputed.",
             "- Descriptions call ChromImpute tracks and the chromatin states made from them imputed (earlier drafts: "
-            "predicted), and tracks of measured data observed, as on the website; file names and file contents are unchanged.", ""]))
+            "predicted), and tracks of measured data observed, as on the website; file names and file contents are unchanged.",
+            "- phenotypes/: default_cell is myotube for every muscle phenotype (categories Muscle mass and strength and Muscle; "
+            "before, only Ap-LM and GripR), so the eight Tier 2 muscle phenotypes open in myotubes on the website like the other two.", ""]))
         own = (LICENCE, "MSK 3D Epigenome Atlas (paper in preparation)")
         T = {k: v["terms"] for k, v in THIRD_PARTY.items()}
         src = pd.DataFrame([
