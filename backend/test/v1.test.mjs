@@ -21,6 +21,15 @@ const isPage = (b, limit, offset = 0) => {
   assert.ok(b.data.length <= limit);
 };
 
+// /v1 adds `region` and `region_build` to loci and credible sets (API changelog 2026-12-17 and 2026-12-18: the GRCh38
+// locus span chrN:start-end, build "GRCh38"); the website's routes do not carry them. These fields are part of the
+// documented /v1 contract, so the expected answer is the site's data with them added, not /v1 without them.
+const asV1Locus = (l) => {
+  const region = `${String(l.chrom).startsWith("chr") ? l.chrom : `chr${l.chrom}`}:${l.start}-${l.end}`;
+  return { ...l, region, region_build: "GRCh38",
+    ...(l.credible_sets ? { credible_sets: l.credible_sets.map((s) => ({ ...s, region, region_build: "GRCh38" })) } : {}) };
+};
+
 test("version and cells", async () => {
   const v = await get("/v1/version");
   assert.equal(v.status, 200);
@@ -51,7 +60,7 @@ test("phenotypes/{id} equals the site's phenotype page data", async () => {
   const site = await get("/phenotypes/eBMD");
   const v1 = await get("/v1/phenotypes/eBMD");
   assert.equal(v1.status, 200);
-  const sorted = (b) => ({ ...b, loci: b.loci.map((l) => ({ ...l, candidate_genes: [...l.candidate_genes].sort() })) });
+  const sorted = (b) => ({ ...b, loci: b.loci.map((l) => asV1Locus({ ...l, candidate_genes: [...l.candidate_genes].sort() })) });
   assert.deepEqual(v1.body, sorted(site.body));
   assert.deepEqual(v1.body.loci[0].candidate_genes, [...v1.body.loci[0].candidate_genes].sort());
   assert.equal((await get("/v1/phenotypes/NOPE")).status, 404);
@@ -61,7 +70,7 @@ test("loci: locus, assoc and genes", async () => {
   const site = await get("/phenotypes/loci/eBMD_L0356");
   const v1 = await get("/v1/loci/eBMD_L0356");
   assert.equal(v1.status, 200);
-  assert.deepEqual(v1.body.locus, site.body.locus);
+  assert.deepEqual(v1.body.locus, asV1Locus(site.body.locus));
   assert.deepEqual(v1.body.variants, site.body.variants);
   assert.equal(v1.body.n_candidate_gene_rows, site.body.genes.length);
   const assoc = await get("/v1/loci/eBMD_L0356/assoc");
