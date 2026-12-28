@@ -5,7 +5,7 @@ import { DOWNLOADS_AVAILABLE } from "./downloadsConfig.js";
 
 // Download page, generated from the release manifest (scripts/release/build_release.py writes it to
 // public/downloads/manifest.json). Files are served by the backend host under <base_path>/<path>. A file marked
-// available_now (documentation, such as the model card of the predicted osteocyte-lineage tracks) is served by the
+// available_now (documentation, such as the model card of the imputed osteocyte-lineage tracks) is served by the
 // website at its url before publication; everything else follows DOWNLOADS_AVAILABLE.
 const API = import.meta.env.VITE_EXPRESS_URL;
 const ON_PUBLICATION = "Data files will be available on publication.";

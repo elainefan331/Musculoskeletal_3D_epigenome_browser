@@ -64,7 +64,7 @@ if (g) {
 // chromatin-state label wording on the variant page
 await p.goto(`${U}/variants/rs2298684?celltype=hMSC`, { waitUntil: "domcontentloaded" }); await p.waitForSelector(".variant-links", { timeout: 60000 });
 const lab = p.locator("strong", { hasText: "chromatin state" }).first();
-ok("variant page: 'hMSC chromatin state (predicted):'", (await lab.innerText()).trim() === "hMSC chromatin state (predicted):", await lab.innerText());
+ok("variant page: 'hMSC chromatin state (imputed):'", (await lab.innerText()).trim() === "hMSC chromatin state (imputed):", await lab.innerText());
 ok("variant page: state source Roadmap E026, converted coordinates", /Roadmap E026 .*25-state segmentation .*ChromImpute-imputed marks, GRCh38 \(coordinates converted from Roadmap's original release\)/.test(await lab.getAttribute("title")), await lab.getAttribute("title"));
 await b.close();
 console.log(`${loci.length} loci, ${sets} credible sets; ${pass} passed, ${fail} failed`);

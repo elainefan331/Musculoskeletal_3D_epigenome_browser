@@ -7,18 +7,18 @@ const BASE = `${API}/public/igv/bigwig`;
 const wig = (name, url, color, description) => ({ name, url, type: "wig", format: "bigwig", ...(color ? { color } : {}), ...(description ? { description } : {}) });
 const states = (name, url, description) => ({ name, url, type: "annotation", format: "bed", displayMode: "EXPANDED", description });
 
-// Track names are plain words, "<cell> <data> (observed|predicted)"; where each track comes from is in its
+// Track names are plain words, "<cell> <data> (observed|imputed)"; where each track comes from is in its
 // description, shown when the track name is clicked (A36, 2026-12-15). The histone marks are the files
-// CisLink-Extended uses for the cell type; DNase-seq is shown where it was measured, but is not a CisLink input.
-const ENCODE = (acc) => `Measured by ENCODE (${acc}).`;
-const ROADMAP_STATES = (e, cells) => `Roadmap ${e} (${cells}) 25-state segmentation (ChromHMM) from Roadmap's ChromImpute-imputed marks, GRCh38 (coordinates converted from Roadmap's original release). Not measured in the atlas's cells.`;
+// CisLink-Extended uses for the cell type; DNase-seq is shown where it was observed, but is not a CisLink input.
+const ENCODE = (acc) => `Observed by ENCODE (${acc}).`;
+const ROADMAP_STATES = (e, cells) => `Roadmap ${e} (${cells}) 25-state segmentation (ChromHMM) from Roadmap's ChromImpute-imputed marks, GRCh38 (coordinates converted from Roadmap's original release). Not observed in the atlas's cells.`;
 const SOURCES = {
     hMSC: {
         atac: "ATAC-seq of the atlas's primary MSC, day 1 (this study); the accessibility CisLink uses.",
         states: ROADMAP_STATES("E026", "bone-marrow-derived MSC"),
         marks: Object.fromEntries(["H3K27ac", "H3K4me1", "H3K4me3"].map((m) => [m, {
-            file: `E026-${m}.imputed.pval.signal.hg38.bigwig`, kind: "predicted",
-            info: "Predicted by Roadmap Epigenomics (ChromImpute) for bone-marrow-derived MSC (Roadmap E026). Not measured in the atlas's hMSC. The track CisLink-Extended uses." }])),
+            file: `E026-${m}.imputed.pval.signal.hg38.bigwig`, kind: "imputed",
+            info: "Imputed by Roadmap Epigenomics (ChromImpute) for bone-marrow-derived MSC (Roadmap E026). Not observed in the atlas's hMSC. The track CisLink-Extended uses." }])),
     },
     Osteoblast: {
         atac: "ATAC-seq of the atlas's osteoblasts, day 15 of osteogenic differentiation of hMSC (this study); the accessibility CisLink uses.",
@@ -33,7 +33,7 @@ const SOURCES = {
     Osteocyte: {
         atac: "Pseudo-bulk of ENCODE single-nucleus ATAC-seq of H9-derived osteocyte-lineage cells (ENCSR146VJA; made by this study); the accessibility CisLink uses.",
         dnase: ENCODE("ENCFF226FAT") + " Not a CisLink input.",
-        states: "25-state segmentation (ChromHMM, Roadmap's 25-state model) of 12 marks predicted by ChromImpute in this study, GRCh38.",
+        states: "25-state segmentation (ChromHMM, Roadmap's 25-state model) of 12 marks imputed by ChromImpute in this study, GRCh38.",
         marks: {
             H3K27ac: { kind: "observed", info: ENCODE("ENCFF008DGZ") + " The track CisLink-Extended uses." },
             H3K4me1: { kind: "observed", info: ENCODE("ENCFF764AIS") + " The track CisLink-Extended uses." },
@@ -80,7 +80,7 @@ export const signalTracks = (cell, label = cell) => SIGNAL(cell, label);
 const RNA = ["hMSC", "Osteoblast", "Osteocyte"];
 export const rnaTracks = (cell, label = cell) =>
     RNA.includes(cell) ? [wig(`${label} RNA-seq (observed)`, `${BASE}/${cell}/${cell}_rep1PE_stranded_genome_plusAll.bw`, undefined,
-        "Measured RNA-seq coverage, plus strand, replicate 1.")] : [];
+        "Observed RNA-seq coverage, plus strand, replicate 1.")] : [];
 
 // one row per protein-coding gene (GENCODE v29, the annotation used by CisLink)
 export const geneTrack = {
@@ -90,7 +90,7 @@ export const geneTrack = {
 };
 
 // The data tracks of one cell type, the same in every genome view of the site (gene, variant and locus pages): signal
-// tracks, RNA-seq where the cell type has it, and ENCODE cCREs. One list, so that names, observed/predicted labels,
+// tracks, RNA-seq where the cell type has it, and ENCODE cCREs. One list, so that names, observed/imputed labels,
 // sources and files cannot differ between pages.
 export const cellTracks = (cell, label = cell) => [...signalTracks(cell, label), ...rnaTracks(cell, label), ccreTrack];
 
@@ -124,5 +124,5 @@ export const loopTrack = (loops, label) => ({
 
 // the chromatin-state track of a cell type: its name and its source, the same wherever chromatin states are labelled
 // (genome views, variant page)
-export const statesName = (label) => `${label} chromatin states (predicted)`;
+export const statesName = (label) => `${label} chromatin states (imputed)`;
 export const statesInfo = (cell) => SOURCES[cell]?.states;

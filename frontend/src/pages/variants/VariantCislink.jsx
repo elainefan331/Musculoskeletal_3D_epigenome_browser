@@ -16,7 +16,7 @@ const ALLELE_NOT_RESOLVED_TEXT = "The GWAS Catalog does not resolve this lead va
 const fmtDistance = (d) => (d === undefined || d === null ? "" : d >= 1000 ? `${(d / 1000).toFixed(1)} kb` : `${d} bp`);
 
 const columns = CELLS.flatMap((c) => (c.key === "osteocyte"
-    ? [{ cell: c, key: "base_osteocyte", model: "base" }, { cell: c, key: "ext_osteocyte", model: "ext", plain: true, sub: "predicted marks" },
+    ? [{ cell: c, key: "base_osteocyte", model: "base" }, { cell: c, key: "ext_osteocyte", model: "ext", plain: true, sub: "imputed marks" },
         { cell: c, key: "ext_osteocyte_obmarks", model: "ext", plain: true, sub: "osteoblast marks" }]
     : [{ cell: c, key: `base_${c.key}`, model: "base" }, { cell: c, key: `ext_${c.key}`, model: "ext" }]));
 
@@ -42,8 +42,8 @@ const VariantCislink = ({ rows, celltype }) => {
                 cell types (highest over the gene&apos;s transcripts). Each model is read against its own thresholds: bold at
                 its 70%-recall threshold (Base {T70.toFixed(3)}, Extended {EXT_T70.toFixed(3)}), ★ at its 50%-recall
                 threshold ({T50.toFixed(3)}, {EXT_T50.toFixed(3)}); the two models&apos; values are not compared.
-                Osteocyte-lineage CisLink-Extended is shown with the ChromImpute-predicted marks and with the osteoblast&apos;s
-                measured marks, without markers: with predicted marks, about twice as many variant–gene pairs pass the
+                Osteocyte-lineage CisLink-Extended is shown with the ChromImpute-imputed marks and with the osteoblast&apos;s
+                observed marks, without markers: with imputed marks, about twice as many variant–gene pairs pass the
                 70%-recall threshold as with the osteoblast&apos;s marks or in the other cell types.
                 {showAll ? "" : ` Shown: genes with a marked score at a 70%-recall threshold, and the first ${TOP} genes of each column.`}
             </p>

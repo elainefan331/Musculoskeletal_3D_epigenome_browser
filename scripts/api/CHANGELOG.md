@@ -3,6 +3,12 @@
 The same list is published in the OpenAPI document (`x-changelog`, written by `build_openapi.py`) and shown on the
 API page.
 
+## 2026-12-28: "Imputed" for ChromImpute tracks
+
+- `/v1/cells`: the `note` text of `Osteocyte` says "imputed (ChromImpute)" instead of "predicted (ChromImpute)", the
+  atlas's term for ChromImpute tracks; no field, identifier or enum value (such as the element class `predicted`)
+  changes.
+
 ## 2026-12-27: Phenotype name and tier on a variant's credible sets
 
 - `/v1/variants/{id}`: each `credibleSets` entry adds `phenotype_name` and `tier` (the phenotype's display name and

@@ -153,15 +153,15 @@ export const variantName = (rsid, id) => (typeof rsid === "string" && /^rs\d+$/.
 export const positionName = (chrom, pos) => (chrom && typeof pos === "number" ? `${String(chrom).startsWith("chr") ? chrom : `chr${chrom}`}:${pos.toLocaleString("en-US")}` : "");
 
 // Osteocyte-lineage element-gene pairs whose display depends on the histone marks used (A36 decision 1, strict rule):
-// in the top 2% of the cell type, or the gene's first-ranked element, with the ChromImpute-predicted marks and not with
-// the osteoblast's measured marks, or the reverse. `o` is the `obmarks` field the backend adds to such rows.
-export const MARKS_TEXT = "◇ depends on predicted marks";
+// in the top 2% of the cell type, or the gene's first-ranked element, with the ChromImpute-imputed marks and not with
+// the osteoblast's observed marks, or the reverse. `o` is the `obmarks` field the backend adds to such rows.
+export const MARKS_TEXT = "◇ depends on imputed marks";
 export const obmarksTitle = (o) => {
     if (!o) return "";
     const p = typeof o.percentile === "number" ? o.percentile.toFixed(1) : "?";
     const why = o.reason === "top2" ? "the top 2% changes" : o.reason === "rank1" ? "the gene's first-ranked element changes"
         : o.reason === "top2;rank1" ? "the top 2% and the gene's first-ranked element change" : "";
-    return `${o.sensitive ? `${MARKS_TEXT}: ${why}. ` : ""}With the osteoblast's measured marks: percentile ${p}, rank ${o.rank} of ${o.n}${o.top2 ? " (in the top 2%)" : " (not in the top 2%)"}.`;
+    return `${o.sensitive ? `${MARKS_TEXT}: ${why}. ` : ""}With the osteoblast's observed marks: percentile ${p}, rank ${o.rank} of ${o.n}${o.top2 ? " (in the top 2%)" : " (not in the top 2%)"}.`;
 };
 
 // the number of a credible set within its locus, from its ID <phenotype>|<locus_id>|<n> (the #n of the locus page)

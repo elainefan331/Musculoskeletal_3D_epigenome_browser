@@ -18,7 +18,7 @@ const ExtIndicator = ({ e, cell }) => {
         const [a, b] = [e.osteocyte?.[0], e.osteocyte_obmarks?.[0]];
         if (a === undefined && b === undefined) return null;
         return (
-            <div className="ext-indicator" title="CisLink-Extended, osteocyte-lineage: with ChromImpute-predicted marks / with the osteoblast's measured marks (no threshold markers)">
+            <div className="ext-indicator" title="CisLink-Extended, osteocyte-lineage: with ChromImpute-imputed marks / with the osteoblast's observed marks (no threshold markers)">
                 Ext {a?.toFixed(2) ?? "–"} / {b?.toFixed(2) ?? "–"}
             </div>
         );
@@ -406,7 +406,7 @@ const Locus = () => {
                 Cell columns: CisLink-Base score of the driving variant; {BASE_MARKS_TEXT}. With “Show CisLink-Extended”,
                 each cell also shows CisLink-Extended against its own thresholds: E at its 70%-recall threshold (0.269), E★
                 at its 50%-recall threshold (0.565), from the highest score among the set&apos;s variants used for the ranking;
-                osteocyte-lineage cells show the scores with predicted and with osteoblast marks, without markers. Hi-C: the strongest measured evidence in the chosen cell type
+                osteocyte-lineage cells show the scores with imputed and with osteoblast marks, without markers. Hi-C: the strongest measured evidence in the chosen cell type
                 between a variant of the credible set shown in the row and the gene, as on the variant page: the
                 variant lies in a candidate element of the gene (promoter; distal with a significant interaction,
                 × observed / expected; proximal), or, for a variant outside the elements with gene pairs, its 5-kb
