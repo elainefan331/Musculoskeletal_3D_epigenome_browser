@@ -33,6 +33,8 @@ for (const cell of ["hMSC", "Osteocyte"]) {
       ok(`${path}: '${lab}'`, t.includes(lab));
     }
     if (cell === "Osteocyte" && path.startsWith("/variants")) ok(`${path}: ◇ depends on imputed marks`, t.includes("◇ depends on imputed marks"));
+    if (cell === "Osteocyte" && path.startsWith("/variants")) ok(`${path}: CisLink columns 'Extended (imputed marks)' / 'Extended (osteoblast's observed marks)'`,
+      t.includes("Extended (imputed marks)") && t.includes("Extended (osteoblast's observed marks)"));
   }
 }
 await p.goto(U + "/about", { waitUntil: "networkidle", timeout: 120000 }).catch(() => {}); await p.waitForTimeout(2000);

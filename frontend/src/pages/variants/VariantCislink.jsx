@@ -17,7 +17,7 @@ const fmtDistance = (d) => (d === undefined || d === null ? "" : d >= 1000 ? `${
 
 const columns = CELLS.flatMap((c) => (c.key === "osteocyte"
     ? [{ cell: c, key: "base_osteocyte", model: "base" }, { cell: c, key: "ext_osteocyte", model: "ext", plain: true, sub: "imputed marks" },
-        { cell: c, key: "ext_osteocyte_obmarks", model: "ext", plain: true, sub: "osteoblast marks" }]
+        { cell: c, key: "ext_osteocyte_obmarks", model: "ext", plain: true, sub: "osteoblast's observed marks" }]
     : [{ cell: c, key: `base_${c.key}`, model: "base" }, { cell: c, key: `ext_${c.key}`, model: "ext" }]));
 
 const passes = (r) => columns.some((col) => !col.plain && r[col.key] !== undefined

@@ -160,7 +160,7 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
                     </div>
                     {celltype === "Osteocyte" && (data.obmarksOnly || []).length > 0 && (
                         <details className="obmarks-only">
-                            <summary>Links in the top 2% only with osteoblast marks ({data.obmarksOnly.length})</summary>
+                            <summary>Links in the top 2% only with the osteoblast&apos;s observed marks ({data.obmarksOnly.length})</summary>
                             <p className="phenotype-note">
                                 Element-gene pairs without a listed Hi-C pair that reach the top 2% of CisLink-Extended in
                                 osteocyte-lineage cells only when the osteoblast&apos;s observed histone marks replace the five
@@ -169,8 +169,8 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
                             <div className="table-wrapper">
                                 <table className="table gene-elements-table">
                                     <thead>
-                                        <tr><th>Element (GRCh38)</th><th>Distance to nearest TSS</th><th>Percentile, osteoblast marks</th>
-                                            <th>Rank in gene, osteoblast marks</th><th>Percentile, imputed marks</th><th>Hi-C</th></tr>
+                                        <tr><th>Element (GRCh38)</th><th>Distance to nearest TSS</th><th>Percentile, osteoblast&apos;s observed marks</th>
+                                            <th>Rank in gene, osteoblast&apos;s observed marks</th><th>Percentile, imputed marks</th><th>Hi-C</th></tr>
                                     </thead>
                                     <tbody>
                                         {data.obmarksOnly.map((o) => (
