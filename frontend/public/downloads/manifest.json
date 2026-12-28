@@ -8,7 +8,7 @@
  "totals": {
   "included": {
    "files": 55,
-   "bytes": 772086312
+   "bytes": 772086692
   },
   "listed": {
    "files": 172,
@@ -907,8 +907,8 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 1566,
-   "md5": "6ecd6596fbf5052157ec12892698fc7b",
+   "size": 1802,
+   "md5": "0c5a8afabdbe765240f070d407ec0b2e",
    "date": "2026-12-22",
    "columns": []
   },
@@ -935,8 +935,8 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 71484,
-   "md5": "a5cf2624f25382cdf1e4e8986c1e7ee9",
+   "size": 71572,
+   "md5": "3bdd556af63fda65221263276304f467",
    "date": "2026-12-22",
    "columns": []
   },
@@ -1981,7 +1981,7 @@
    "status": "included",
    "size": 6138981,
    "md5": "e192d3f55a6691d1b9972b777d32f0b3",
-   "date": "2026-12-27",
+   "date": "2026-12-28",
    "columns": [
     "phenotype_id",
     "driver_variant",
@@ -2031,7 +2031,7 @@
    "status": "included",
    "size": 37296283,
    "md5": "7b6b5bb30ad1cc509d3641b2309f5a3c",
-   "date": "2026-12-27",
+   "date": "2026-12-28",
    "columns": [
     "phenotype_id",
     "driver_variant",
@@ -2086,7 +2086,7 @@
    "status": "included",
    "size": 1570390,
    "md5": "94a74af3abc9f6853098438b89daedea",
-   "date": "2026-12-27",
+   "date": "2026-12-28",
    "columns": [
     "phenotype_id",
     "cs_uid",
@@ -2144,7 +2144,7 @@
    "status": "included",
    "size": 58647967,
    "md5": "193658acc56242a936d01d5051305a8a",
-   "date": "2026-12-27",
+   "date": "2026-12-28",
    "note": "Credible sets: eBMD from the UK Biobank fine-mapping release 1.1 (Kanai et al. 2021; Weissbrod et al. 2020); the other Tier 1 phenotypes, fracture and grip strength fine-mapped by the atlas with SuSiE-RSS and UK Biobank LD; Tier 2 GWAS Catalog traits fine-mapped by the atlas (SuSiE, ABF or PICS; fm_method) or from the Million Veteran Program's published SuSiE fine-mapping (Verma et al. 2024). Tier 2 sets are approximate, for exploration. Cite also the original GWAS of each phenotype (phenotypes.tsv; sources.tsv) and the Musculoskeletal Knowledge Portal (mskkp.org) for the Tier 1 phenotype list.",
    "columns": [
     "phenotype_id",
@@ -2213,7 +2213,7 @@
    "status": "included",
    "size": 461588,
    "md5": "84f6f761e1111a60e9564b535298ae63",
-   "date": "2026-12-27",
+   "date": "2026-12-28",
    "note": "GRCh38; 1-based positions",
    "columns": [
     "phenotype_id",
@@ -2246,9 +2246,9 @@
     }
    ],
    "status": "included",
-   "size": 39670,
-   "md5": "940379c4ccd4da2a4942773bd2a35ba2",
-   "date": "2026-12-27",
+   "size": 39726,
+   "md5": "349b4c3f87a109b61d863ddbee840143",
+   "date": "2026-12-28",
    "note": "Credible sets: eBMD from the UK Biobank fine-mapping release 1.1 (Kanai et al. 2021; Weissbrod et al. 2020); the other Tier 1 phenotypes, fracture and grip strength fine-mapped by the atlas with SuSiE-RSS and UK Biobank LD; Tier 2 GWAS Catalog traits fine-mapped by the atlas (SuSiE, ABF or PICS; fm_method) or from the Million Veteran Program's published SuSiE fine-mapping (Verma et al. 2024). Tier 2 sets are approximate, for exploration. Cite also the original GWAS of each phenotype (phenotypes.tsv; sources.tsv) and the Musculoskeletal Knowledge Portal (mskkp.org) for the Tier 1 phenotype list.",
    "columns": [
     "phenotype_id",

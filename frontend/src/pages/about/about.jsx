@@ -66,6 +66,11 @@ const About = () => {
           from ENCODE; RNA-seq from public data.</li>
       </ul>
       <p className="about-content">
+        Locus pages open in myotubes for muscle phenotypes (categories &ldquo;Muscle mass and strength&rdquo; and
+        &ldquo;Muscle&rdquo;) and in osteoblasts for all other phenotypes; another cell type can be chosen on the page, and
+        a link with <code>celltype=</code> opens the page in that cell type.
+      </p>
+      <p className="about-content">
         Genome-view tracks of each cell type. Track names say whether a track is observed or imputed;
         click a track name for its source. The histone marks shown are the files CisLink-Extended uses.
       </p>
