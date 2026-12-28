@@ -38,7 +38,7 @@ outputs with the third-party exceptions stated in the release LICENSE (written b
 |---|---|---|
 | Tables | everything in the set except `variant_annotation/` and `tracks/` (phenotypes, credible sets, candidate genes, CisLink scores, loops, candidate elements, interactions, expression) plus README, LICENSE, CHANGELOG, sources.tsv, MD5SUMS, manifest.json; one zip per folder | about 0.7 GB |
 | Variant annotation | `variant_annotation/` (48 bgzip/tabix files, excluded-row lists), zipped per chromosome group | about 31 GB |
-| Signal tracks | `tracks/` (bigWig, chromatin states), including the predicted osteocyte-lineage tracks, labelled predicted | see manifest |
+| Signal tracks | `tracks/` (bigWig, chromatin states), including the imputed osteocyte-lineage tracks, labelled imputed | see manifest |
 
 Hi-C maps (`.hic`) are not deposited until their release is decided with the GEO submission and donor consent.
 

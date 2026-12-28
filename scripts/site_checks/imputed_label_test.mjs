@@ -44,6 +44,13 @@ const a = await p.innerText("body");
 ok("About: no old label", !OLD.test(a), (a.match(OLD) || [])[0]);
 for (const k of ["Track names say whether a track is observed or imputed", "Chromatin states (imputed)", "“hMSC H3K27ac (imputed)”",
   "CisLink-predicted link"]) ok(`About says: ${k}`, a.includes(k));
+// Downloads page: the file descriptions (from the release build) say imputed; the file names keep "predicted"
+await p.goto(U + "/downloads", { waitUntil: "networkidle", timeout: 120000 }).catch(() => {}); await p.waitForTimeout(2000);
+await p.locator("details").evaluateAll((ds) => ds.forEach((d) => { d.open = true; }));
+const d = await p.innerText("body");
+ok("Downloads: no old label", !OLD.test(d), (d.match(OLD) || [])[0]);
+for (const k of ["imputed (ChromImpute)", "Osteocyte-lineage chromatin states (imputed)", "human_osteocyte_H3K27ac.predicted.ChromImpute.hg38.bigWig",
+  "Model card of the imputed osteocyte-lineage tracks"]) ok(`Downloads says: ${k}`, d.includes(k));
 // /v1/cells: the note wording changed, the fields did not
 const c = await (await fetch(`${API}/v1/cells`)).json();
 const oc = c.data.find((x) => x.cell === "Osteocyte");
