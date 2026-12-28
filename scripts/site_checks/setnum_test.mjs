@@ -32,9 +32,11 @@ for (const L of loci) {
     // variant page of the set's lead (variants known by ID or rsID)
     if (s.lead_variant_hg38) {
       await p.goto(`${U}/variants/${s.lead_variant_hg38}?celltype=Osteoblast`, { waitUntil: "domcontentloaded", timeout: 90000 });
-      await p.waitForFunction((L) => document.body.innerText.includes(`${L}, credible set`) || document.body.innerText.includes("Variant not found"), L, { timeout: 90000 }).catch(() => {});
-      const body = (await p.innerText("body")).replace(/\s+/g, " ");
-      ok(`${L} set ${s.cs_uid}: variant page says credible set ${n}`, body.includes(`${L}, credible set ${n},`), body.match(new RegExp(`${L}, credible set \\d+`))?.[0] ?? "not found");
+      // the fine-mapping table: the row of this locus shows the set number
+      await p.waitForSelector(".variant-fm-table, .no-results-message", { timeout: 90000 }).catch(() => {});
+      const fm = await p.$$eval(".variant-fm-table tbody tr", (tr) => tr.map((r) => Object.fromEntries([...r.querySelectorAll("td")].map((td) => [td.dataset.label, td.innerText.trim()]))));
+      ok(`${L} set ${s.cs_uid}: variant page says credible set ${n}`, fm.some((r) => r.Locus === L && r["Credible set"] === n),
+        fm.filter((r) => r.Locus === L).map((r) => `${r.Locus} #${r["Credible set"]}`).join(", ") || "not found");
     }
   }
   // plot legend numbers (when the locus has a plot)

@@ -29,6 +29,8 @@ REGION_VARIANTS = P_PATH("region", "chr:start-end, 1-based inclusive (e.g. chr21
 
 # changes of /v1 responses, newest first (also in scripts/api/CHANGELOG.md); shown on the API page
 CHANGELOG = [
+    {"date": "2026-12-27", "changes": [
+        "/v1/variants/{id}: each credibleSets entry adds phenotype_name and tier (the phenotype's display name and tier, as in /v1/phenotypes); no field is changed or removed."]},
     {"date": "2026-12-21", "changes": [
         "`cell` also accepts `Osteocyte-lineage` and `OCL` (any case) for `Osteocyte`; answers use `Osteocyte` as before.",
         "The display name of `Osteocyte` is \"Osteocyte-lineage cells\" (see /v1/cells); no value or field changes."]},

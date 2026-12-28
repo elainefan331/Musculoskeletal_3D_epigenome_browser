@@ -97,7 +97,8 @@ export const fmSummary = (counts) => Object.entries(counts || {}).sort((a, b) =>
 
 // A credible set's fine-mapping and purity as short chips (A36; the rule set for track names: a plain short label,
 // details on hover and in one legend). Each chip: { text, info, warn }; `warn` marks the approximate methods, an LD
-// mismatch and low purity. Exports without fm_* fields give only the purity (or size cap) chip.
+// mismatch and low purity. Exports without fm_* fields give only the purity (or size cap) chip. Chips about the set's
+// purity or size (whether its genes are ranked) carry `purity: true`, so a table can show them in their own column.
 const POP_TEXT = { "multi-ancestry": "multi-ancestry" };
 export const setChips = (s) => {
     const chips = [];
@@ -126,12 +127,12 @@ export const setChips = (s) => {
         const p = typeof s.purity === "number" ? s.purity.toFixed(2) : null;
         const ap = approx(s) ? "approximate: single-ancestry LD for a multi-ancestry study" : "";
         const what = "purity: the smallest |r| between two variants of the set";
-        if (isLow(s)) chips.push({ text: `low purity${p ? ` ${p}` : ""} — genes not ranked`, warn: true,
+        if (isLow(s)) chips.push({ text: `low purity${p ? ` ${p}` : ""} — genes not ranked`, warn: true, purity: true,
             info: [`${what}; below 0.5, so candidate genes are not ranked`, s.purity_ld_source ? `LD: ${s.purity_ld_source}` : "", ap].filter(Boolean).join("; ") });
-        else if (s.purity_status === "not_assessable") chips.push({ text: "purity not assessable", info: "LD missing for variants carrying > 20% of the PIP; the set is ranked" });
-        else if (p) chips.push({ text: `purity ${p}${ap ? " (approximate)" : ""}`, info: [what, s.purity_ld_source ? `LD: ${s.purity_ld_source}` : "", ap].filter(Boolean).join("; ") });
+        else if (s.purity_status === "not_assessable") chips.push({ text: "purity not assessable", purity: true, info: "LD missing for variants carrying > 20% of the PIP; the set is ranked" });
+        else if (p) chips.push({ text: `purity ${p}${ap ? " (approximate)" : ""}`, purity: true, info: [what, s.purity_ld_source ? `LD: ${s.purity_ld_source}` : "", ap].filter(Boolean).join("; ") });
     } else if (s?.capped_gt1000) {
-        chips.push({ text: "> 1,000 variants — genes not ranked", warn: true, info: CAPPED_TEXT });
+        chips.push({ text: "> 1,000 variants — genes not ranked", warn: true, purity: true, info: CAPPED_TEXT });
     }
     return chips;
 };

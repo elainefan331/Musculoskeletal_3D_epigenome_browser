@@ -3,8 +3,8 @@ import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import IgvVariant from "../../components/IgvVariant";
 import { statesInfo } from "../../components/igvTracks";
 import VariantCislink from "./VariantCislink.jsx";
-import { CELLS, BASE_MARKS_TEXT, setNumber, canonicalCell } from "../phenotypes/phenotypeShared";
-import SetChips from "../phenotypes/SetChips.jsx";
+import { CELLS, BASE_MARKS_TEXT, canonicalCell } from "../phenotypes/phenotypeShared";
+import FineMappingTable from "./FineMappingTable.jsx";
 import BaseScore from "../phenotypes/BaseScore.jsx";
 import "./variants.css";
 import "../phenotypes/phenotypes.css";
@@ -230,18 +230,15 @@ const Variants = () => {
                     })}
                   </tbody>
                 </table>
-                {alleles.filter((v) => fineBy[v.variantID]).map((v) => (
-                  <p key={v.variantID} className="variant-fine-line">
-                    <strong>Fine-mapped allele {shortAllele(v.ref)} &gt; {shortAllele(v.alt)}:</strong>{" "}
-                    {fineBy[v.variantID].map((cs, i) => (
-                      <span key={cs.cs_uid}>
-                        {i > 0 ? "; " : ""}
-                        <Link className="phenotype-link" to={`/loci/${cs.locus_id}?celltype=${celltype}`}>{cs.phenotype_id}</Link>
-                        {" "}<span className="variant-muted">({cs.locus_id}, credible set {setNumber(cs.cs_uid)}, PIP {cs.pip.toFixed(2)})</span>
-                      </span>
-                    ))}
-                  </p>
-                ))}
+                {alleles.filter((v) => fineBy[v.variantID]).map((v) => {
+                  const n = fineBy[v.variantID].length, k = new Set(fineBy[v.variantID].map((cs) => cs.phenotype_id)).size;
+                  return (
+                    <p key={v.variantID} className="variant-fine-line">
+                      <strong>Fine-mapped allele {shortAllele(v.ref)} &gt; {shortAllele(v.alt)}:</strong>{" "}
+                      in {n} credible set{n === 1 ? "" : "s"} of {k} phenotype{k === 1 ? "" : "s"} (listed under Fine-mapping below).
+                    </p>
+                  );
+                })}
                 {withFreq.length > 0 && (
                   <details className="variant-pop-freq" open={withFreq.length === 1 && alleles.length === 1}>
                     <summary>Population frequencies{withFreq.length < alleles.length ? ` (alleles observed in 1000 Genomes or gnomAD)` : ""}</summary>
@@ -285,13 +282,14 @@ const Variants = () => {
           <ul className="variant-summary">
             <li>
               <strong>Fine-mapping:</strong>{" "}
-              {data.credibleSets.length === 0 ? "not in a credible set of the atlas phenotypes." : data.credibleSets.map((c, i) => (
-                <span key={`${c.cs_uid}-${c.variant_hg38}`}>
-                  {i > 0 ? "; " : ""}
-                  <Link className="phenotype-link" to={`/loci/${c.locus_id}?celltype=${celltype}`}>{c.locus_id}</Link>{" "}
-                  <span className="variant-muted">({c.phenotype_id}, credible set {setNumber(c.cs_uid)}, PIP {c.pip.toFixed(2)}<SetChips set={c} />)</span>
-                </span>
-              ))}
+              {data.credibleSets.length === 0 ? "not in a credible set of the atlas phenotypes." : (
+                <>
+                  in {data.credibleSets.length} credible set{data.credibleSets.length === 1 ? "" : "s"} of the atlas phenotypes
+                  {data.credibleSets.length > 1 ? " (Tier 1 first, then by PIP)" : ""}; hover a label for details.
+                  <FineMappingTable sets={data.credibleSets} celltype={celltype}
+                    alleles={Object.fromEntries(variantdata.map((v) => [v.variantID, `${shortAllele(v.ref)} > ${shortAllele(v.alt)}`]))} />
+                </>
+              )}
             </li>
             <li>
               <strong>Candidate element:</strong>{" "}
