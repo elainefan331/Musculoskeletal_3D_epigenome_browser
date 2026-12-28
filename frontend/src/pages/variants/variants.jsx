@@ -197,7 +197,7 @@ const Variants = () => {
                     {v0.region === "intergenic" || v0.region?.startsWith("upstream") || v0.region?.startsWith("downstream") ? <> · <strong>Distance:</strong> {annotatedDistance(v0)}</> : null}</li>
                   <li>
                     <strong title={statesInfo(celltype)}>
-                      {cellLabel} chromatin state (predicted):
+                      {cellLabel} chromatin state (imputed):
                     </strong>{" "}{na(v0.state?.[FIELD[celltype]])}
                     {" "}· <strong title={`Open-chromatin region of ${cellLabel} that the variant overlaps (the candidate elements used by CisLink and for the Hi-C interactions)`}>Candidate element:</strong>{" "}
                     {v0.legacy ? "NA" : el ? `chr${g.chr}:${fmtInt(el[0] + 1)}-${fmtInt(el[1])}` : "not in a candidate element"}
@@ -324,8 +324,8 @@ const Variants = () => {
                 {hasExtended && <> <strong>CisLink-Extended (element)</strong>: the link score of the variant&apos;s candidate element with the gene,
                   scored at the element centre (element-level, not at the variant), as a percentile among all element-gene pairs of {cellLabel},
                   and the element&apos;s rank among the elements scored for the gene. <strong>CisLink-predicted links</strong> are links in the top 2% of
-                  CisLink-Extended without a significant Hi-C interaction.{celltype === "Osteocyte" ? <> ◇ depends on predicted marks: the link
-                  enters or leaves the top 2%, or the first rank among the gene&apos;s elements, with the osteoblast&apos;s measured marks
+                  CisLink-Extended without a significant Hi-C interaction.{celltype === "Osteocyte" ? <> ◇ depends on imputed marks: the link
+                  enters or leaves the top 2%, or the first rank among the gene&apos;s elements, with the osteoblast&apos;s observed marks
                   (hover for the values).</> : null}</>}
                 {hasCislink && <> <strong>CisLink-Base</strong>: score of the gene where this variant is the driving variant of its credible set ({BASE_MARKS_TEXT}; † the set has no variant with PIP above 0.1).</>}
               </p>

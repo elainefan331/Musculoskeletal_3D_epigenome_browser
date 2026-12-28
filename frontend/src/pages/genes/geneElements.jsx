@@ -87,8 +87,8 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
                         <strong>CisLink-predicted links</strong>: links in the top 2% of CisLink-Extended in {cellLabel} that have no significant
                         Hi-C interaction; they are predictions, not measured contacts.
                         {celltype === "Osteocyte" ? <>{" "}{MARKS_TEXT}: the link enters or leaves the top 2% of the cell type, or
-                            the first rank among the gene&apos;s elements, when the osteoblast&apos;s measured histone marks replace the
-                            five predicted by ChromImpute (hover for the values).</> : null}
+                            the first rank among the gene&apos;s elements, when the osteoblast&apos;s observed histone marks replace the
+                            five imputed by ChromImpute (hover for the values).</> : null}
                     </p>
                     <div className="gene-elements-filter">
                         {[{ key: "all", label: "All", n: elements.length }, ...CLASSES.filter((c) => c.key !== "predicted").map((c) => ({ ...c, n: counts[c.key] })),
@@ -160,17 +160,17 @@ const GeneElements = ({ gene, celltype, cellLabel, data }) => {
                     </div>
                     {celltype === "Osteocyte" && (data.obmarksOnly || []).length > 0 && (
                         <details className="obmarks-only">
-                            <summary>Links in the top 2% only with osteoblast marks ({data.obmarksOnly.length})</summary>
+                            <summary>Links in the top 2% only with the osteoblast&apos;s observed marks ({data.obmarksOnly.length})</summary>
                             <p className="phenotype-note">
                                 Element-gene pairs without a listed Hi-C pair that reach the top 2% of CisLink-Extended in
-                                osteocyte-lineage cells only when the osteoblast&apos;s measured histone marks replace the five
-                                predicted ones. They are not shown in the table or the genome view, which use the predicted marks.
+                                osteocyte-lineage cells only when the osteoblast&apos;s observed histone marks replace the five
+                                imputed ones. They are not shown in the table or the genome view, which use the imputed marks.
                             </p>
                             <div className="table-wrapper">
                                 <table className="table gene-elements-table">
                                     <thead>
-                                        <tr><th>Element (GRCh38)</th><th>Distance to nearest TSS</th><th>Percentile, osteoblast marks</th>
-                                            <th>Rank in gene, osteoblast marks</th><th>Percentile, predicted marks</th><th>Hi-C</th></tr>
+                                        <tr><th>Element (GRCh38)</th><th>Distance to nearest TSS</th><th>Percentile, osteoblast&apos;s observed marks</th>
+                                            <th>Rank in gene, osteoblast&apos;s observed marks</th><th>Percentile, imputed marks</th><th>Hi-C</th></tr>
                                     </thead>
                                     <tbody>
                                         {data.obmarksOnly.map((o) => (

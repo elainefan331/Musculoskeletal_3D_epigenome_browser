@@ -54,29 +54,29 @@ const About = () => {
       <ul className="about-list">
         <li><strong>Mesenchymal stem cells (hMSC):</strong> Hi-C, ATAC-seq and RNA-seq of primary MSC from this study
           (ATAC-seq and RNA-seq over osteogenic differentiation, days 1, 4, 7 and 10); histone marks are Roadmap
-          Epigenomics imputed tracks of bone-marrow-derived MSC (E026), shown as predicted; CTCF from ChIP-seq of primary
+          Epigenomics imputed tracks of bone-marrow-derived MSC (E026), shown as imputed; CTCF from ChIP-seq of primary
           bone-marrow MSC (GEO GSE144195).</li>
         <li><strong>Osteoblasts</strong> (differentiated from hMSC): Hi-C, ATAC-seq and RNA-seq from this study; histone
           marks, CTCF and DNase-seq from ENCODE osteoblasts (H3K9ac imputed by Roadmap Epigenomics, E129).</li>
         <li><strong>Osteocyte-lineage cells:</strong> Hi-C of cultured cells; ENCODE H9-derived cells for histone marks,
-          CTCF, DNase-seq, single-nucleus ATAC-seq and RNA-seq; five further histone marks predicted (ChromImpute)
+          CTCF, DNase-seq, single-nucleus ATAC-seq and RNA-seq; five further histone marks imputed (ChromImpute)
           and labelled as such. These cells do not express the mature osteocyte markers SOST, DMP1 or FGF23, hence
           &ldquo;osteocyte-lineage&rdquo;.</li>
         <li><strong>Skeletal myoblasts and myotubes:</strong> Hi-C and ATAC-seq from this study; histone marks and CTCF
           from ENCODE; RNA-seq from public data.</li>
       </ul>
       <p className="about-content">
-        Genome-view tracks of each cell type. Track names say whether a track is observed (measured) or predicted;
+        Genome-view tracks of each cell type. Track names say whether a track is observed or imputed;
         click a track name for its source. The histone marks shown are the files CisLink-Extended uses.
       </p>
       <div className="about-table-wrapper">
         <table className="about-table">
           <thead>
             <tr><th>Cell type</th><th>ATAC-seq (observed; CisLink&apos;s accessibility)</th><th>H3K27ac, H3K4me1, H3K4me3</th>
-              <th>Chromatin states (predicted)</th><th>DNase (observed; not a CisLink input)</th></tr>
+              <th>Chromatin states (imputed)</th><th>DNase (observed; not a CisLink input)</th></tr>
           </thead>
           <tbody>
-            <tr><td>hMSC</td><td>this study, day 1</td><td>predicted: Roadmap Epigenomics (ChromImpute), bone-marrow MSC (E026)</td>
+            <tr><td>hMSC</td><td>this study, day 1</td><td>imputed: Roadmap Epigenomics (ChromImpute), bone-marrow MSC (E026)</td>
               <td>Roadmap Epigenomics, E026</td><td>none</td></tr>
             <tr><td>Osteoblast</td><td>this study, day 15</td><td>observed: ENCODE osteoblasts (ENCFF251FJD, ENCFF718SXV, ENCFF836TBC)</td>
               <td>Roadmap Epigenomics, E129</td><td>ENCODE (ENCFF300IKA)</td></tr>
@@ -92,18 +92,18 @@ const About = () => {
       <p className="about-content">
         Hi-C maps are analysed at 5-kb resolution: chromatin loops, and significant contacts between promoters (at the
         start of every transcript of protein-coding genes) and candidate regulatory elements. Chromatin states are
-        25-state models of marks predicted (ChromImpute): from Roadmap Epigenomics for hMSC, osteoblasts, myoblasts
-        and myotubes, and from this study&apos;s predictions for osteocyte-lineage cells. Genome build GRCh38; genes
+        25-state models of marks imputed (ChromImpute): from Roadmap Epigenomics for hMSC, osteoblasts, myoblasts
+        and myotubes, and from this study&apos;s imputed marks for osteocyte-lineage cells. Genome build GRCh38; genes
         from GENCODE v29 (protein-coding).
       </p>
       <Details id="tracks" summary="Track names">
         <p>
-          Tracks are named &ldquo;&lt;cell type&gt; &lt;data&gt; (observed|predicted)&rdquo;, for example &ldquo;hMSC
-          H3K27ac (predicted)&rdquo; or &ldquo;Osteoblast H3K27ac (observed)&rdquo;; clicking a name shows the source,
-          such as the ENCODE file or the Roadmap epigenome. No histone mark was measured in hMSC: its marks and chromatin
+          Tracks are named &ldquo;&lt;cell type&gt; &lt;data&gt; (observed|imputed)&rdquo;, for example &ldquo;hMSC
+          H3K27ac (imputed)&rdquo; or &ldquo;Osteoblast H3K27ac (observed)&rdquo;; clicking a name shows the source,
+          such as the ENCODE file or the Roadmap epigenome. hMSC has no observed histone mark: its marks and chromatin
           states are the Roadmap Epigenomics imputed tracks of bone-marrow-derived mesenchymal stem cells (E026), which
           come from other cells than the atlas&apos;s hMSC. DNase-seq is not a CisLink input; it is shown only where it
-          was measured in the same cell type (osteoblasts and osteocyte-lineage cells), labelled &ldquo;not a CisLink
+          was observed in the same cell type (osteoblasts and osteocyte-lineage cells), labelled &ldquo;not a CisLink
           input&rdquo;. Links predicted by CisLink are labelled &ldquo;CisLink-predicted link&rdquo;.
         </p>
       </Details>
@@ -209,7 +209,7 @@ const About = () => {
       <p className="about-content">
         CisLink scores rank candidate genes; they are not probabilities of regulation in these cells. A Hi-C contact is
         a measured association between two regions, not evidence that one regulates the other. Osteocyte-lineage cells
-        are immature, and several of their tracks are predicted.
+        are immature, and several of their tracks are imputed.
       </p>
       <Details id="ranking" summary="How genes are ranked (CisLink-Base × PoPS)">
         <p>
@@ -225,10 +225,10 @@ const About = () => {
       </Details>
       <Details id="osteocyte" summary="Osteocyte-lineage cells: two CisLink-Extended scores and ◇">
         <p>
-          The predicted marks inflate the CisLink-Extended scores of credible-set variants in osteocyte-lineage cells.
+          The imputed marks inflate the CisLink-Extended scores of credible-set variants in osteocyte-lineage cells.
           Variant tables and the locus switch therefore show two osteocyte-lineage CisLink-Extended scores side by side,
-          one with the predicted marks and one with the osteoblast&apos;s measured marks, without threshold markers. An
-          element–gene pair is marked ◇ (&ldquo;depends on predicted marks&rdquo;) when it is in the top 2% of the cell
+          one with the imputed marks and one with the osteoblast&apos;s observed marks, without threshold markers. An
+          element–gene pair is marked ◇ (&ldquo;depends on imputed marks&rdquo;) when it is in the top 2% of the cell
           type with one set of marks and not with the other, or when it is the gene&apos;s first-ranked element with one
           and not the other. Links that reach the top 2% only with the osteoblast&apos;s marks are listed separately and
           not drawn.

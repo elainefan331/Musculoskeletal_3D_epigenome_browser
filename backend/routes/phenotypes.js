@@ -116,7 +116,7 @@ router.get("/", async (req, res) => {
 
 // CisLink-Extended of each listed gene of a credible set, per cell (A36 design, decision 4): the highest score among the
 // variants the ranking uses (PIP above 0.1, or all variants when the set has none), with that variant; for
-// osteocyte-lineage cells also with the osteoblast's measured marks. { cs_uid: { gene: { <cell>: [score, variant] } } }
+// osteocyte-lineage cells also with the osteoblast's observed marks. { cs_uid: { gene: { <cell>: [score, variant] } } }
 const EXT_CELLS = ["hMSC", "osteoblast", "osteocyte", "osteocyte_obmarks", "myoblast", "myotube"];
 const locusExtended = async (variants, genes) => {
     const strong = new Set(variants.filter((v) => v.pip > 0.1).map((v) => v.cs_uid));

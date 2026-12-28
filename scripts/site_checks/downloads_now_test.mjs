@@ -1,5 +1,5 @@
 // usage: node scripts/site_checks/downloads_now_test.mjs [site URL]   (needs playwright)
-// Downloads page before publication: only a file marked available_now (the model card of the predicted
+// Downloads page before publication: only a file marked available_now (the model card of the imputed
 // osteocyte-lineage tracks) is linked, at its website url, with its size and md5; every other file stays unlinked and
 // "on publication". If the served manifest has no such entry yet, the page is checked with one added to it.
 import { chromium } from "playwright";
@@ -14,7 +14,7 @@ if (!served.files.some((f) => f.path === REL)) {
   injected = true;
   manifest = structuredClone(served);
   manifest.files.splice(manifest.files.findIndex((f) => f.category === "Osteocyte-lineage tracks"), 0, {
-    path: REL, category: "Osteocyte-lineage tracks", description: "Model card of the predicted osteocyte-lineage tracks: data, method, validation, limitations and intended use",
+    path: REL, category: "Osteocyte-lineage tracks", description: "Model card of the imputed osteocyte-lineage tracks: data, method, validation, limitations and intended use",
     format: "Markdown", analysis: "A6 (model card)", licence: "CC BY 4.0", third_party: [], status: "included", size: 34567,
     md5: "0123456789abcdef0123456789abcdef", date: "2026-12-18", available_now: true, url: URL_NOW, columns: [] });
 }

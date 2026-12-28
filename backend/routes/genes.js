@@ -135,7 +135,7 @@ router.get("/:id/elements", async (req, res) => {
       PredictedLink.find({ gene: req.params.id, cell: celltype }, fields).lean(),
     ]);
     const elements = [...measured, ...predicted.map((p) => ({ ...p, class: "predicted" }))];
-    // osteocyte-lineage: the values with the osteoblast's measured marks and the ◇ marker of each pair (A36), and the
+    // osteocyte-lineage: the values with the osteoblast's observed marks and the ◇ marker of each pair (A36), and the
     // links that reach the top 2% only with those marks (listed apart on the gene page)
     await attachObmarks(celltype, elements.map((e) => Object.assign(e, { gene: req.params.id })));
     for (const e of elements) delete e.gene;

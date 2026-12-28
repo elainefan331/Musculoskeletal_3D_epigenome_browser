@@ -29,6 +29,9 @@ REGION_VARIANTS = P_PATH("region", "chr:start-end, 1-based inclusive (e.g. chr21
 
 # changes of /v1 responses, newest first (also in scripts/api/CHANGELOG.md); shown on the API page
 CHANGELOG = [
+    {"date": "2026-12-28", "changes": [
+        "/v1/cells: the `note` text of Osteocyte says \"imputed (ChromImpute)\" instead of \"predicted (ChromImpute)\", the "
+        "atlas's term for ChromImpute tracks; no field, identifier or enum value (such as the element class `predicted`) changes."]},
     {"date": "2026-12-27", "changes": [
         "/v1/variants/{id}: each credibleSets entry adds phenotype_name and tier (the phenotype's display name and tier, as in /v1/phenotypes); no field is changed or removed."]},
     {"date": "2026-12-21", "changes": [

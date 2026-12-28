@@ -104,9 +104,9 @@ LICENSE_TEXT = "\n\n".join(textwrap.fill(p, 116, break_long_words=False, break_o
 # 2026-12-15). hMSC: Roadmap Epigenomics imputed marks of bone-marrow-derived MSC (E026); osteoblasts: ENCODE
 # replicate-pooled p-value signal. Release path under tracks/ -> (source under ifar/, accession, project, label).
 DATA_TRACKS = {
-    "hMSC/E026-H3K27ac.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K27ac.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not measured in the atlas's hMSC; the track CisLink-Extended uses"),
-    "hMSC/E026-H3K4me1.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K4me1.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not measured in the atlas's hMSC; the track CisLink-Extended uses"),
-    "hMSC/E026-H3K4me3.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K4me3.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "predicted (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not measured in the atlas's hMSC; the track CisLink-Extended uses"),
+    "hMSC/E026-H3K27ac.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K27ac.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "imputed (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not observed in the atlas's hMSC; the track CisLink-Extended uses"),
+    "hMSC/E026-H3K4me1.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K4me1.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "imputed (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not observed in the atlas's hMSC; the track CisLink-Extended uses"),
+    "hMSC/E026-H3K4me3.imputed.pval.signal.hg38.bigwig": ("chromHMM/E026_hMSC/signal/E026-H3K4me3.imputed.pval.signal.hg38.bigwig", "E026", "roadmap", "imputed (ChromImpute): Roadmap Epigenomics E026 imputed signal of bone-marrow-derived MSC; not observed in the atlas's hMSC; the track CisLink-Extended uses"),
     "Osteoblast/ENCFF251FJD_Osteoblast_H3K27ac_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF251FJD.bigWig", "ENCFF251FJD (ENCSR000APH)", "encode", "observed (ENCODE): replicates pooled; the track CisLink-Extended uses"),
     "Osteoblast/ENCFF718SXV_Osteoblast_H3K4me1_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF718SXV.bigWig", "ENCFF718SXV (ENCSR000APJ)", "encode", "observed (ENCODE): replicates pooled; the track CisLink-Extended uses"),
     "Osteoblast/ENCFF836TBC_Osteoblast_H3K4me3_pvalue.bigWig": ("ENCODE/observed_hg38/ENCFF836TBC.bigWig", "ENCFF836TBC (ENCSR000ATH)", "encode", "observed (ENCODE): replicates pooled; the track CisLink-Extended uses"),
@@ -360,7 +360,7 @@ D["cislink_cs"] = {
     "distance": ("integer", "distance from the variant to the nearest scored TSS of the gene (bp)"),
     **{f"base_{c}": ("float", f"CisLink-Base score in {c} (highest over the gene's transcripts)") for c in ("hMSC", "osteoblast", "osteocyte", "myoblast", "myotube")},
     **{f"ext_{c}": ("float", f"CisLink-Extended score in {c} (highest over the gene's transcripts); not comparable between cell types") for c in ("hMSC", "osteoblast", "osteocyte", "myoblast", "myotube")},
-    "ext_osteocyte_obmarks": ("float", "CisLink-Extended score in osteocyte-lineage cells with the osteoblast's measured histone marks in place of the predicted ones"),
+    "ext_osteocyte_obmarks": ("float", "CisLink-Extended score in osteocyte-lineage cells with the osteoblast's observed histone marks in place of the imputed ones"),
     "tiers": ("string", "tiers whose credible sets in this release contain the variant: 1, 2 or 1;2"),
     "allele_resolved": ("boolean", "False for the candidate alleles of PICS lead variants whose allele the GWAS Catalog does not resolve "
                                    "(the scores do not depend on the allele)"),
@@ -459,7 +459,7 @@ D["variant_annotation"] = {
     "ExonicFunc_Ensembl": ("string", "effect of exonic variants"), "AAChange_Ensembl": ("string", "amino-acid change per transcript"),
     "1000g_<pop>": ("float", "1000 Genomes allele frequency (ALL, EAS, AMR, AFR, EUR, SAS)"),
     "gnomAD_<pop>": ("float", "gnomAD v3.1 allele frequency (All, EAS, AMR, AFR, NFE, SAS)"),
-    "chromHMM_<cell>": ("string", "25-state chromatin state (hMSC E026, OB E129, MB E120, MT E121 Roadmap; OC predicted from 12 marks)"),
+    "chromHMM_<cell>": ("string", "25-state chromatin state (hMSC E026, OB E129, MB E120, MT E121 Roadmap; OC from 12 marks imputed by this study)"),
     "Element_<cell>": ("string", "candidate element (chr:start-end, 0-based start) that contains the variant; NA if none"),
 }
 D["excluded"] = {"(columns)": ("string", "Chr Start End Ref Alt RSID variantID of dbSNP rows left out of the annotation: other_sequences = placements on alternate contigs and patches; ambiguous = alleles with characters other than A, C, G, T; ref_mismatch_ids = rows whose reference allele did not match GRCh38")}
@@ -467,9 +467,9 @@ D["excluded"] = {"(columns)": ("string", "Chr Start End Ref Alt RSID variantID o
 # ---------------------------------------------------------------------------------------------------------------
 
 
-# Whether a track is measured or predicted, and its source, for the release descriptions. Decided per file name, not
+# Whether a track is observed or imputed, and its source, for the release descriptions. Decided per file name, not
 # by a word in it: ChromHMM18.observed6marks is a segmentation of observed marks, ChromHMM25.predicted12marks and the
-# Roadmap "imputed12marks" files are segmentations of marks predicted by ChromImpute. The osteocyte-lineage signal
+# Roadmap "imputed12marks" files are segmentations of marks imputed by ChromImpute ("predicted" in this study's file names). The osteocyte-lineage signal
 # tracks served by the website are the ENCODE files; the release names the identical file by md5.
 ROADMAP = {"hMSC": "E026", "Osteoblast": "E129", "Myoblast": "E120", "Myotube": "E121"}
 # website-server files left out of the release (user decision 2026-12-15): on GRCh37 (chromosome ends checked against
@@ -482,11 +482,11 @@ def track_kind(cell, name):
     if "imputed12marks" in n:
         lift = ", GRCh38 (coordinates converted from Roadmap's original release)" if "hg38lift" in n else ""
         # the wording of the site's track description (frontend/src/components/igvTracks.js)
-        return f"{cell} chromatin states (predicted): Roadmap {ROADMAP[cell]} 25-state segmentation from Roadmap's ChromImpute-imputed marks{lift}"
+        return f"{cell} chromatin states (imputed): Roadmap {ROADMAP[cell]} 25-state segmentation from Roadmap's ChromImpute-imputed marks{lift}"
     if "chromhmm25" in n and "predicted12marks" in n:
-        return f"{cell} chromatin states (predicted): 25-state segmentation (Roadmap's 25-state model) of 12 marks predicted by ChromImpute in this study, GRCh38"
+        return f"{cell} chromatin states (imputed): 25-state segmentation (Roadmap's 25-state model) of 12 marks imputed by ChromImpute in this study, GRCh38"
     if ".predicted." in n:
-        return "predicted (ChromImpute)"
+        return "imputed (ChromImpute)"
     if "chromhmm18" in n and "observed6marks" in n:
         return "observed (ENCODE): 18-state chromatin states of 6 observed marks"
     if ".observed.encode_" in n:
@@ -815,13 +815,13 @@ class Release:
     def docs(self, copy_manifest_to=None):
         r = self.root
         today = RELEASE_DATE
-        # the model card of the predicted osteocyte-lineage tracks (MODEL_CARD.md of the manuscript repository, as merged
+        # the model card of the imputed osteocyte-lineage tracks (MODEL_CARD.md of the manuscript repository, as merged
         # there), next to the tracks it describes
         if self.model_card:
             rel = "tracks/osteocyte_lineage_all_marks/MODEL_CARD.md"
             (r / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(self.model_card, r / rel)
-            self.add(rel, "Osteocyte-lineage tracks", "Model card of the predicted osteocyte-lineage tracks: data, method, "
+            self.add(rel, "Osteocyte-lineage tracks", "Model card of the imputed osteocyte-lineage tracks: data, method, "
                      "validation, limitations and intended use", "Markdown", "A6 (model card)", {}, date=self.model_card_date)
             # documentation, so available before publication: the website serves a copy from /downloads/
             served = Path(__file__).resolve().parents[2] / "frontend/public/downloads" / MODEL_CARD_SERVED
@@ -845,7 +845,9 @@ class Release:
             "(mean TPM of biological replicates 1 and 2), myotube GEO GSE230047 (mean TPM of nine control libraries); earlier "
             "drafts used ENCODE total RNA-seq (ENCSR444WHQ, ENCSR828TEI). The CisLink scores and gene rankings in these two "
             "cell types, the CisLink scores of credible-set variants and of candidate elements, and the expression table were "
-            "recomputed.", ""]))
+            "recomputed.",
+            "- Descriptions call ChromImpute tracks and the chromatin states made from them imputed (earlier drafts: "
+            "predicted), and tracks of measured data observed, as on the website; file names and file contents are unchanged.", ""]))
         own = (LICENCE, "MSK 3D Epigenome Atlas (paper in preparation)")
         T = {k: v["terms"] for k, v in THIRD_PARTY.items()}
         src = pd.DataFrame([
@@ -855,7 +857,7 @@ class Release:
             ("Histone marks and DNase-seq", "osteocyte-lineage cells (H9-derived)", "ENCODE", "observed_md5.txt in the tracks folder", T["encode"], "ENCODE Project Consortium; ENCODE portal"),
             ("Histone marks and DNase-seq", "osteoblasts; myoblasts, myotubes (histone marks)", "ENCODE", "osteoblasts: ENCFF300IKA, ENCFF048BRN, ENCFF103BYE, ENCFF327MED; myoblasts, myotubes: site_tracks/make_tracks.sh", T["encode"], "ENCODE Project Consortium; ENCODE portal"),
             ("Histone marks and DNase-seq", "hMSC (H1-derived mesenchymal stem cells)", "Roadmap Epigenomics, via the ENCODE portal", "ENCFF387STL, ENCFF223NOV, ENCFF648BRC, ENCFF611FKW, ENCFF757SDY", T["roadmap"], "Roadmap Epigenomics Consortium (2015)"),
-            ("Predicted chromatin marks", "osteocyte-lineage cells", "this study (ChromImpute)", "A5, A6", *own),
+            ("Imputed chromatin marks", "osteocyte-lineage cells", "this study (ChromImpute)", "A5, A6", *own),
             ("Chromatin states", "hMSC E026, osteoblasts E129, myoblasts E120, myotubes E121", "Roadmap Epigenomics", "Roadmap", T["roadmap"], "Roadmap Epigenomics Consortium (2015)"),
             ("RNA-seq", "five cell types", "this study; ENCODE; GSE230047", "CisLink inputs; myoblast poly(A) ENCSR000COY (mean of biological replicates 1 and 2); myotube GSE230047 (mean of nine poly(A) control libraries)", "own data: CC BY 4.0; ENCODE: " + T["encode"], "MSK 3D Epigenome Atlas; ENCODE Project Consortium; GEO GSE230047"),
             ("GWAS summary statistics", "phenotypes; see phenotypes/phenotypes.tsv (locus_plot_sumstats, finemapping)", "NHGRI-EBI GWAS Catalog; Million Veteran Program (Dryad doi:10.5061/dryad.zgmsbcck4)", "original publications", T["gwas"], "the original publication of each study"),
@@ -891,7 +893,7 @@ class Release:
                  "Website: https://3dgenome.hsl.harvard.edu. Licence: CC BY 4.0 for the atlas's own outputs; third-party data remain under their original terms (LICENSE; per file, `licence` and `third_party` in manifest.json; sources and attributions in sources.tsv). Genome build: GRCh38.",
                  "BED-like files use 0-based starts and exclusive ends; other positions are 1-based (each file's entry in manifest.json states its convention).",
                  "Cell types: hMSC, Osteoblast, Osteocyte (osteocyte-lineage cells: immature, SOST-negative), Myoblast, Myotube.",
-                 "Predicted data are labelled predicted in file names and descriptions.", "",
+                 "Imputed data (ChromImpute) are labelled imputed in descriptions; the file names of this study's imputed tracks say predicted (for example .predicted.ChromImpute.hg38.bigWig), Roadmap's say imputed.", "",
                  "Phenotypes come in two tiers that differ in how their credible sets were obtained. Tier 1: MSK-KP phenotypes with a "
                  "UK Biobank GWAS whose heritability is enriched in the regulatory elements of at least one atlas cell type, fine-mapped "
                  "with SuSiE and UK Biobank LD. Tier 2: all other musculoskeletal phenotypes (fracture and grip strength, fine-mapped like "
@@ -1003,7 +1005,7 @@ def main():
     ap.add_argument("--copy-large", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--manifest-copy")
-    ap.add_argument("--model-card", help="MODEL_CARD.md of the predicted osteocyte-lineage tracks (docs stage)")
+    ap.add_argument("--model-card", help="MODEL_CARD.md of the imputed osteocyte-lineage tracks (docs stage)")
     ap.add_argument("--model-card-date", help="date of that version of the card (YYYY-MM-DD; its last commit on the manuscript main)")
     a = ap.parse_args()
     r = Release(a)
