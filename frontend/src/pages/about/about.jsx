@@ -279,8 +279,8 @@ const About = () => {
         </p>
         <p>
           <strong>How to cite.</strong> The atlas paper is in preparation; until then, please cite the website
-          (https://3dgenome.hsl.harvard.edu) and the original data sources. Regional plots are drawn with locusplot 0.3.9
-          (MIT licence; doi:10.5281/zenodo.25363377; all versions doi:10.5281/zenodo.24987404).
+          (https://3dgenome.hsl.harvard.edu) and the original data sources. Regional plots are drawn with locusplot 0.4.0
+          (MIT licence; doi:10.5281/zenodo.25736020; all versions doi:10.5281/zenodo.24987404).
         </p>
         <p>
           <strong>Contact.</strong> See the <Link to="/team">Team</Link> page.

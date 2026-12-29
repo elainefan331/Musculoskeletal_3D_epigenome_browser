@@ -95,7 +95,7 @@ const KEY = [
   "1,391,346,639 alleles",
   "use one genome build, GRCh38",
   "will be available on the Downloads page on publication",
-  "CC BY 4.0", "under the MIT licence", "locusplot 0.3.9", "doi:10.5281/zenodo.25363377",
+  "CC BY 4.0", "under the MIT licence", "locusplot 0.4.0", "doi:10.5281/zenodo.25736020",
 ];
 for (const k of KEY) ok(`About says: ${k.slice(0, 70)}`, a.includes(k));
 ok("About: no 'differ only'", !a.includes("differ only"));
