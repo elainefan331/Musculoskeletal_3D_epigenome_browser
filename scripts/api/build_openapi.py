@@ -29,6 +29,12 @@ REGION_VARIANTS = P_PATH("region", "chr:start-end, 1-based inclusive (e.g. chr21
 
 # changes of /v1 responses, newest first (also in scripts/api/CHANGELOG.md); shown on the API page
 CHANGELOG = [
+    {"date": "2026-12-29", "changes": [
+        "tier_note of Tier 2 GWAS Catalog phenotypes (/v1/phenotypes, /v1/phenotypes/{id}): derived from the fine-mapping "
+        "methods of the phenotype's credible sets. All SuSiE: \"Fine-mapped credible sets (SuSiE)\"; SuSiE and approximate "
+        "sets: \"SuSiE for s of n credible sets; the other k are approximate (ABF k), for exploration only\"; no SuSiE: "
+        "\"Approximate credible sets, for exploration only\" (as before). Before, every phenotype with at least one SuSiE "
+        "set read \"Fine-mapped credible sets (SuSiE) with approximate sets where noted\". No field is added or removed."]},
     {"date": "2026-12-28", "changes": [
         "/v1/cells: the `note` text of Osteocyte says \"imputed (ChromImpute)\" instead of \"predicted (ChromImpute)\", the "
         "atlas's term for ChromImpute tracks; no field, identifier or enum value (such as the element class `predicted`) changes."]},

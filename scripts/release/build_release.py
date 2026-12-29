@@ -248,7 +248,7 @@ D["phenotypes"] = {
     "phenotype_id": ("string", "identifier used by the website"), "name": ("string", "phenotype name"),
     "synonyms": ("string", "names and abbreviations, separated by |"), "category": ("string", "phenotype group"),
     "tier": ("integer", "1: an MSK-KP phenotype with a UK Biobank GWAS whose heritability is enriched in the regulatory "
-                        "elements of at least one atlas cell type (four rules fixed in advance); 2: all other musculoskeletal "
+                        "elements of at least one atlas cell type (four criteria); 2: all other musculoskeletal "
                         "phenotypes (fracture and grip strength, fine-mapped like Tier 1, and GWAS Catalog traits, one study per "
                         "trait, fine-mapped with the most reliable method the study allows; approximate, for exploration)"),
     "tier_note": ("string", "note shown with the phenotype on the website (Tier 2: approximate credible sets, for exploration)"),

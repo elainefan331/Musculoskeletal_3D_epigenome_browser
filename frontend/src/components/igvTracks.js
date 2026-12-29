@@ -14,14 +14,14 @@ const ENCODE = (acc) => `Observed by ENCODE (${acc}).`;
 const ROADMAP_STATES = (e, cells) => `Roadmap ${e} (${cells}) 25-state segmentation (ChromHMM) from Roadmap's ChromImpute-imputed marks, GRCh38 (coordinates converted from Roadmap's original release). Not observed in the atlas's cells.`;
 const SOURCES = {
     hMSC: {
-        atac: "ATAC-seq of the atlas's primary MSC, day 1 (this study); the accessibility CisLink uses.",
+        atac: "ATAC-seq of the atlas's primary MSC, day 1 (in-house; first released with this atlas); the accessibility CisLink uses.",
         states: ROADMAP_STATES("E026", "bone-marrow-derived MSC"),
         marks: Object.fromEntries(["H3K27ac", "H3K4me1", "H3K4me3"].map((m) => [m, {
             file: `E026-${m}.imputed.pval.signal.hg38.bigwig`, kind: "imputed",
             info: "Imputed by Roadmap Epigenomics (ChromImpute) for bone-marrow-derived MSC (Roadmap E026). Not observed in the atlas's hMSC. The track CisLink-Extended uses." }])),
     },
     Osteoblast: {
-        atac: "ATAC-seq of the atlas's osteoblasts, day 15 of osteogenic differentiation of hMSC (this study); the accessibility CisLink uses.",
+        atac: "ATAC-seq of the atlas's osteoblasts, day 15 of osteogenic differentiation of hMSC (in-house; first released with CisLink); the accessibility CisLink uses.",
         dnase: ENCODE("ENCFF300IKA") + " Not a CisLink input.",
         states: ROADMAP_STATES("E129", "osteoblasts"),
         marks: {
@@ -31,9 +31,9 @@ const SOURCES = {
         },
     },
     Osteocyte: {
-        atac: "Pseudo-bulk of ENCODE single-nucleus ATAC-seq of H9-derived osteocyte-lineage cells (ENCSR146VJA; made by this study); the accessibility CisLink uses.",
+        atac: "Pseudo-bulk of ENCODE single-nucleus ATAC-seq of H9-derived osteocyte-lineage cells (ENCSR146VJA; made for this atlas); the accessibility CisLink uses.",
         dnase: ENCODE("ENCFF226FAT") + " Not a CisLink input.",
-        states: "25-state segmentation (ChromHMM, Roadmap's 25-state model) of 12 marks imputed by ChromImpute in this study, GRCh38.",
+        states: "25-state segmentation (ChromHMM, Roadmap's 25-state model) of 12 marks imputed by ChromImpute for this atlas, GRCh38.",
         marks: {
             H3K27ac: { kind: "observed", info: ENCODE("ENCFF008DGZ") + " The track CisLink-Extended uses." },
             H3K4me1: { kind: "observed", info: ENCODE("ENCFF764AIS") + " The track CisLink-Extended uses." },
@@ -41,7 +41,7 @@ const SOURCES = {
         },
     },
     Myoblast: {
-        atac: "ATAC-seq of the atlas's myoblasts (this study); the accessibility CisLink uses.",
+        atac: "ATAC-seq of the atlas's myoblasts (in-house; first released with CisLink); the accessibility CisLink uses.",
         states: ROADMAP_STATES("E120", "skeletal muscle myoblasts"),
         marks: {
             H3K27ac: { kind: "observed", info: ENCODE("ENCFF446DQZ") + " The track CisLink-Extended uses." },
@@ -50,7 +50,7 @@ const SOURCES = {
         },
     },
     Myotube: {
-        atac: "ATAC-seq of the atlas's myotubes (this study); the accessibility CisLink uses.",
+        atac: "ATAC-seq of the atlas's myotubes (in-house; first released with CisLink); the accessibility CisLink uses.",
         states: ROADMAP_STATES("E121", "skeletal muscle myotubes"),
         marks: {
             H3K27ac: { kind: "observed", info: ENCODE("ENCFF505UBN") + " The track CisLink-Extended uses." },

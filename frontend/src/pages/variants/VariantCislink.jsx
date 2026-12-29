@@ -43,8 +43,9 @@ const VariantCislink = ({ rows, celltype }) => {
                 its 70%-recall threshold (Base {T70.toFixed(3)}, Extended {EXT_T70.toFixed(3)}), ★ at its 50%-recall
                 threshold ({T50.toFixed(3)}, {EXT_T50.toFixed(3)}); the two models&apos; values are not compared.
                 Osteocyte-lineage CisLink-Extended is shown with the ChromImpute-imputed marks and with the osteoblast&apos;s
-                observed marks, without markers: with imputed marks, about twice as many variant–gene pairs pass the
-                70%-recall threshold as with the osteoblast&apos;s marks or in the other cell types.
+                observed marks, without markers: with imputed marks, about 1.7 times as many variant–gene pairs pass the
+                70%-recall threshold as with the osteoblast&apos;s observed marks, and 1.7–2.7 times as many as in the other
+                cell types.
                 {showAll ? "" : ` Shown: genes with a marked score at a 70%-recall threshold, and the first ${TOP} genes of each column.`}
             </p>
             {rows.some((r) => r.allele_resolved === false) && <p className="phenotype-note">{ALLELE_NOT_RESOLVED_TEXT}</p>}
