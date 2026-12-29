@@ -18,7 +18,7 @@ atlas paper (Additional file 1: notes; Additional file 2: tables). Tracks made b
 | Method | ChromImpute v1.0.5 (Ernst and Kellis), 25-bp bins, hg38 chr1–22 and chrX (female donor, no chrY) |
 | Released version | ChromImpute imputations of 2026-09-20, for all 12 marks. Chosen on 2026-11-25 over three alternatives (Section 5; Additional file 1: Note S3) |
 | Target inputs | The cells' own 7 observed tracks: H3K4me1, H3K4me3, H3K27ac, H3K27me3, H3K36me3, H3K9me3 (ENCODE Mint-ChIP, `signal p-value`) and DNase-seq (`read-depth normalized signal`). A mark's own measurement is never used to impute it |
-| Reference panel | 36 ENCODE biosamples × 12 marks, 390 observed GRCh38 tracks selected from ENCODE metadata of 2026-09-19, md5-verified (Additional file 2: Table S7). Mesenchymal and skeletal samples first (osteoblast, MSC, chondrocyte, myoblast, myotube, fibroblasts, smooth muscle, H9-derived mesoderm and neural crest), then other ENCODE samples that carry the extended marks |
+| Reference panel | 36 ENCODE biosamples × 12 marks, 383 observed GRCh38 tracks (390 with the seven observed tracks of the target cells) selected from ENCODE metadata of 2026-09-19, md5-verified (Additional file 2: Table S9). Mesenchymal and skeletal samples first (osteoblast, MSC, chondrocyte, myoblast, myotube, fibroblasts, smooth muscle, H9-derived mesoderm and neural crest), then other ENCODE samples that carry the extended marks |
 | Outputs | (a) **5 imputed-only marks**, which these cells have no measurement of: H3K4me2, H3K9ac, H2A.Z (H2AFZ), H3K79me2, H4K20me1. (b) Imputed companions of the 7 observed tracks (leave-one-mark-out). (c) Chromatin states: Roadmap 25-state `imputed12marks` model on the 12 imputed tracks (primary), and Roadmap 18-state `core_K27ac` model on the 6 observed Mint-ChIP marks (observed-only companion). No ChromHMM model was learned |
 | Units | Same scale as the panel inputs (−log10 P for histone marks, read-depth signal for DNase). Peak heights are compressed relative to observations (Section 4.1) |
 | Compute | ComputeGlobalDist 8 min, GenerateTrainData 2 h 20 min (24 GB), Train 25 min, Apply 3 h 20 min, on 20 cores; proxy validation (Section 4.3) about 7.5 h |
@@ -38,7 +38,7 @@ atlas paper (Additional file 1: notes; Additional file 2: tables). Tracks made b
 | ChromHMM 18-state | segmentation of the 6 observed Mint-ChIP marks | `human_osteocyte_ChromHMM18.observed6marks.hg38.bb` |
 
 Not released: the ens075 ensemble and eDICE imputations; they are compared with the released tracks in
-Section 5 (Additional file 1: Note S3; Additional file 2: Table S11).
+Section 5 (Additional file 1: Note S3; Additional file 2: Table S13).
 
 ## 2. Intended use
 
@@ -66,7 +66,7 @@ Section 5 (Additional file 1: Note S3; Additional file 2: Table S11).
 
 ### 4.1 Accuracy on the 7 observed tracks (leave-one-mark-out)
 
-Genome-wide 25-bp bins (Additional file 2: Table S9). `top1 AP` is average precision for the top 1% of observed bins.
+Genome-wide 25-bp bins (Additional file 2: Table S11). `top1 AP` is average precision for the top 1% of observed bins.
 
 | mark | imputed *r* | ref_mean *r* | chondrocyte *r* | imputed top1 AP | ref_mean AP | chondrocyte AP |
 |---|---|---|---|---|---|---|
@@ -93,7 +93,7 @@ top-1% bins 0.91–0.996.
 ### 4.2 Agreement with RNA-seq of the same cells
 
 ENCODE RNA-seq ENCSR413QAL (same donor), 19,877 protein-coding genes; AUROC separates expressed (TPM ≥ 5) from silent
-(TPM < 0.5) genes (Additional file 2: Table S10).
+(TPM < 0.5) genes (Additional file 2: Table S12).
 
 | imputed track | best region | Spearman vs log TPM | AUROC |
 |---|---|---|---|
@@ -114,7 +114,7 @@ against 0.090).
 
 Two samples that have the extended marks were put in the cells' position: osteoblast reduced to its 6 core marks
 (OBproxy) and MSC reduced to its 7 core marks including DNase (MSCproxy); the real osteoblast and MSC were removed
-from the panel (Additional file 1: Note S2; Additional file 2: Table S8).
+from the panel (Additional file 1: Note S2; Additional file 2: Table S10).
 
 | proxy | mark | imputed *r* | ref_mean *r* | oracle ref *r* | imputed top1 AP | ref_mean AP |
 |---|---|---|---|---|---|---|
@@ -207,13 +207,12 @@ other. Two follow-ups did not change this:
 ### 5.2 Decision: ChromImpute against ens075 and eDICE (2026-11-25)
 
 The choice followed a decision rule, and the ensemble weight was checked by cross-validation between the two proxies.
-Results: Additional file 1: Note S3; Additional file 2: Table S11.
+Results: Additional file 1: Note S3; Additional file 2: Table S13.
 
-eDICE (attention-based) was run on CPUs only (TensorFlow 2.11): 300,000 training bins from 5 training chromosomes
+eDICE (attention-based) was run on CPUs only (TensorFlow 2.11): 300,000 training bins (2 million would have taken more
+than 30 hours of CPU training at about 175 bins/s) from 5 training chromosomes
 (25% from the top 5% of the panel mean), 8 epochs, 100 tracks masked per position, checkpoint chosen on 16 other-cell
-validation tracks; the 7 proxy test tracks took no part in training or model selection. The plan was 2 million bins
-and 10 epochs; this was reduced because CPU training (about 175 bins/s) would have exceeded 30 hours. The evaluation
-was unchanged.
+validation tracks; the 7 proxy test tracks took no part in training or model selection.
 
 Means over the 7 proxy tests and RNA AUROC over the 5 imputed-only marks in the target cells:
 
@@ -278,14 +277,14 @@ observed marks for the five marks not observed, with several Hi-C maps. Those ru
 (cultured cells plus bone powder) whose bone-powder part was built from only half of its read pairs, because of a
 pairing error in the conversion script. Their numbers are therefore not reported here. The atlas does not use that
 map: it uses the cultured osteocyte-lineage map (v2) everywhere (Section 6.3). The atlas's own evaluation on the hFOB
-perturbation screens, with the inputs the atlas uses, is Additional file 2: Table S26.
+perturbation screens, with the inputs the atlas uses, is Additional file 2: Table S28.
 
 ### 6.3 Hi-C map of osteocyte-lineage cells
 
 - **Superseded:** a first quality check (2026-10-28) was done on the merged map described in Section 6.2 (cultured
   cells plus bone powder), whose bone-powder part was built from only half of its read pairs; it is not used and its
   numbers are not reported.
-- **The atlas map** (2026-11-28; Additional file 2: Table S2): the atlas uses the cultured osteocyte-lineage map alone,
+- **The atlas map** (2026-11-28; Additional file 2: Table S4): the atlas uses the cultured osteocyte-lineage map alone,
   rebuilt as v2 with chrX (884,579,905 contacts after filtering, 30.6% within 150 kb, P(s) slope 300 kb–3 Mb −1.34;
   osteoblast v2 44.6%, −1.41). The bone-powder map is not used and not deposited. The Hi-C map is not an input of the
   imputation model; it matters only for CisLink.
@@ -296,12 +295,13 @@ The atlas computes CisLink-Extended for osteocyte-lineage cells with the 5 Chrom
 control, with the osteoblast's observed marks in their place; open chromatin, Hi-C and expression are unchanged.
 
 - **Credible-set level** (2026-12-03; rerun 2026-12-18 on the final exports with PoPS v0.2 and GRCh38 credible-set
-  IDs, and on 2026-12-28 after the poly(A) rerun of the muscle cell types; Additional file 2: Table S23): 59,611 pairs;
+  IDs, and on 2026-12-28 after the poly(A) rerun of the muscle cell types; Additional file 2: Table S25): 59,611 pairs;
   Pearson 0.882, **Spearman 0.915**; **same first-ranked gene in 96.4%** of credible sets; credible sets whose first
   gene differs between the five cell types 687 (ChromImpute) against 678 (osteoblast marks). Mean score 0.042 against
-  0.031: imputed marks raise the scores. Among the credible-set variants of the seven smaller phenotypes, about 1.8
-  times as many variant–gene pairs exceeded the 70%-recall threshold as in any other cell type (4,747 against
-  1,791–2,701; atlas paper, Utility and discussion).
+  0.031: imputed marks raise the scores. Of all credible-set variant–gene pairs of the data release (both tiers), 120,132
+  reach the 70%-recall threshold of CisLink-Extended (0.269) with the imputed marks against 69,246 with the osteoblast's
+  observed marks (1.7 times) and 44,146–70,433 in the other cell types (1.7–2.7 times); for the seven smaller Tier 1
+  phenotypes, 4,747 against 2,578 and 1,791–2,701 (Additional file 2: Table S25).
 - **Element level, genome-wide** (rerun of the chr1–5 comparison on all chromosomes, 2026-12-28): 3,031,904 pairs;
   overall Spearman 0.915; median within-gene Spearman 0.893 (19,822 genes with at least 5 elements); same top element
   in the gene 75.0%; top-5% overlap 72.8%; share above the 70%-recall threshold 8.7% (imputed) against 9.8%
@@ -319,9 +319,11 @@ control, with the osteoblast's observed marks in their place; open chromatin, Hi
   top 5% in the other). Of the 66,160 element–gene rows with a measured pair, 5,679 (8.6%) change under the strict
   rule. 3,621 links would enter the top 2% only with osteoblast marks. The chr1–5 osteoblast-mark top 2% uses the
   genome-wide share (2.19%) of the primary version. The genome-wide run (above) replaced it.
-- **Variant level** (threshold counts also in the atlas paper, Utility and discussion): 1,502,388 variant–gene pairs, Spearman
-  0.891; pairs ≥ 0.269 (70%-recall threshold) 89,177 with ChromImpute against 51,110 with osteoblast marks; of 99,318
-  passing in either, 58,349 (59%) pass in only one version.
+- **Variant level** (recounted from the data release, 2026-12-29; Additional file 2: Table S25): the 11 fully
+  fine-mapped phenotypes have 1,488,006 variant–gene pairs, Spearman 0.891 between the two versions; pairs ≥ 0.269
+  (70%-recall threshold) 88,407 with ChromImpute against 50,624 with osteoblast marks; of 98,443 passing in either,
+  57,855 (59%) pass in only one version. All 2,040,831 pairs of both tiers: Spearman 0.893; 120,132 against 69,246.
+  (An earlier export of 2026-12-18 gave 1,502,388 pairs and 89,177 against 51,110.)
 
 **Reading.** Rankings at the credible-set level barely depend on which marks fill the 5 gaps, but individual
 element–gene links near the display threshold often do, and the imputed marks inflate absolute Extended scores.
@@ -378,7 +380,7 @@ element–gene links near the display threshold often do, and the imputed marks 
    mean (−0.04 to −0.08) while chondrocyte reaches +0.59, suggesting a low-signal background artefact in that track.
 9. **Different sources:** chromatin from ENCODE H9-derived cells, Hi-C from the laboratory's cultured cells, five
    marks imputed; the cell type is not closer to the osteoblast than cross-lineage pairs in CisLink (Additional
-   file 2: Table S23).
+   file 2: Table S25).
 
 ## 9. Ethical considerations
 

@@ -8,7 +8,7 @@
  "totals": {
   "included": {
    "files": 55,
-   "bytes": 772087099
+   "bytes": 772087485
   },
   "listed": {
    "files": 172,
@@ -1490,9 +1490,9 @@
    "licence": "CC BY 4.0",
    "third_party": [],
    "status": "included",
-   "size": 30783,
-   "md5": "06036b17b3deeb8cb3e6f200ab552f31",
-   "date": "2026-12-28",
+   "size": 31169,
+   "md5": "a4c56af624b6be4136fceea52c9182b0",
+   "date": "2026-12-29",
    "available_now": true,
    "url": "/downloads/osteocyte_lineage_model_card.md",
    "columns": []
