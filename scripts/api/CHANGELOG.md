@@ -3,6 +3,14 @@
 The same list is published in the OpenAPI document (`x-changelog`, written by `build_openapi.py`) and shown on the
 API page.
 
+## 2026-12-29: Tier 2 notes from the fine-mapping methods
+
+- `tier_note` of Tier 2 GWAS Catalog phenotypes (`/v1/phenotypes`, `/v1/phenotypes/{id}`) is derived from the
+  fine-mapping methods of the phenotype's credible sets. All SuSiE: "Fine-mapped credible sets (SuSiE)". SuSiE and
+  approximate sets: "SuSiE for s of n credible sets; the other k are approximate (ABF k), for exploration only". No
+  SuSiE: "Approximate credible sets, for exploration only", as before. Before, every phenotype with at least one SuSiE
+  set read "Fine-mapped credible sets (SuSiE) with approximate sets where noted". No field is added or removed.
+
 ## 2026-12-28: "Imputed" for ChromImpute tracks
 
 - `/v1/cells`: the `note` text of `Osteocyte` says "imputed (ChromImpute)" instead of "predicted (ChromImpute)", the

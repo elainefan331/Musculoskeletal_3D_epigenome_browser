@@ -52,18 +52,22 @@ const About = () => {
 
       <h2 className="about-subheader" id="data-sources">Cell types and data</h2>
       <ul className="about-list">
-        <li><strong>Mesenchymal stem cells (hMSC):</strong> Hi-C, ATAC-seq and RNA-seq of primary MSC from this study
-          (ATAC-seq and RNA-seq over osteogenic differentiation, days 1, 4, 7 and 10); histone marks are Roadmap
+        <li><strong>Mesenchymal stem cells (hMSC):</strong> Hi-C, ATAC-seq and poly(A) RNA-seq of primary MSC, in-house
+          and first released with this atlas (ATAC-seq and RNA-seq over osteogenic differentiation, days 1, 4, 7 and 10;
+          day 1 is the atlas&apos;s hMSC input); histone marks are Roadmap
           Epigenomics imputed tracks of bone-marrow-derived MSC (E026), shown as imputed; CTCF from ChIP-seq of primary
           bone-marrow MSC (GEO GSE144195).</li>
-        <li><strong>Osteoblasts</strong> (differentiated from hMSC): Hi-C, ATAC-seq and RNA-seq from this study; histone
-          marks, CTCF and DNase-seq from ENCODE osteoblasts (H3K9ac imputed by Roadmap Epigenomics, E129).</li>
-        <li><strong>Osteocyte-lineage cells:</strong> Hi-C of cultured cells; ENCODE H9-derived cells for histone marks,
+        <li><strong>Osteoblasts</strong> (differentiated from hMSC): Hi-C (day 13), ATAC-seq and poly(A) RNA-seq (day 15),
+          in-house and first released with CisLink; histone marks, CTCF and DNase-seq from ENCODE osteoblasts (H3K9ac
+          imputed by Roadmap Epigenomics, E129).</li>
+        <li><strong>Osteocyte-lineage cells:</strong> Hi-C of cultured cells, in-house and first released with this atlas;
+          ENCODE H9-derived cells for histone marks,
           CTCF, DNase-seq, single-nucleus ATAC-seq and RNA-seq; five further histone marks imputed (ChromImpute)
           and labelled as such. These cells do not express the mature osteocyte markers SOST, DMP1 or FGF23, hence
           &ldquo;osteocyte-lineage&rdquo;.</li>
-        <li><strong>Skeletal myoblasts and myotubes:</strong> Hi-C and ATAC-seq from this study; histone marks and CTCF
-          from ENCODE; RNA-seq from public data.</li>
+        <li><strong>Skeletal myoblasts and myotubes:</strong> Hi-C and ATAC-seq, in-house and first released with CisLink;
+          histone marks and CTCF from ENCODE; poly(A) RNA-seq from ENCODE for myoblasts (ENCSR000COY, mean of biological
+          replicates 1 and 2) and from GEO GSE230047 for myotubes (mean of nine control libraries).</li>
       </ul>
       <p className="about-content">
         Locus pages open in myotubes for muscle phenotypes (categories &ldquo;Muscle mass and strength&rdquo; and
@@ -81,15 +85,15 @@ const About = () => {
               <th>Chromatin states (imputed)</th><th>DNase (observed; not a CisLink input)</th></tr>
           </thead>
           <tbody>
-            <tr><td>hMSC</td><td>this study, day 1</td><td>imputed: Roadmap Epigenomics (ChromImpute), bone-marrow MSC (E026)</td>
+            <tr><td>hMSC</td><td>in-house, day 1 (this atlas)</td><td>imputed: Roadmap Epigenomics (ChromImpute), bone-marrow MSC (E026)</td>
               <td>Roadmap Epigenomics, E026</td><td>none</td></tr>
-            <tr><td>Osteoblast</td><td>this study, day 15</td><td>observed: ENCODE osteoblasts (ENCFF251FJD, ENCFF718SXV, ENCFF836TBC)</td>
+            <tr><td>Osteoblast</td><td>in-house, day 15 (CisLink)</td><td>observed: ENCODE osteoblasts (ENCFF251FJD, ENCFF718SXV, ENCFF836TBC)</td>
               <td>Roadmap Epigenomics, E129</td><td>ENCODE (ENCFF300IKA)</td></tr>
-            <tr><td>Osteocyte-lineage</td><td>ENCODE snATAC-seq pseudo-bulk (ENCSR146VJA; made by this study)</td>
-              <td>observed: ENCODE H9-derived cells (ENCFF008DGZ, ENCFF764AIS, ENCFF025HQN)</td><td>ChromImpute, this study</td><td>ENCODE (ENCFF226FAT)</td></tr>
-            <tr><td>Myoblast</td><td>this study</td><td>observed: ENCODE (ENCFF446DQZ, ENCFF232NCT, ENCFF885ESG)</td>
+            <tr><td>Osteocyte-lineage</td><td>ENCODE snATAC-seq pseudo-bulk (ENCSR146VJA; made for this atlas)</td>
+              <td>observed: ENCODE H9-derived cells (ENCFF008DGZ, ENCFF764AIS, ENCFF025HQN)</td><td>ChromImpute, this atlas</td><td>ENCODE (ENCFF226FAT)</td></tr>
+            <tr><td>Myoblast</td><td>in-house (CisLink)</td><td>observed: ENCODE (ENCFF446DQZ, ENCFF232NCT, ENCFF885ESG)</td>
               <td>Roadmap Epigenomics, E120</td><td>none</td></tr>
-            <tr><td>Myotube</td><td>this study</td><td>observed: ENCODE (ENCFF505UBN, ENCFF784XXX, ENCFF611IFX)</td>
+            <tr><td>Myotube</td><td>in-house (CisLink)</td><td>observed: ENCODE (ENCFF505UBN, ENCFF784XXX, ENCFF611IFX)</td>
               <td>Roadmap Epigenomics, E121</td><td>none</td></tr>
           </tbody>
         </table>
@@ -98,7 +102,7 @@ const About = () => {
         Hi-C maps are analysed at 5-kb resolution: chromatin loops, and significant contacts between promoters (at the
         start of every transcript of protein-coding genes) and candidate regulatory elements. Chromatin states are
         25-state models of marks imputed (ChromImpute): from Roadmap Epigenomics for hMSC, osteoblasts, myoblasts
-        and myotubes, and from this study&apos;s imputed marks for osteocyte-lineage cells. Genome build GRCh38; genes
+        and myotubes, and from this atlas&apos;s imputed marks for osteocyte-lineage cells. Genome build GRCh38; genes
         from GENCODE v29 (protein-coding).
       </p>
       <Details id="tracks" summary="Track names">
@@ -126,11 +130,12 @@ const About = () => {
         <p><TierIntro total={have ? phenotypes.length : undefined} /></p>
         <h3 className="about-h3">{tierHeading(1, nTier(1))}</h3>
         <p><Tier1Text /></p>
-        <p>A phenotype enters Tier 1 if it meets four criteria fixed in advance:</p>
+        <p>A phenotype enters Tier 1 if it meets four criteria:</p>
         <ol>
           <li>it is one of the musculoskeletal phenotypes curated by the Musculoskeletal Knowledge Portal (MSK-KP);</li>
           <li>a GWAS of European-ancestry UK Biobank participants with public summary statistics exists and its
-            SNP-heritability z-score is at least 6, so that UK Biobank linkage disequilibrium (LD) is in-sample;</li>
+            SNP-heritability z-score is at least 6, so that the linkage disequilibrium (LD) reference (UK Biobank) comes from
+            the same cohort as the GWAS;</li>
           <li>its heritability is enriched in the regulatory elements of at least one atlas cell type (stratified LD score
             regression with the baseline model, false discovery rate below 5% for a positive coefficient);</li>
           <li>it is not genetically correlated at 0.9 or more with a phenotype already included.</li>
@@ -157,7 +162,7 @@ const About = () => {
             study.</li>
         </ul>
         <p>
-          The full rules, written before each step, are given in the atlas paper. The current list is on the{" "}
+          The full rules are given in the atlas paper. The current list is on the{" "}
           <Link to="/phenotypes">Phenotypes</Link> page.
         </p>
       </div>

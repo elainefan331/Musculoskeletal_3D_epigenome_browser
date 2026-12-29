@@ -16,6 +16,12 @@
  ],
  "x-changelog": [
   {
+   "date": "2026-12-29",
+   "changes": [
+    "tier_note of Tier 2 GWAS Catalog phenotypes (/v1/phenotypes, /v1/phenotypes/{id}): derived from the fine-mapping methods of the phenotype's credible sets. All SuSiE: \"Fine-mapped credible sets (SuSiE)\"; SuSiE and approximate sets: \"SuSiE for s of n credible sets; the other k are approximate (ABF k), for exploration only\"; no SuSiE: \"Approximate credible sets, for exploration only\" (as before). Before, every phenotype with at least one SuSiE set read \"Fine-mapped credible sets (SuSiE) with approximate sets where noted\". No field is added or removed."
+   ]
+  },
+  {
    "date": "2026-12-28",
    "changes": [
     "/v1/cells: the `note` text of Osteocyte says \"imputed (ChromImpute)\" instead of \"predicted (ChromImpute)\", the atlas's term for ChromImpute tracks; no field, identifier or enum value (such as the element class `predicted`) changes."
@@ -208,7 +214,7 @@
            "finemapping": "ABF, approximate (22); MVP SuSiE, in-sample LD, EUR (1); GCST90480502",
            "finemapping_n": 632192,
            "locus_plot_sumstats": "GCST90480502 (GWAS Catalog harmonised)",
-           "tier_note": "Fine-mapped credible sets (SuSiE) with approximate sets where noted",
+           "tier_note": "SuSiE for 1 of 23 credible sets; the other 22 are approximate (ABF 22), for exploration only",
            "gwas_study": "GCST90480502",
            "ranking": "combined",
            "n_loci": 23,
@@ -329,19 +335,9 @@
            "low_purity_sets": 0,
            "capped_sets": 0,
            "top_genes": {
-            "hMSC": {
+            "myotube": {
              "gene": "CPED1",
-             "score": 0.63251415,
-             "used_all_variants": true
-            },
-            "osteocyte": {
-             "gene": "CPED1",
-             "score": 0.70450561,
-             "used_all_variants": true
-            },
-            "myoblast": {
-             "gene": "CPED1",
-             "score": 0.6018784,
+             "score": 0.66820879,
              "used_all_variants": true
             },
             "osteoblast": {
@@ -349,9 +345,19 @@
              "score": 0.61741711,
              "used_all_variants": true
             },
-            "myotube": {
+            "osteocyte": {
              "gene": "CPED1",
-             "score": 0.66820879,
+             "score": 0.70450561,
+             "used_all_variants": true
+            },
+            "hMSC": {
+             "gene": "CPED1",
+             "score": 0.63251415,
+             "used_all_variants": true
+            },
+            "myoblast": {
+             "gene": "CPED1",
+             "score": 0.6018784,
              "used_all_variants": true
             }
            },
@@ -382,19 +388,9 @@
            "low_purity_sets": 0,
            "capped_sets": 0,
            "top_genes": {
-            "osteocyte": {
+            "myoblast": {
              "gene": "DKK1",
-             "score": 0.028007967,
-             "used_all_variants": false
-            },
-            "myotube": {
-             "gene": "DKK1",
-             "score": 0.052203982,
-             "used_all_variants": false
-            },
-            "osteoblast": {
-             "gene": "DKK1",
-             "score": 0.098143759,
+             "score": 0.026676634,
              "used_all_variants": false
             },
             "hMSC": {
@@ -402,9 +398,19 @@
              "score": 0.1216332,
              "used_all_variants": false
             },
-            "myoblast": {
+            "osteocyte": {
              "gene": "DKK1",
-             "score": 0.026676634,
+             "score": 0.028007967,
+             "used_all_variants": false
+            },
+            "osteoblast": {
+             "gene": "DKK1",
+             "score": 0.098143759,
+             "used_all_variants": false
+            },
+            "myotube": {
+             "gene": "DKK1",
+             "score": 0.052203982,
              "used_all_variants": false
             }
            },

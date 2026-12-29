@@ -248,7 +248,7 @@ D["phenotypes"] = {
     "phenotype_id": ("string", "identifier used by the website"), "name": ("string", "phenotype name"),
     "synonyms": ("string", "names and abbreviations, separated by |"), "category": ("string", "phenotype group"),
     "tier": ("integer", "1: an MSK-KP phenotype with a UK Biobank GWAS whose heritability is enriched in the regulatory "
-                        "elements of at least one atlas cell type (four rules fixed in advance); 2: all other musculoskeletal "
+                        "elements of at least one atlas cell type (four criteria); 2: all other musculoskeletal "
                         "phenotypes (fracture and grip strength, fine-mapped like Tier 1, and GWAS Catalog traits, one study per "
                         "trait, fine-mapped with the most reliable method the study allows; approximate, for exploration)"),
     "tier_note": ("string", "note shown with the phenotype on the website (Tier 2: approximate credible sets, for exploration)"),
@@ -849,7 +849,10 @@ class Release:
             "- Descriptions call ChromImpute tracks and the chromatin states made from them imputed (earlier drafts: "
             "predicted), and tracks of measured data observed, as on the website; file names and file contents are unchanged.",
             "- phenotypes/: default_cell is myotube for every muscle phenotype (categories Muscle mass and strength and Muscle; "
-            "before, only Ap-LM and GripR), so the eight Tier 2 muscle phenotypes open in myotubes on the website like the other two.", ""]))
+            "before, only Ap-LM and GripR), so the eight Tier 2 muscle phenotypes open in myotubes on the website like the other two.",
+            "- phenotypes/: tier_note of the Tier 2 GWAS Catalog phenotypes follows the fine-mapping methods of their credible sets "
+            "(all SuSiE; SuSiE for s of n sets with the others approximate; or approximate only); before, every phenotype with "
+            "at least one SuSiE set read \"Fine-mapped credible sets (SuSiE) with approximate sets where noted\".", ""]))
         own = (LICENCE, "MSK 3D Epigenome Atlas (paper in preparation)")
         T = {k: v["terms"] for k, v in THIRD_PARTY.items()}
         src = pd.DataFrame([
