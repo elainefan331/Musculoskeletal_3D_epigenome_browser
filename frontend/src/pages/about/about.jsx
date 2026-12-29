@@ -54,7 +54,7 @@ const About = () => {
       <ul className="about-list">
         <li><strong>Mesenchymal stem cells (hMSC):</strong> Hi-C, ATAC-seq and poly(A) RNA-seq of primary MSC, in-house
           and first released with this atlas (ATAC-seq and RNA-seq over osteogenic differentiation, days 1, 4, 7 and 10;
-          day 1 is the CisLink input); histone marks are Roadmap
+          day 1 is the atlas&apos;s hMSC input); histone marks are Roadmap
           Epigenomics imputed tracks of bone-marrow-derived MSC (E026), shown as imputed; CTCF from ChIP-seq of primary
           bone-marrow MSC (GEO GSE144195).</li>
         <li><strong>Osteoblasts</strong> (differentiated from hMSC): Hi-C (day 13), ATAC-seq and poly(A) RNA-seq (day 15),

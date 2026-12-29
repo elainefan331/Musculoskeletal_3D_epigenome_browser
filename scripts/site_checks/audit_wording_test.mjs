@@ -23,7 +23,7 @@ for (const k of [
   "A phenotype enters Tier 1 if it meets four criteria:",
   "so that the linkage disequilibrium (LD) reference (UK Biobank) comes from the same cohort as the GWAS;",
   "The full rules are given in the atlas paper.",
-  "Hi-C, ATAC-seq and poly(A) RNA-seq of primary MSC, in-house and first released with this atlas",
+  "Hi-C, ATAC-seq and poly(A) RNA-seq of primary MSC, in-house and first released with this atlas", "day 1 is the atlas's hMSC input",
   "Hi-C (day 13), ATAC-seq and poly(A) RNA-seq (day 15), in-house and first released with CisLink",
   "Hi-C of cultured cells, in-house and first released with this atlas",
   "Hi-C and ATAC-seq, in-house and first released with CisLink",
