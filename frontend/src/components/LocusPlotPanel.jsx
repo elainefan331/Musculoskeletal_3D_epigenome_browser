@@ -18,12 +18,22 @@ export const r2Unavailable = (assoc) => !!assoc && (assoc.r2_status === "lead_no
     || (assoc.ld_ref_pos !== undefined && assoc.ld_ref_pos !== null && assoc.ld_ref_pos !== assoc.lead_pos)
     || (assoc.r2 || []).every((r) => r === null || r === undefined));
 
-const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, selectedSet = "all", tracks, cellLabel, topGenes, fileName, exportTitle, caption, onVariantClick, onGeneClick }) => {
+const LocusPlotPanel = ({ assoc, leadName, window: win, genes, csVariants, credibleSets, selectedSet = "all", tracks, cellLabel, topGenes, fileName, exportTitle, caption, onVariantClick, onGeneClick }) => {
     const [allArcs, setAllArcs] = useState(false);
     // a download is drawn with a title and arc labels (both left out on screen, where tooltips give the values):
     // `exporting` re-renders with them, the file is written after the next paint, then the screen view comes back
     const [exporting, setExporting] = useState(null);
     const plot = useRef(null);
+    // narrow screens (phones): the r² legend names the lead by its rsID only, so the legend keeps the width it had with
+    // "reference" and stays inside the plot frame next to the credible-set legend; downloads always use the full label
+    const box = useRef(null);
+    const [narrow, setNarrow] = useState(false);
+    useEffect(() => {
+        if (!box.current || typeof ResizeObserver === "undefined") return undefined;
+        const ro = new ResizeObserver(([e]) => setNarrow(e.contentRect.width < 600));
+        ro.observe(box.current);
+        return () => ro.disconnect();
+    }, []);
     useEffect(() => {
         if (!exporting) return undefined;
         let live = true;
@@ -129,7 +139,7 @@ const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, s
     const nNear = plotTracks.length && !allArcs ? plotTracks[1].arcs.length : null;
 
     return (
-        <div className="locus-plot-container" data-window-start={win?.start ?? assoc.start} data-window-end={win?.end ?? assoc.end}>
+        <div ref={box} className="locus-plot-container" data-window-start={win?.start ?? assoc.start} data-window-end={win?.end ?? assoc.end}>
             <p className="locus-plot-download">
                 Download:{" "}
                 <button type="button" disabled={Boolean(exporting)} onClick={() => setExporting("svg")}>SVG</button>{" "}
@@ -143,6 +153,8 @@ const LocusPlotPanel = ({ assoc, window: win, genes, csVariants, credibleSets, s
                 credibleSets={sets} labelLeadVariants
                 // the r² reference is the locus lead (same wording as the locus page caption); locusplot 0.3.5
                 ldLegendTitle="r² to locus lead"
+                // the diamond in the r² legend names the locus lead, by rsID or else its variant ID (locusplot 0.4.0)
+                ldReferenceLabel={leadName ? (narrow && !exporting ? leadName : `locus lead (${leadName})`) : undefined}
                 tracks={plotTracks} highlightGenes={topGenes}
                 title={exporting ? exportTitle : undefined}
                 fileName={fileName}

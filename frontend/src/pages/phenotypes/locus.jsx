@@ -268,7 +268,7 @@ const Locus = () => {
             </p>
             {assoc ? (
                 <LocusPlotPanel
-                    assoc={assoc} window={plotWindow} genes={plotGenes} csVariants={variants} credibleSets={csets}
+                    assoc={assoc} leadName={locus.lead_rsid || locus.lead_variant_hg38} window={plotWindow} genes={plotGenes} csVariants={variants} credibleSets={csets}
                     tracks={plotTracks} cellLabel={cell.label} topGenes={topGenes} fileName={`${locus.locus_id}_${cell.igv}`}
                     selectedSet={csFilter} caption={plotCaption}
                     exportTitle={`${phenotype.name}, ${locus.locus_id}, ${cell.label}${csFilter === "all" ? "" : `, credible set #${setNumber(csFilter)}`}`}
