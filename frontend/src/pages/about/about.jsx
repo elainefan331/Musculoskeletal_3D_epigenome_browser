@@ -194,6 +194,11 @@ const About = () => {
           by r² to the locus lead in the European 1000 Genomes panel; no other variant stands in when the lead is not in
           the panel, and the plot then says so.
         </p>
+        <p>
+          Locus identifiers have the form &lt;phenotype&gt;_L&lt;number&gt; (for example, eBMD_L0046). Within a phenotype,
+          loci are numbered from 1 in order of chromosome, in text order (chr1, chr10, …, chr19, chr2, …, chr9, chrX), and
+          then of GRCh38 position.
+        </p>
       </Details>
       <Details id="set-ids" summary="Credible-set identifiers">
         <p>
