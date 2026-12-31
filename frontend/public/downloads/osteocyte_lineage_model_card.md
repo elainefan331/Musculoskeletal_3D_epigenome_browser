@@ -277,7 +277,7 @@ observed marks for the five marks not observed, with several Hi-C maps. Those ru
 (cultured cells plus bone powder) whose bone-powder part was built from only half of its read pairs, because of a
 pairing error in the conversion script. Their numbers are therefore not reported here. The atlas does not use that
 map: it uses the cultured osteocyte-lineage map (v2) everywhere (Section 6.3). The atlas's own evaluation on the hFOB
-perturbation screens, with the inputs the atlas uses, is Additional file 2: Table S28.
+perturbation screens, with the inputs the atlas uses, is Additional file 2: Table S29.
 
 ### 6.3 Hi-C map of osteocyte-lineage cells
 
@@ -295,13 +295,13 @@ The atlas computes CisLink-Extended for osteocyte-lineage cells with the 5 Chrom
 control, with the osteoblast's observed marks in their place; open chromatin, Hi-C and expression are unchanged.
 
 - **Credible-set level** (2026-12-03; rerun 2026-12-18 on the final exports with PoPS v0.2 and GRCh38 credible-set
-  IDs, and on 2026-12-28 after the poly(A) rerun of the muscle cell types; Additional file 2: Table S25): 59,611 pairs;
+  IDs, and on 2026-12-28 after the poly(A) rerun of the muscle cell types; Additional file 2: Table S26): 59,611 pairs;
   Pearson 0.882, **Spearman 0.915**; **same first-ranked gene in 96.4%** of credible sets; credible sets whose first
   gene differs between the five cell types 687 (ChromImpute) against 678 (osteoblast marks). Mean score 0.042 against
   0.031: imputed marks raise the scores. Of all credible-set variant–gene pairs of the data release (both tiers), 120,132
   reach the 70%-recall threshold of CisLink-Extended (0.269) with the imputed marks against 69,246 with the osteoblast's
   observed marks (1.7 times) and 44,146–70,433 in the other cell types (1.7–2.7 times); for the seven smaller Tier 1
-  phenotypes, 4,747 against 2,578 and 1,791–2,701 (Additional file 2: Table S25).
+  phenotypes, 4,747 against 2,578 and 1,791–2,701 (Additional file 2: Table S26).
 - **Element level, genome-wide** (rerun of the chr1–5 comparison on all chromosomes, 2026-12-28): 3,031,904 pairs;
   overall Spearman 0.915; median within-gene Spearman 0.893 (19,822 genes with at least 5 elements); same top element
   in the gene 75.0%; top-5% overlap 72.8%; share above the 70%-recall threshold 8.7% (imputed) against 9.8%
@@ -319,7 +319,7 @@ control, with the osteoblast's observed marks in their place; open chromatin, Hi
   top 5% in the other). Of the 66,160 element–gene rows with a measured pair, 5,679 (8.6%) change under the strict
   rule. 3,621 links would enter the top 2% only with osteoblast marks. The chr1–5 osteoblast-mark top 2% uses the
   genome-wide share (2.19%) of the primary version. The genome-wide run (above) replaced it.
-- **Variant level** (recounted from the data release, 2026-12-29; Additional file 2: Table S25): the 11 fully
+- **Variant level** (recounted from the data release, 2026-12-29; Additional file 2: Table S26): the 11 fully
   fine-mapped phenotypes have 1,488,006 variant–gene pairs, Spearman 0.891 between the two versions; pairs ≥ 0.269
   (70%-recall threshold) 88,407 with ChromImpute against 50,624 with osteoblast marks; of 98,443 passing in either,
   57,855 (59%) pass in only one version. All 2,040,831 pairs of both tiers: Spearman 0.893; 120,132 against 69,246.
@@ -380,7 +380,7 @@ element–gene links near the display threshold often do, and the imputed marks 
    mean (−0.04 to −0.08) while chondrocyte reaches +0.59, suggesting a low-signal background artefact in that track.
 9. **Different sources:** chromatin from ENCODE H9-derived cells, Hi-C from the laboratory's cultured cells, five
    marks imputed; the cell type is not closer to the osteoblast than cross-lineage pairs in CisLink (Additional
-   file 2: Table S25).
+   file 2: Table S26).
 
 ## 9. Ethical considerations
 
