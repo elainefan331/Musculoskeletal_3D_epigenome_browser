@@ -87,6 +87,7 @@ const KEY = [
   "within 1 Mb of each other on a chromosome are grouped into loci of at most 3 Mb",
   "coloured by r² to the locus lead in the European 1000 Genomes panel",
   "eBMD|eBMD_L0046|2",
+  "Locus identifiers have the form <phenotype>_L<number> (for example, eBMD_L0046). Within a phenotype, loci are numbered from 1 in order of chromosome, in text order (chr1, chr10, …, chr19, chr2, …, chr9, chrX), and then of GRCh38 position.",
   "the upstream release v0.2 (FinucaneLab/pops), with scores predicted leave-one-chromosome-out from gene-level statistics of MAGMA v1.09a",
   `The ${phen.filter((x) => x.ranking === "cislink").length} Tier 2 phenotypes fine-mapped with PICS have no summary statistics and so no PoPS`,
   "\"<cell type> <data> (observed|imputed)\"".replace(/"/g, "“").replace(/“$/, "”"),

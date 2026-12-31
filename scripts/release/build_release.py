@@ -263,7 +263,10 @@ D["phenotypes"] = {
     "n_loci": ("integer", "loci"), "n_credible_sets": ("integer", "95% credible sets"),
 }
 D["loci"] = {
-    "phenotype_id": ("string", "phenotype"), "locus_id": ("string", "locus identifier"), "chrom": ("string", "chromosome"),
+    "phenotype_id": ("string", "phenotype"),
+    "locus_id": ("string", "locus identifier, <phenotype>_L<number> (e.g. eBMD_L0046); within a phenotype, loci are numbered "
+                           "from 1 in order of chromosome, in text order (chr1, chr10, ..., chr19, chr2, ..., chr9, chrX), and "
+                           "then of GRCh38 position"), "chrom": ("string", "chromosome"),
     "start": ("integer", "first position of the locus's credible-set variants, 1-based"),
     "end": ("integer", "last position of the locus's credible-set variants, 1-based"),
     "n_credible_sets": ("integer", "credible sets merged into the locus (leads within 1 Mb)"),
