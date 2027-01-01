@@ -74,10 +74,77 @@
   margin-top: 2px;
 }
 
-.downloads-size,
-.downloads-md5 {
+.downloads-size {
   white-space: nowrap;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* the full 32-character MD5, wrapped into two lines of 16 in the table, selectable, with a copy button */
+.downloads-md5 {
+  min-width: 9.5rem;
+}
+
+.downloads-md5-value {
+  display: inline-block;
+  max-width: 16ch;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  word-break: break-all;
+  user-select: all;
+}
+
+.downloads-copy {
+  display: block;
+  margin-top: 2px;
+  padding: 0 6px;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: #2c5282;
+  background: #edf2f7;
+  border: 1px solid #cbd5e0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+/* phones: one block per file, each value under its column name, instead of a sideways-scrolling table; the MD5 is on
+   one line where it fits */
+@media (max-width: 700px) {
+  .downloads-table thead {
+    display: none;
+  }
+
+  .downloads-table tr {
+    display: block;
+    border-bottom: 1px solid #cbd5e0;
+    padding: 6px 0;
+  }
+
+  .downloads-table td {
+    display: block;
+    border: none;
+    padding: 2px 0;
+    min-width: 0;
+  }
+
+  .downloads-table td:not(.downloads-file)::before {
+    content: attr(data-label) ": ";
+    color: #718096;
+    font-size: 0.8rem;
+  }
+
+  .downloads-md5 {
+    min-width: 0;
+  }
+
+  .downloads-md5-value {
+    display: inline;
+    max-width: none;
+  }
+
+  .downloads-copy {
+    display: inline-block;
+    margin: 0 0 0 6px;
+  }
 }
 
 .downloads-pending td {

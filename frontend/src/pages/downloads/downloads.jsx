@@ -22,6 +22,20 @@ const STATUS_LABEL = DOWNLOADS_AVAILABLE
   ? { included: "available", listed: "at release", pending: "pending" }
   : { included: "on publication", listed: "on publication", pending: "pending" };
 
+// the full MD5 of a file, selectable, with a copy button (navigator.clipboard needs a secure page; the text can always be
+// selected by hand)
+const Md5 = ({ value }) => {
+  const [copied, setCopied] = useState(false);
+  if (!value) return null;
+  const copy = () => navigator.clipboard?.writeText(value).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }, () => {});
+  return (
+    <>
+      <code className="downloads-md5-value">{value}</code>
+      {navigator.clipboard ? <button type="button" className="downloads-copy" onClick={copy} aria-label={`Copy MD5 ${value}`}>{copied ? "Copied" : "Copy"}</button> : null}
+    </>
+  );
+};
+
 const Downloads = () => {
   const [manifest, setManifest] = useState(null);
   const [error, setError] = useState(null);
@@ -101,10 +115,10 @@ const Downloads = () => {
             <tbody>
               {files.map((f) => (
                 <tr key={f.path} className={`downloads-${f.status}`}>
-                  <td className="downloads-file">
+                  <td className="downloads-file" data-label="File">
                     {fileLink(f) ? <a href={fileLink(f)}>{f.path}</a> : <span>{f.path}</span>}
                   </td>
-                  <td>
+                  <td data-label="Description">
                     {f.description}
                     {f.note ? <div className="downloads-note">{f.note}</div> : null}
                     {f.columns && f.columns.length > 0 ? (
@@ -115,10 +129,10 @@ const Downloads = () => {
                       <div key={t.scope} className="downloads-note">Third-party: {t.source} ({t.terms}): {t.scope}</div>
                     ))}
                   </td>
-                  <td>{f.format}</td>
-                  <td className="downloads-size">{formatSize(f.size)}</td>
-                  <td className="downloads-md5" title={f.md5 || ""}>{f.md5 ? `${f.md5.slice(0, 8)}…` : ""}</td>
-                  <td>{f.available_now && f.url ? "available now" : STATUS_LABEL[f.status] || f.status}</td>
+                  <td data-label="Format">{f.format}</td>
+                  <td className="downloads-size" data-label="Size">{formatSize(f.size)}</td>
+                  <td className="downloads-md5" data-label="MD5"><Md5 value={f.md5} /></td>
+                  <td data-label="Status">{f.available_now && f.url ? "available now" : STATUS_LABEL[f.status] || f.status}</td>
                 </tr>
               ))}
             </tbody>

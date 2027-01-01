@@ -28,7 +28,9 @@ for (const k of [
   "Hi-C of cultured cells, in-house and first released with this atlas",
   "Hi-C and ATAC-seq, in-house and first released with CisLink",
   "poly(A) RNA-seq from ENCODE for myoblasts (ENCSR000COY, mean of biological replicates 1 and 2) and from GEO GSE230047 for myotubes (mean of nine control libraries)",
-  "in-house, day 1 (this atlas)", "in-house, day 15 (CisLink)", "in-house (CisLink)",
+  "In-house, day 1 (first released with this atlas)", "In-house, day 15 (first released with CisLink)", "In-house (first released with CisLink)",
+  "H3K27ac, H3K4me1, H3K4me3 (observed; imputed for hMSC)", "Roadmap Epigenomics, imputed (ChromImpute), bone-marrow MSC (E026)",
+  "ENCODE, H9-derived cells, snATAC-seq pseudo-bulk made for this atlas (ENCSR146VJA)", "ChromImpute, made for this atlas",
 ]) ok(`About says: ${k.slice(0, 80)}`, a.includes(k));
 const v = await text("/variants/rs2298684?celltype=Osteocyte", ".variant-links");
 ok("variant page: inflation ratio", v.includes("about 1.7 times as many variant–gene pairs pass the 70%-recall threshold as with the osteoblast's observed marks, and 1.7–2.7 times as many as in the other cell types."));

@@ -78,25 +78,30 @@ const About = () => {
         Genome-view tracks of each cell type. Track names say whether a track is observed or imputed;
         click a track name for its source. The histone marks shown are the files CisLink-Extended uses.
       </p>
-      <div className="about-table-wrapper">
-        <table className="about-table">
-          <thead>
-            <tr><th>Cell type</th><th>ATAC-seq (observed; CisLink&apos;s accessibility)</th><th>H3K27ac, H3K4me1, H3K4me3</th>
-              <th>Chromatin states (imputed)</th><th>DNase (observed; not a CisLink input)</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>hMSC</td><td>in-house, day 1 (this atlas)</td><td>imputed: Roadmap Epigenomics (ChromImpute), bone-marrow MSC (E026)</td>
-              <td>Roadmap Epigenomics, E026</td><td>none</td></tr>
-            <tr><td>Osteoblast</td><td>in-house, day 15 (CisLink)</td><td>observed: ENCODE osteoblasts (ENCFF251FJD, ENCFF718SXV, ENCFF836TBC)</td>
-              <td>Roadmap Epigenomics, E129</td><td>ENCODE (ENCFF300IKA)</td></tr>
-            <tr><td>Osteocyte-lineage</td><td>ENCODE snATAC-seq pseudo-bulk (ENCSR146VJA; made for this atlas)</td>
-              <td>observed: ENCODE H9-derived cells (ENCFF008DGZ, ENCFF764AIS, ENCFF025HQN)</td><td>ChromImpute, this atlas</td><td>ENCODE (ENCFF226FAT)</td></tr>
-            <tr><td>Myoblast</td><td>in-house (CisLink)</td><td>observed: ENCODE (ENCFF446DQZ, ENCFF232NCT, ENCFF885ESG)</td>
-              <td>Roadmap Epigenomics, E120</td><td>none</td></tr>
-            <tr><td>Myotube</td><td>in-house (CisLink)</td><td>observed: ENCODE (ENCFF505UBN, ENCFF784XXX, ENCFF611IFX)</td>
-              <td>Roadmap Epigenomics, E121</td><td>none</td></tr>
-          </tbody>
-        </table>
+      {/* one pattern per cell: source, detail (accessions or where the data were first released); observed or imputed
+          is stated in the column header */}
+      <div className="about-content about-table-card">
+        <div className="about-table-wrapper">
+          <table className="about-table">
+            <thead>
+              <tr><th>Cell type</th><th>ATAC-seq (observed; CisLink&apos;s accessibility)</th>
+                <th>H3K27ac, H3K4me1, H3K4me3 (observed; imputed for hMSC)</th><th>Chromatin states (imputed)</th>
+                <th>DNase-seq (observed; not a CisLink input)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-label="Cell type">hMSC</td><td data-label="ATAC-seq (observed; CisLink's accessibility)">In-house, day 1 (first released with this atlas)</td>
+                <td data-label="H3K27ac, H3K4me1, H3K4me3 (observed; imputed for hMSC)">Roadmap Epigenomics, imputed (ChromImpute), bone-marrow MSC (E026)</td><td data-label="Chromatin states (imputed)">Roadmap Epigenomics (E026)</td><td data-label="DNase-seq (observed; not a CisLink input)">None</td></tr>
+              <tr><td data-label="Cell type">Osteoblast</td><td data-label="ATAC-seq (observed; CisLink's accessibility)">In-house, day 15 (first released with CisLink)</td>
+                <td data-label="H3K27ac, H3K4me1, H3K4me3 (observed; imputed for hMSC)">ENCODE, osteoblasts (ENCFF251FJD, ENCFF718SXV, ENCFF836TBC)</td><td data-label="Chromatin states (imputed)">Roadmap Epigenomics (E129)</td><td data-label="DNase-seq (observed; not a CisLink input)">ENCODE, osteoblasts (ENCFF300IKA)</td></tr>
+              <tr><td data-label="Cell type">Osteocyte-lineage</td><td data-label="ATAC-seq (observed; CisLink's accessibility)">ENCODE, H9-derived cells, snATAC-seq pseudo-bulk made for this atlas (ENCSR146VJA)</td>
+                <td data-label="H3K27ac, H3K4me1, H3K4me3 (observed; imputed for hMSC)">ENCODE, H9-derived cells (ENCFF008DGZ, ENCFF764AIS, ENCFF025HQN)</td><td data-label="Chromatin states (imputed)">ChromImpute, made for this atlas</td><td data-label="DNase-seq (observed; not a CisLink input)">ENCODE, H9-derived cells (ENCFF226FAT)</td></tr>
+              <tr><td data-label="Cell type">Myoblast</td><td data-label="ATAC-seq (observed; CisLink's accessibility)">In-house (first released with CisLink)</td>
+                <td data-label="H3K27ac, H3K4me1, H3K4me3 (observed; imputed for hMSC)">ENCODE, myoblasts (ENCFF446DQZ, ENCFF232NCT, ENCFF885ESG)</td><td data-label="Chromatin states (imputed)">Roadmap Epigenomics (E120)</td><td data-label="DNase-seq (observed; not a CisLink input)">None</td></tr>
+              <tr><td data-label="Cell type">Myotube</td><td data-label="ATAC-seq (observed; CisLink's accessibility)">In-house (first released with CisLink)</td>
+                <td data-label="H3K27ac, H3K4me1, H3K4me3 (observed; imputed for hMSC)">ENCODE, myotubes (ENCFF505UBN, ENCFF784XXX, ENCFF611IFX)</td><td data-label="Chromatin states (imputed)">Roadmap Epigenomics (E121)</td><td data-label="DNase-seq (observed; not a CisLink input)">None</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
       <p className="about-content">
         Hi-C maps are analysed at 5-kb resolution: chromatin loops, and significant contacts between promoters (at the
