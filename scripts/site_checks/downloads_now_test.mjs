@@ -32,7 +32,20 @@ const row = p.locator("tr", { has: p.locator(`a[href="${URL_NOW}"]`) });
 ok("row under Osteocyte-lineage tracks", (await p.locator(".downloads-section", { has: row }).locator("h2").innerText()) === "Osteocyte-lineage tracks");
 const cells = await row.locator("td").allInnerTexts();
 ok("status 'available now'", cells[5] === "available now", cells[5]);
-ok("md5 shown", (await row.locator(".downloads-md5").getAttribute("title")) === card.md5);
+ok("full md5 shown as text", (await row.locator(".downloads-md5-value").innerText()).replace(/\s/g, "") === card.md5);
+// every file with an MD5 shows all 32 hexadecimal characters as text (not truncated, no hover needed)
+const md5s = await p.locator(".downloads-md5-value").allInnerTexts();
+ok(`all ${md5s.length} MD5s are full 32-hex text`, md5s.length > 0 && md5s.every((m) => /^[0-9a-f]{32}$/.test(m.replace(/\s/g, ""))),
+  md5s.filter((m) => !/^[0-9a-f]{32}$/.test(m.replace(/\s/g, ""))).slice(0, 3).join(" "));
+ok("every manifest MD5 is on the page", manifest.files.filter((f) => f.md5).every((f) => md5s.map((m) => m.replace(/\s/g, "")).includes(f.md5)));
+// phones: no sideways page scroll, MD5 still fully visible
+const m = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
+if (injected) await m.route("**/downloads/manifest.json", (r) => r.fulfill({ json: manifest }));
+await m.goto(`${U}/downloads`, { waitUntil: "domcontentloaded", timeout: 90000 });
+await m.waitForSelector(".downloads-md5-value", { timeout: 90000 });
+ok("mobile: no horizontal page scroll", await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+ok("mobile: every MD5 inside the viewport", await m.locator(".downloads-md5-value").evaluateAll((es) => es.every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth + 1; })));
+await m.close();
 ok("size shown", cells[3].trim().length > 0);
 const others = await p.locator("tbody tr").evaluateAll((rs) => rs.map((r) => r.lastElementChild.innerText));
 ok("every other file on publication or pending", others.filter((s) => s !== "available now").every((s) => s === "on publication" || s === "pending"));
