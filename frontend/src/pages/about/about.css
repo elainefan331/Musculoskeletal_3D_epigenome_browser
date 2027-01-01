@@ -119,30 +119,86 @@
   }
 }
 
-/* per-cell table of the genome-view track sources; scrolls sideways on narrow screens */
+/* per-cell table of the genome-view track sources, in a card like the text blocks; the look of the site's other tables
+   (.table: light grey header with blue text, light grey borders) in the About page's font; scrolls sideways on narrow
+   screens inside the card */
+.about-table-card {
+  padding: 24px;
+}
+
 .about-table-wrapper {
   overflow-x: auto;
-  margin: 0 0 16px;
 }
 
 .about-table {
+  width: 100%;
   border-collapse: collapse;
-  font-size: 0.9em;
-  min-width: 640px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  min-width: 600px;
 }
 
 .about-table th,
 .about-table td {
-  border: 1px solid #ddd;
-  padding: 6px 8px;
+  border: 1px solid lightgray;
+  padding: 8px;
   text-align: left;
   vertical-align: top;
 }
 
 .about-table th {
-  background: #f2f4f7;
+  background-color: #f2f2f2;
+  color: rgb(34, 78, 115);
+  font-weight: 600;
 }
 
+.about-table td:first-child {
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .about-table-card {
+    padding: 16px;
+  }
+}
+
+/* phones: one block per cell type, each value under its column name, instead of a sideways-scrolling table */
+@media (max-width: 600px) {
+  .about-table {
+    min-width: 0;
+  }
+
+  .about-table thead {
+    display: none;
+  }
+
+  .about-table tr {
+    display: block;
+    border: 1px solid lightgray;
+    margin-bottom: 12px;
+  }
+
+  .about-table td {
+    display: block;
+    border: none;
+    border-top: 1px solid #eee;
+  }
+
+  .about-table td:first-child {
+    background-color: #f2f2f2;
+    color: rgb(34, 78, 115);
+    font-weight: 600;
+    border-top: none;
+  }
+
+  .about-table td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    color: rgb(34, 78, 115);
+    font-weight: 600;
+    font-size: 0.85em;
+  }
+}
 
 .about-content > p:first-child {
   margin-top: 0;
